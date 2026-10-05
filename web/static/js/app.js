@@ -191,7 +191,9 @@ function connectWebSocket() {
       const msg = JSON.parse(event.data);
       if (msg.type === 'init') {
         updateArmState(msg.data.armed);
-        enrolledCount.textContent = msg.data.enrolled_count;
+        if (enrolledCount && msg.data.enrolled_count !== undefined) {
+          enrolledCount.textContent = msg.data.enrolled_count;
+        }
         if (msg.data.events) {
           consoleBox.innerHTML = '';
           msg.data.events.forEach(appendLog);
@@ -312,7 +314,7 @@ btnEnroll.addEventListener('click', async () => {
     const res = await fetch('/api/enroll', { method: 'POST' });
     const data = await res.json();
     alert(data.message);
-    if (data.enrolled_count !== undefined) {
+    if (data.enrolled_count !== undefined && enrolledCount) {
       enrolledCount.textContent = data.enrolled_count;
     }
   } catch (e) {
@@ -328,7 +330,7 @@ btnClearFaces.addEventListener('click', async () => {
   const res = await fetch('/api/clear_faces', { method: 'POST' });
   const data = await res.json();
   alert(data.message);
-  enrolledCount.textContent = '0';
+  if (enrolledCount) enrolledCount.textContent = '0';
 });
 
 btnTestWelcome.addEventListener('click', async () => {
@@ -484,10 +486,10 @@ async function pollMetrics() {
   try {
     const res = await fetch('/api/status');
     const data = await res.json();
-    fpsCounter.textContent = data.fps || '--';
-    enrolledCount.textContent = data.enrolled_count;
+    if (fpsCounter) fpsCounter.textContent = data.fps || '--';
+    if (enrolledCount && data.enrolled_count !== undefined) enrolledCount.textContent = data.enrolled_count;
   } catch (e) {
-    fpsCounter.textContent = '--';
+    if (fpsCounter) fpsCounter.textContent = '--';
   }
 }
 
