@@ -189,6 +189,9 @@ async function loadIntruders() {
 
 btnRefreshSnaps.addEventListener('click', loadIntruders);
 
+const autoLockdown = document.getElementById('autoLockdown');
+const desktopNotify = document.getElementById('desktopNotify');
+
 async function loadSettings() {
   try {
     const res = await fetch('/api/settings');
@@ -205,6 +208,9 @@ async function loadSettings() {
     ttsEngine.value = cfg.tts_engine;
     hudEnabled = cfg.draw_hud_on_stream !== false;
     btnToggleHud.textContent = `HUD: ${hudEnabled ? 'ON' : 'OFF'}`;
+
+    if (autoLockdown) autoLockdown.checked = !!cfg.auto_lockdown_on_breach;
+    if (desktopNotify) desktopNotify.checked = cfg.desktop_notifications !== false;
   } catch (e) {
     console.error('Error loading settings:', e);
   }
@@ -216,7 +222,9 @@ btnSaveSettings.addEventListener('click', async () => {
     similarity_threshold: parseFloat(similarityThreshold.value),
     welcome_cooldown_sec: parseFloat(welcomeCooldown.value),
     intruder_cooldown_sec: parseFloat(intruderCooldown.value),
-    tts_engine: ttsEngine.value
+    tts_engine: ttsEngine.value,
+    auto_lockdown_on_breach: autoLockdown ? autoLockdown.checked : false,
+    desktop_notifications: desktopNotify ? desktopNotify.checked : true
   };
   await fetch('/api/settings', {
     method: 'POST',

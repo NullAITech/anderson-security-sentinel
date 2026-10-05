@@ -602,6 +602,23 @@ input[type="range"] {
   cursor: pointer;
 }
 
+.toggle-label-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #cbd5e1;
+}
+
+.cyber-checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--matrix-green);
+  cursor: pointer;
+}
+
 .full-width {
   width: 100%;
   justify-content: center;

@@ -151,9 +151,11 @@ flowchart TD
 ## ✨ Key Capabilities
 
 - **Zero-Cloud Local Inference**: 100% of face detection (`YuNet`) and 128-dimensional embedding generation (`SFace`) runs locally on your CPU via OpenCV DNN. No frames ever leave your laptop.
+- **Auto-Lockdown on Breach**: Optional active defense locks your Linux workstation (`loginctl lock-session`) immediately upon detecting an unauthorized onlooker.
+- **Native Desktop Notifications**: Dispatches high-urgency Linux system notifications (`notify-send`) on authorized recognition and security breaches.
 - **Microsecond Audio Response**: Pre-cached neural audio files guarantee instantaneous vocal response the exact millisecond a face is recognized.
 - **Intelligent Debounce Cooldowns**: Dynamic timers prevent the speech engine from overlapping or spamming greetings while you work at your laptop.
-- **Stealth & Daemon Modes**: Can run completely headless as a native system service or with an avant-garde cyberpunk browser HUD.
+- **Electron Native Workstation**: Run as a dedicated desktop application with system tray minimization and quick action shortcuts.
 - **Multi-Angle Facial Enrollment**: Enroll multiple poses (frontal, slight tilt left, slight tilt right) with 1 click to ensure rock-solid recognition in any room lighting.
 - **Forensic Intruder Snaps**: High-resolution snapshots of unauthorized onlookers are saved to disk with similarity confidence percentages for post-incident review.
 
@@ -208,7 +210,7 @@ xdg-open http://localhost:7890
 The `anderson-sentinel` command is accessible from anywhere in your terminal:
 
 ```
-Usage: anderson-sentinel {start|stop|status|run|headless|enroll|test-voice|logs}
+Usage: anderson-sentinel {start|stop|status|desktop|run|headless|enroll|test-voice|lockdown|logs}
 ```
 
 | Command | Description |
@@ -216,11 +218,25 @@ Usage: anderson-sentinel {start|stop|status|run|headless|enroll|test-voice|logs}
 | `anderson-sentinel start` | Launches the Sentinel daemon in the background (detached session via `setsid`) |
 | `anderson-sentinel stop` | Gracefully shuts down the background daemon and releases webcam hardware |
 | `anderson-sentinel status` | Displays process status, live PID, active targets, camera FPS, and recent logs |
+| `anderson-sentinel desktop` | Launches the native Electron desktop application with system tray integration |
+| `anderson-sentinel lockdown` | Triggers immediate emergency lock of the Linux workstation session |
 | `anderson-sentinel run` | Runs Sentinel in the foreground with full debug logging |
 | `anderson-sentinel headless` | Runs the security monitor in headless mode without spinning up the web server |
 | `anderson-sentinel enroll` | Captures a single reference frame from the camera and stores your face vector |
 | `anderson-sentinel test-voice` | Tests and plays both vocal responses through your laptop speakers |
 | `anderson-sentinel logs` | Streams live real-time security events using `tail -f` |
+
+### 🛠️ Developer Makefile Shortcuts
+
+```bash
+make start       # Launch background daemon
+make stop        # Stop daemon
+make status      # Check telemetry
+make desktop     # Launch Electron workstation
+make lockdown    # Lock session instantly
+make test-voice  # Test audio responses
+make screenshots # Re-render retina screenshots
+```
 
 ---
 

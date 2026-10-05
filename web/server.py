@@ -111,6 +111,13 @@ class SettingsUpdate(BaseModel):
     tts_voice: str | None = None
     save_intruder_snapshots: bool | None = None
     draw_hud_on_stream: bool | None = None
+    auto_lockdown_on_breach: bool | None = None
+    desktop_notifications: bool | None = None
+
+@app.post("/api/lockdown")
+async def trigger_lockdown():
+    sentinel._lock_system_screen()
+    return {"success": True, "message": "Lockdown executed"}
 
 @app.get("/api/settings")
 async def get_settings():

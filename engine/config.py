@@ -33,6 +33,8 @@ DEFAULT_SETTINGS = {
     "camera_index": 0,
     "save_intruder_snapshots": True,
     "draw_hud_on_stream": True,
+    "auto_lockdown_on_breach": False,
+    "desktop_notifications": True,
     "web_host": "0.0.0.0",
     "web_port": 7890
 }

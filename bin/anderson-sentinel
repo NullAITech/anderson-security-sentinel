@@ -124,12 +124,23 @@ print(msg)
 "
     ;;
 
+  desktop)
+    echo "[Anderson Sentinel] Launching Native Desktop Electron App..."
+    electron "$APP_DIR/electron/main.cjs"
+    ;;
+
+  lockdown)
+    echo "[Anderson Sentinel] Executing Emergency Security Lockdown..."
+    curl -s -X POST http://localhost:$PORT/api/lockdown 2>/dev/null || loginctl lock-session
+    echo "Workstation locked."
+    ;;
+
   logs)
     tail -f "$LOG_FILE"
     ;;
 
   *)
-    echo "Usage: anderson-sentinel {start|stop|status|run|headless|enroll|test-voice|logs}"
+    echo "Usage: anderson-sentinel {start|stop|status|desktop|run|headless|enroll|test-voice|lockdown|logs}"
     exit 1
     ;;
 esac

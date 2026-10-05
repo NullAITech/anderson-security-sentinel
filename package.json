@@ -1,0 +1,22 @@
+{
+  "name": "anderson-security-sentinel",
+  "version": "2.4.0",
+  "description": "Matrix-Grade Autonomous Laptop Security & Face Recognition Daemon",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "python3 run.py",
+    "electron": "electron electron/main.cjs",
+    "screenshots": "python3 scripts/generate_screenshots.py"
+  },
+  "keywords": [
+    "security",
+    "face-recognition",
+    "opencv",
+    "yunet",
+    "sface",
+    "fastapi",
+    "matrix"
+  ],
+  "author": "Neal Frazier (@1nc0gn30)",
+  "license": "MIT"
+}

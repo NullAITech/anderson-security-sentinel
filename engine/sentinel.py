@@ -143,6 +143,27 @@ class AndersonSentinel:
             print(f"[Sentinel] Error saving intruder photo: {e}")
             return None
 
+    def _send_desktop_notification(self, title, message, urgency="normal"):
+        if not self.settings.get("desktop_notifications", True):
+            return
+        try:
+            subprocess.Popen(
+                ["/usr/bin/notify-send", "-u", urgency, "-a", "Anderson Sentinel", title, message],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL
+            )
+        except Exception:
+            pass
+
+    def _lock_system_screen(self):
+        try:
+            subprocess.Popen(["/usr/bin/loginctl", "lock-session"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except Exception:
+            try:
+                subprocess.Popen(["/usr/bin/xdg-screensaver", "lock"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            except Exception:
+                pass
+
     def _sentinel_loop(self):
         while self.running:
             raw_frame = self.camera.get_frame()
@@ -179,6 +200,7 @@ class AndersonSentinel:
                         welcome_text = self.settings.get("welcome_phrase", "Welcome back, Mr. Anderson.")
                         self._log_event("AUTHORIZED", "Mr. Anderson recognized! Dispatching welcome greeting.")
                         self.synth.speak(welcome_text, alert_type="welcome")
+                        self._send_desktop_notification("Anderson Sentinel // Authorized", "Welcome back, Mr. Anderson.", urgency="normal")
                         self._broadcast("alert", {"type": "welcome", "message": welcome_text})
 
                 elif strangers:
@@ -197,6 +219,16 @@ class AndersonSentinel:
                             {"similarity": f"{max_sim:.2f}", "snapshot": snap_name}
                         )
                         self.synth.speak(intruder_text, alert_type="intruder")
+                        self._send_desktop_notification(
+                            "SECURITY BREACH // INTRUDER DETECTED",
+                            "Unauthorized target spotted at console. Defenses active.",
+                            urgency="critical"
+                        )
+                        
+                        if self.settings.get("auto_lockdown_on_breach", False):
+                            self._lock_system_screen()
+                            self._log_event("SYSTEM", "Auto-Lockdown executed: session locked.")
+
                         self._broadcast("alert", {
                             "type": "intruder",
                             "message": intruder_text,
