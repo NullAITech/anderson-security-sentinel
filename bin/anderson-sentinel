@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+# Anderson Sentinel CLI Controller
+
+APP_DIR="/home/zoth/NullAITech/anderson-security-sentinel"
+PYTHON_BIN="/opt/zothos-ai-env/bin/python3"
+PID_FILE="$HOME/.config/anderson_security/sentinel.pid"
+LOG_FILE="$HOME/.config/anderson_security/sentinel.log"
+PORT=7890
+
+mkdir -p "$HOME/.config/anderson_security"
+
+function get_pid() {
+  if [ -f "$PID_FILE" ]; then
+    PID=$(cat "$PID_FILE")
+    if ps -p "$PID" > /dev/null 2>&1; then
+      echo "$PID"
+      return 0
+    fi
+  fi
+  echo ""
+  return 1
+}
+
+case "$1" in
+  start)
+    PID=$(get_pid)
+    if [ -n "$PID" ]; then
+      echo "[Anderson Sentinel] Already running with PID $PID"
+      echo "Dashboard available at: http://localhost:$PORT"
+      exit 0
+    fi
+    echo "[Anderson Sentinel] Launching Sentinel Daemon in background..."
+    setsid $PYTHON_BIN $APP_DIR/run.py --port $PORT </dev/null > "$LOG_FILE" 2>&1 &
+    NEW_PID=$!
+    echo $NEW_PID > "$PID_FILE"
+    sleep 2
+    if ps -p $NEW_PID > /dev/null 2>&1; then
+      echo "[Anderson Sentinel] Started successfully (PID $NEW_PID)"
+      echo "  🌐 Dashboard: http://localhost:$PORT"
+      echo "  📜 Logs:      tail -f $LOG_FILE"
+    else
+      echo "[Anderson Sentinel] Error starting. Check logs at $LOG_FILE"
+      cat "$LOG_FILE" | tail -n 15
+    fi
+    ;;
+
+  stop)
+    PID=$(get_pid)
+    if [ -z "$PID" ]; then
+      echo "[Anderson Sentinel] Not running."
+      rm -f "$PID_FILE"
+      exit 0
+    fi
+    echo "[Anderson Sentinel] Stopping process $PID..."
+    kill "$PID" 2>/dev/null
+    sleep 1
+    if ps -p "$PID" > /dev/null 2>&1; then
+      kill -9 "$PID" 2>/dev/null
+    fi
+    rm -f "$PID_FILE"
+    echo "[Anderson Sentinel] Stopped."
+    ;;
+
+  status)
+    PID=$(get_pid)
+    if [ -n "$PID" ]; then
+      echo "🟢 Anderson Sentinel is RUNNING (PID $PID)"
+      echo "   Dashboard: http://localhost:$PORT"
+      echo "   Log File:  $LOG_FILE"
+      curl -s http://localhost:$PORT/api/status | jq . 2>/dev/null || echo "   (API responding)"
+    else
+      echo "🔴 Anderson Sentinel is STOPPED"
+    fi
+    ;;
+
+  run|foreground)
+    echo "[Anderson Sentinel] Starting in foreground..."
+    exec $PYTHON_BIN $APP_DIR/run.py --port $PORT
+    ;;
+
+  headless)
+    echo "[Anderson Sentinel] Starting Headless Daemon..."
+    exec $PYTHON_BIN $APP_DIR/run.py --headless
+    ;;
+
+  test-voice)
+    echo "[Anderson Sentinel] Testing voice synthesis..."
+    $PYTHON_BIN -c "
+import sys
+sys.path.insert(0, '$APP_DIR')
+from engine.voice_synth import VoiceSynthesizer
+synth = VoiceSynthesizer()
+print('Testing Welcome...')
+synth.speak('Welcome back, Mr. Anderson.', alert_type='welcome', blocking=True)
+import time; time.sleep(1)
+print('Testing Intruder...')
+synth.speak('I would back the fuck away from my laptop lol.', alert_type='intruder', blocking=True)
+print('Done!')
+"
+    ;;
+
+  enroll)
+    echo "[Anderson Sentinel] Enrolling face from webcam..."
+    $PYTHON_BIN -c "
+import sys
+sys.path.insert(0, '$APP_DIR')
+from engine.camera_stream import CameraStream
+from engine.detector import FaceSecurityEngine
+import time
+
+cam = CameraStream(0)
+cam.start()
+time.sleep(1.0)
+frame = cam.get_frame()
+cam.stop()
+
+if frame is None:
+    print('Failed to capture frame from webcam.')
+    sys.exit(1)
+
+detector = FaceSecurityEngine()
+ok, msg = detector.enroll_face_from_frame(frame)
+print(msg)
+"
+    ;;
+
+  logs)
+    tail -f "$LOG_FILE"
+    ;;
+
+  *)
+    echo "Usage: anderson-sentinel {start|stop|status|run|headless|enroll|test-voice|logs}"
+    exit 1
+    ;;
+esac

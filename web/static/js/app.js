@@ -1,0 +1,245 @@
+// Anderson Sentinel Client Controller
+
+let isArmed = true;
+let hudEnabled = true;
+
+const systemStateBadge = document.getElementById('systemStateBadge');
+const headerPulse = document.getElementById('headerPulse');
+const btnToggleArm = document.getElementById('btnToggleArm');
+const btnEnroll = document.getElementById('btnEnroll');
+const btnClearFaces = document.getElementById('btnClearFaces');
+const btnTestWelcome = document.getElementById('btnTestWelcome');
+const btnTestIntruder = document.getElementById('btnTestIntruder');
+const btnToggleHud = document.getElementById('btnToggleHud');
+const btnRefreshSnaps = document.getElementById('btnRefreshSnaps');
+const btnSaveSettings = document.getElementById('btnSaveSettings');
+
+const consoleBox = document.getElementById('consoleBox');
+const snapsGrid = document.getElementById('snapsGrid');
+const intruderAlertBanner = document.getElementById('intruderAlertBanner');
+const enrolledCount = document.getElementById('enrolledCount');
+const fpsCounter = document.getElementById('fpsCounter');
+const logCount = document.getElementById('logCount');
+
+// Form inputs
+const similarityThreshold = document.getElementById('similarityThreshold');
+const threshVal = document.getElementById('threshVal');
+const welcomeCooldown = document.getElementById('welcomeCooldown');
+const welcomeCdVal = document.getElementById('welcomeCdVal');
+const intruderCooldown = document.getElementById('intruderCooldown');
+const intruderCdVal = document.getElementById('intruderCdVal');
+const ttsEngine = document.getElementById('ttsEngine');
+
+// Threshold input listeners
+similarityThreshold.addEventListener('input', (e) => threshVal.textContent = e.target.value);
+welcomeCooldown.addEventListener('input', (e) => welcomeCdVal.textContent = e.target.value + 's');
+intruderCooldown.addEventListener('input', (e) => intruderCdVal.textContent = e.target.value + 's');
+
+function appendLog(evt) {
+  const div = document.createElement('div');
+  div.className = `log-entry ${evt.category}`;
+  div.innerHTML = `<span class="time">[${evt.timestamp.split(' ')[1]}]</span> <span class="msg">${evt.message}</span>`;
+  consoleBox.insertBefore(div, consoleBox.firstChild);
+
+  const count = consoleBox.querySelectorAll('.log-entry').length;
+  logCount.textContent = `${count} EVENTS`;
+}
+
+// WebSocket Connection
+let ws;
+function connectWebSocket() {
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
+
+  ws.onopen = () => {
+    console.log('[WS] Connected to Sentinel Core');
+  };
+
+  ws.onmessage = (event) => {
+    try {
+      const msg = JSON.parse(event.data);
+      if (msg.type === 'init') {
+        updateArmState(msg.data.armed);
+        enrolledCount.textContent = msg.data.enrolled_count;
+        if (msg.data.events) {
+          consoleBox.innerHTML = '';
+          msg.data.events.forEach(appendLog);
+        }
+      } else if (msg.type === 'status') {
+        updateArmState(msg.data.armed);
+      } else if (msg.type === 'log') {
+        appendLog(msg.data);
+      } else if (msg.type === 'alert') {
+        handleSecurityAlert(msg.data);
+      }
+    } catch (e) {
+      console.error('[WS] Parse error:', e);
+    }
+  };
+
+  ws.onclose = () => {
+    console.log('[WS] Disconnected. Reconnecting in 2s...');
+    setTimeout(connectWebSocket, 2000);
+  };
+}
+
+function updateArmState(armed) {
+  isArmed = armed;
+  if (armed) {
+    systemStateBadge.className = 'badge-status armed';
+    systemStateBadge.textContent = 'ARMED';
+    headerPulse.className = 'status-pulse active';
+    btnToggleArm.className = 'btn-arm armed';
+    btnToggleArm.textContent = 'ARMED';
+  } else {
+    systemStateBadge.className = 'badge-status disarmed';
+    systemStateBadge.textContent = 'DISARMED';
+    headerPulse.className = 'status-pulse disarmed';
+    btnToggleArm.className = 'btn-arm disarmed';
+    btnToggleArm.textContent = 'DISARMED';
+  }
+}
+
+let alertTimeout;
+function handleSecurityAlert(alertData) {
+  if (alertData.type === 'intruder') {
+    intruderAlertBanner.classList.add('active');
+    clearTimeout(alertTimeout);
+    alertTimeout = setTimeout(() => {
+      intruderAlertBanner.classList.remove('active');
+    }, 6000);
+    loadIntruders();
+  }
+}
+
+// Button actions
+btnToggleArm.addEventListener('click', async () => {
+  const endpoint = isArmed ? '/api/disarm' : '/api/arm';
+  const res = await fetch(endpoint, { method: 'POST' });
+  const data = await res.json();
+  updateArmState(data.status === 'ARMED');
+});
+
+btnEnroll.addEventListener('click', async () => {
+  btnEnroll.disabled = true;
+  btnEnroll.innerHTML = '<span class="icon">⌛</span> CAPTURING BIOMETRICS...';
+  try {
+    const res = await fetch('/api/enroll', { method: 'POST' });
+    const data = await res.json();
+    alert(data.message);
+    if (data.enrolled_count !== undefined) {
+      enrolledCount.textContent = data.enrolled_count;
+    }
+  } catch (e) {
+    alert('Error during face enrollment: ' + e);
+  } finally {
+    btnEnroll.disabled = false;
+    btnEnroll.innerHTML = '<span class="icon">👤</span> ENROLL MY FACE (MR. ANDERSON)';
+  }
+});
+
+btnClearFaces.addEventListener('click', async () => {
+  if (!confirm('Purge all enrolled templates for Mr. Anderson? Sentinel will treat all faces as strangers.')) return;
+  const res = await fetch('/api/clear_faces', { method: 'POST' });
+  const data = await res.json();
+  alert(data.message);
+  enrolledCount.textContent = '0';
+});
+
+btnTestWelcome.addEventListener('click', async () => {
+  btnTestWelcome.style.transform = 'scale(0.97)';
+  setTimeout(() => btnTestWelcome.style.transform = '', 150);
+  await fetch('/api/test_voice/welcome', { method: 'POST' });
+});
+
+btnTestIntruder.addEventListener('click', async () => {
+  btnTestIntruder.style.transform = 'scale(0.97)';
+  setTimeout(() => btnTestIntruder.style.transform = '', 150);
+  await fetch('/api/test_voice/intruder', { method: 'POST' });
+});
+
+btnToggleHud.addEventListener('click', async () => {
+  hudEnabled = !hudEnabled;
+  btnToggleHud.textContent = `HUD: ${hudEnabled ? 'ON' : 'OFF'}`;
+  await fetch('/api/settings', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ draw_hud_on_stream: hudEnabled })
+  });
+});
+
+async function loadIntruders() {
+  try {
+    const res = await fetch('/api/intruders');
+    const snaps = await res.json();
+    if (!snaps || snaps.length === 0) {
+      snapsGrid.innerHTML = '<div class="empty-state">No breach snapshots recorded. Perimeter secure.</div>';
+      return;
+    }
+    snapsGrid.innerHTML = snaps.map(s => `
+      <div class="snap-card" onclick="window.open('${s.url}', '_blank')">
+        <img src="${s.url}" alt="Intruder Snapshot">
+        <div class="snap-badge">BREACH</div>
+      </div>
+    `).join('');
+  } catch (e) {
+    console.error('Error loading intruder snaps:', e);
+  }
+}
+
+btnRefreshSnaps.addEventListener('click', loadIntruders);
+
+async function loadSettings() {
+  try {
+    const res = await fetch('/api/settings');
+    const cfg = await res.json();
+    similarityThreshold.value = cfg.similarity_threshold;
+    threshVal.textContent = cfg.similarity_threshold;
+
+    welcomeCooldown.value = cfg.welcome_cooldown_sec;
+    welcomeCdVal.textContent = cfg.welcome_cooldown_sec + 's';
+
+    intruderCooldown.value = cfg.intruder_cooldown_sec;
+    intruderCdVal.textContent = cfg.intruder_cooldown_sec + 's';
+
+    ttsEngine.value = cfg.tts_engine;
+    hudEnabled = cfg.draw_hud_on_stream !== false;
+    btnToggleHud.textContent = `HUD: ${hudEnabled ? 'ON' : 'OFF'}`;
+  } catch (e) {
+    console.error('Error loading settings:', e);
+  }
+}
+
+btnSaveSettings.addEventListener('click', async () => {
+  btnSaveSettings.textContent = 'SAVING...';
+  const payload = {
+    similarity_threshold: parseFloat(similarityThreshold.value),
+    welcome_cooldown_sec: parseFloat(welcomeCooldown.value),
+    intruder_cooldown_sec: parseFloat(intruderCooldown.value),
+    tts_engine: ttsEngine.value
+  };
+  await fetch('/api/settings', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  btnSaveSettings.textContent = 'CONFIGURATION SAVED!';
+  setTimeout(() => btnSaveSettings.textContent = 'SAVE CONFIGURATION', 1800);
+});
+
+async function pollMetrics() {
+  try {
+    const res = await fetch('/api/status');
+    const data = await res.json();
+    fpsCounter.textContent = data.fps || '--';
+    enrolledCount.textContent = data.enrolled_count;
+  } catch (e) {
+    fpsCounter.textContent = '--';
+  }
+}
+
+// Initial bootstrap
+connectWebSocket();
+loadSettings();
+loadIntruders();
+setInterval(pollMetrics, 3000);

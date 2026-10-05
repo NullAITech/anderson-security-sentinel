@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ANDERSON SENTINEL // Autonomous Laptop Security</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div class="matrix-grid-bg"></div>
+  <div class="scanlines"></div>
+
+  <!-- Header -->
+  <header class="cyber-header">
+    <div class="brand">
+      <div class="status-pulse active" id="headerPulse"></div>
+      <div class="brand-text">
+        <h1>ANDERSON <span>SENTINEL</span></h1>
+        <p class="subtitle">v2.4 // AI FACE RECOGNITION & BIOMETRIC PERIMETER</p>
+      </div>
+    </div>
+
+    <div class="header-status-group">
+      <div class="metric-pill">
+        <span class="label">FPS</span>
+        <span class="value" id="fpsCounter">--</span>
+      </div>
+      <div class="metric-pill">
+        <span class="label">TEMPLATES</span>
+        <span class="value" id="enrolledCount">0</span>
+      </div>
+      <div class="badge-status armed" id="systemStateBadge">ARMED</div>
+    </div>
+  </header>
+
+  <!-- Intruder Alert Flasher Banner (hidden by default) -->
+  <div class="alert-banner" id="intruderAlertBanner">
+    <div class="alert-icon">⚠️</div>
+    <div class="alert-text">
+      <strong>SECURITY BREACH DETECTED:</strong> UNAUTHORIZED TARGET SPOTTED AT CONSOLE. DISPATCHING VOCAL WARNING...
+    </div>
+  </div>
+
+  <main class="dashboard-grid">
+    <!-- Center/Left: Live Video Stream & HUD -->
+    <section class="feed-section">
+      <div class="glass-card video-card">
+        <div class="card-header">
+          <div class="header-tag">
+            <span class="dot live"></span> LIVE CAMERA OPTICS // DEV/VIDEO0
+          </div>
+          <div class="hud-controls">
+            <button class="btn-xs" id="btnToggleHud">HUD: ON</button>
+          </div>
+        </div>
+
+        <div class="stream-container">
+          <img src="/video_feed" id="videoFeed" alt="Anderson Sentinel Live Video Stream">
+          <div class="hud-reticle"></div>
+          <div class="hud-corner top-left"></div>
+          <div class="hud-corner top-right"></div>
+          <div class="hud-corner bottom-left"></div>
+          <div class="hud-corner bottom-right"></div>
+          <div class="hud-watermark">NULLAI BIOMETRIC CORE</div>
+        </div>
+
+        <!-- Stream Action Bar -->
+        <div class="stream-action-bar">
+          <button class="btn-primary" id="btnEnroll">
+            <span class="icon">👤</span> ENROLL MY FACE (MR. ANDERSON)
+          </button>
+          <button class="btn-secondary" id="btnClearFaces">
+            <span class="icon">🗑️</span> CLEAR TEMPLATES
+          </button>
+          <div class="arm-switch-container">
+            <span class="switch-label">PERIMETER:</span>
+            <button class="btn-arm armed" id="btnToggleArm">ARMED</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Audio Verification Deck -->
+      <div class="glass-card audio-deck">
+        <div class="card-header">
+          <div class="header-tag">
+            <span class="dot"></span> VOCAL RESPONSE VERIFICATION
+          </div>
+        </div>
+        <div class="voice-buttons-grid">
+          <button class="btn-test-voice welcome" id="btnTestWelcome">
+            <div class="voice-badge">AUTHORIZED GREETING</div>
+            <div class="voice-text">"Welcome back, Mr. Anderson."</div>
+            <span class="btn-subtext">Trigger Welcome Line</span>
+          </button>
+          <button class="btn-test-voice intruder" id="btnTestIntruder">
+            <div class="voice-badge alert">INTRUDER REPELLER</div>
+            <div class="voice-text">"I would back the fuck away from my laptop lol."</div>
+            <span class="btn-subtext">Trigger Hostile Line</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Telemetry, Logs & Controls -->
+    <section class="sidebar-section">
+      <!-- Live Console Log -->
+      <div class="glass-card log-card">
+        <div class="card-header">
+          <div class="header-tag">
+            <span class="dot"></span> SECURITY TELEMETRY FEED
+          </div>
+          <span class="log-count" id="logCount">0 EVENTS</span>
+        </div>
+        <div class="console-box" id="consoleBox">
+          <!-- Real-time logs appear here -->
+        </div>
+      </div>
+
+      <!-- Intruder Gallery -->
+      <div class="glass-card snaps-card">
+        <div class="card-header">
+          <div class="header-tag">
+            <span class="dot alert"></span> INTRUDER FORENSIC LOG
+          </div>
+          <button class="btn-xs" id="btnRefreshSnaps">REFRESH</button>
+        </div>
+        <div class="snaps-grid" id="snapsGrid">
+          <div class="empty-state">No breach snapshots recorded. Perimeter secure.</div>
+        </div>
+      </div>
+
+      <!-- Settings / Sensitivity Tuning -->
+      <div class="glass-card tuning-card">
+        <div class="card-header">
+          <div class="header-tag">
+            <span class="dot"></span> RADAR TUNING & THRESHOLDS
+          </div>
+        </div>
+        <div class="tuning-form">
+          <div class="control-row">
+            <label>Cosine Similarity Threshold: <span id="threshVal">0.36</span></label>
+            <input type="range" id="similarityThreshold" min="0.25" max="0.65" step="0.01" value="0.36">
+            <small>Lower = more lenient, Higher = stricter matching.</small>
+          </div>
+
+          <div class="control-row">
+            <label>Welcome Cooldown: <span id="welcomeCdVal">18s</span></label>
+            <input type="range" id="welcomeCooldown" min="5" max="60" step="1" value="18">
+          </div>
+
+          <div class="control-row">
+            <label>Intruder Warning Cooldown: <span id="intruderCdVal">7s</span></label>
+            <input type="range" id="intruderCooldown" min="3" max="30" step="1" value="7">
+          </div>
+
+          <div class="control-row">
+            <label>Speech Engine</label>
+            <select id="ttsEngine" class="cyber-select">
+              <option value="edge">Edge Neural TTS (Agent Smith Deep Tone)</option>
+              <option value="espeak">eSpeak-NG (Local Offline Cyber Tone)</option>
+            </select>
+          </div>
+
+          <button class="btn-secondary full-width" id="btnSaveSettings">SAVE CONFIGURATION</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="cyber-footer">
+    <p>Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Autonomous Systems • Zero External Cloud Dependency</p>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

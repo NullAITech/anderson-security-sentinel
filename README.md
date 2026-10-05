@@ -1,0 +1,323 @@
+<div align="center">
+
+```
+   █████  ███    ██ ██████  ███████ ██████  ███████  ██████  ███    ██ 
+  ██   ██ ████   ██ ██   ██ ██      ██   ██ ██      ██    ██ ████   ██ 
+  ███████ ██ ██  ██ ██   ██ █████   ██████  ███████ ██    ██ ██ ██  ██ 
+  ██   ██ ██  ██ ██ ██   ██ ██      ██   ██      ██ ██    ██ ██  ██ ██ 
+  ██   ██ ██   ████ ██████  ███████ ██   ██ ███████  ██████  ██   ████ 
+   ███████ ███████ ███    ██ ████████ ██ ███    ██ ███████ ██      
+   ██      ██      ████   ██    ██    ██ ████   ██ ██      ██      
+   ███████ █████   ██ ██  ██    ██    ██ ██ ██  ██ █████   ██      
+        ██ ██      ██  ██ ██    ██    ██ ██  ██ ██ ██      ██      
+   ███████ ███████ ██   ████    ██    ██ ██   ████ ███████ ███████   
+```
+
+### 🕶️ AUTONOMOUS BIOMETRIC LAPTOP PERIMETER & DEFENSE DAEMON 🛡️
+
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-00ff88?style=for-the-badge&logo=python&logoColor=black)](https://python.org)
+[![OpenCV 5.0](https://img.shields.io/badge/OpenCV-YuNet%20%2B%20SFace-00e5ff?style=for-the-badge&logo=opencv&logoColor=black)](https://opencv.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-MJPEG%20%2B%20WebSockets-00ff88?style=for-the-badge&logo=fastapi&logoColor=black)](https://fastapi.tiangolo.com)
+[![Edge TTS](https://img.shields.io/badge/Edge--TTS-Neural%20Speech-ff0077?style=for-the-badge)](https://github.com/rany2/edge-tts)
+[![Platform](https://img.shields.io/badge/Platform-Linux%20%2F%20V4L2-1e293b?style=for-the-badge&logo=linux&logoColor=white)](https://kernel.org)
+[![License](https://img.shields.io/badge/License-MIT-gray?style=for-the-badge)](LICENSE)
+
+*Silent background laptop security streaming your webcam with real-time biometric face detection, neural voice synthesis, and forensic breach capture.*
+
+<br/>
+
+<img src="assets/screenshots/01_dashboard_desktop.png" alt="Anderson Sentinel Cyberpunk Dashboard" width="100%" style="border-radius: 12px; border: 1px solid #00ff88; box-shadow: 0 0 35px rgba(0, 255, 136, 0.25);" />
+
+</div>
+
+---
+
+## 📑 Table of Contents
+
+- [The Anderson Directive](#-the-anderson-directive)
+- [Visual Interface Tour](#-visual-interface-tour)
+- [System Architecture](#-system-architecture)
+- [Key Capabilities](#-key-capabilities)
+- [Installation & Quickstart](#-installation--quickstart)
+- [Command Line Interface (CLI)](#-command-line-interface-cli)
+- [Avant-Garde Web Dashboard](#-avant-garde-web-dashboard)
+- [Biometric Engine Under The Hood](#-biometric-engine-under-the-hood)
+- [Voice Synthesis & Audio Fallback](#-voice-synthesis--audio-fallback)
+- [Systemd Background Daemon Service](#-systemd-background-daemon-service)
+- [Configuration Reference](#-configuration-reference)
+- [Forensic Intruder Logging](#-forensic-intruder-logging)
+- [Attribution & Author](#-attribution--author)
+
+---
+
+## ⚡ The Anderson Directive
+
+When the sentinel daemon is **ARMED** and monitoring:
+
+| Detection Event | System Behavior | Spoken Vocalization |
+|---|---|---|
+| **🟢 Authorized Face (Mr. Anderson)** | Verifies facial vector against enrolled templates with cosine similarity $\ge 0.363$. Displays green HUD brackets. Resets intruder alarms. | **`"Welcome back, Mr. Anderson."`** *(Agent Smith deep neural voice)* |
+| **🔴 Stranger / Intruder Detected** | Identifies unverified human face. Triggers high-contrast red alert HUD, stamps forensic camera frame to disk. | **`"I would back the fuck away from my laptop lol."`** *(Firm warning)* |
+| **🟡 Unregistered State** | Alerts operator via dashboard that facial templates are required before perimeter lockdown can engage. | **`"Mr. Anderson biometric profile registered and armed."`** *(Upon enrollment)* |
+
+---
+
+## 📸 Visual Interface Tour
+
+### 🟢 1. Active Perimeter // Authorized Console
+Real-time 30 FPS camera optics with YuNet face tracking reticles, live FPS telemetry, biometric template registers, and interactive threshold radar tuning.
+
+<div align="center">
+  <img src="assets/screenshots/01_dashboard_desktop.png" alt="Anderson Sentinel Desktop Dashboard" width="95%" style="border-radius: 8px; border: 1px solid rgba(0, 255, 136, 0.3); margin-bottom: 20px;" />
+</div>
+
+---
+
+### 🔴 2. Security Breach Mode // Intruder Alert
+The instant an unauthorized face enters the camera field of view, the system triggers a neon red breach banner, flashes alert indicators, timestamps the intruder's face to disk, and speaks the defensive repeller warning:
+
+<div align="center">
+  <img src="assets/screenshots/02_breach_alert_mode.png" alt="Security Breach Alert Mode" width="95%" style="border-radius: 8px; border: 1px solid rgba(255, 23, 68, 0.5); margin-bottom: 20px;" />
+</div>
+
+---
+
+### 📱 3. Mobile Responsive Design & Social Card
+Full glassmorphic ergonomics engineered for all screen resolutions—from mobile smartphones to ultra-wide desktop monitors:
+
+<div align="center">
+<table>
+  <tr>
+    <td width="40%" align="center">
+      <b>Mobile Responsive View (375px–430px)</b><br/><br/>
+      <img src="assets/screenshots/03_mobile_responsive_view.png" alt="Mobile Responsive HUD" width="90%" style="border-radius: 12px; border: 1px solid rgba(0, 255, 136, 0.2);" />
+    </td>
+    <td width="60%" align="center">
+      <b>OpenGraph / Social Media Card</b><br/><br/>
+      <img src="assets/screenshots/04_opengraph_preview.png" alt="OpenGraph Card" width="95%" style="border-radius: 8px; border: 1px solid rgba(0, 229, 255, 0.3);" />
+    </td>
+  </tr>
+</table>
+</div>
+
+---
+
+## 📐 System Architecture
+
+```mermaid
+flowchart TD
+    subgraph Hardware ["💻 Physical Layer"]
+        CAM["Webcam (/dev/video0)"]
+        SPK["System Audio / PulseAudio"]
+    end
+
+    subgraph CoreEngine ["🛡️ Sentinel Core Daemon"]
+        CAP["CameraStream\n(Thread-Safe 30 FPS MJPEG)"]
+        YUNET["YuNet DNN Detector\n(Face Bounding Box & 5 Landmarks)"]
+        SFACE["SFace Feature Extractor\n(128-D Cosine Embeddings)"]
+        SM["Security State Machine\n(Armed / Cooldown Debounce / Logic)"]
+        TTS["VoiceSynthesizer\n(Edge Neural TTS + eSpeak Offline)"]
+    end
+
+    subgraph Persistence ["💾 Local Storage (~/.config/anderson_security)"]
+        TMPL["enrolled_faces.npz\n(Biometric Templates)"]
+        SNAPS["intruders/\n(Forensic JPEGs)"]
+        CONF["settings.json\n(Thresholds & Cooldowns)"]
+    end
+
+    subgraph UI ["🌐 Web HUD (http://localhost:7890)"]
+        DASH["Cyberpunk Matrix Dashboard"]
+        STREAM["MJPEG Video Feed (/video_feed)"]
+        WS["WebSocket Telemetry Feed (/ws)"]
+    end
+
+    CAM -->|Raw Frames| CAP
+    CAP -->|Frame Buffer| YUNET
+    YUNET -->|Cropped & Aligned| SFACE
+    SFACE -->|Vector Match| TMPL
+    SFACE -->|Target Verdict| SM
+    SM -->|Match: Mr. Anderson| TTS
+    SM -->|Mismatch: Breach| TTS
+    SM -->|Save Breach Photo| SNAPS
+    TTS -->|Audio Signal| SPK
+    CAP -->|Processed Feed + HUD| STREAM
+    SM -->|Real-Time Logs| WS
+    DASH -->|Arm / Disarm / Enroll| SM
+    CONF <-->|Config Sync| SM
+```
+
+---
+
+## ✨ Key Capabilities
+
+- **Zero-Cloud Local Inference**: 100% of face detection (`YuNet`) and 128-dimensional embedding generation (`SFace`) runs locally on your CPU via OpenCV DNN. No frames ever leave your laptop.
+- **Microsecond Audio Response**: Pre-cached neural audio files guarantee instantaneous vocal response the exact millisecond a face is recognized.
+- **Intelligent Debounce Cooldowns**: Dynamic timers prevent the speech engine from overlapping or spamming greetings while you work at your laptop.
+- **Stealth & Daemon Modes**: Can run completely headless as a native system service or with an avant-garde cyberpunk browser HUD.
+- **Multi-Angle Facial Enrollment**: Enroll multiple poses (frontal, slight tilt left, slight tilt right) with 1 click to ensure rock-solid recognition in any room lighting.
+- **Forensic Intruder Snaps**: High-resolution snapshots of unauthorized onlookers are saved to disk with similarity confidence percentages for post-incident review.
+
+---
+
+## 🚀 Installation & Quickstart
+
+### Prerequisites
+- Linux OS with `/dev/video0` (or external V4L2 webcam)
+- Python 3.10+
+- `ffmpeg` / `ffplay` for audio playback
+
+### 1. Clone & Install
+```bash
+git clone https://github.com/1nc0gn30/anderson-security-sentinel.git
+cd anderson-security-sentinel
+pip install -r requirements.txt
+```
+
+### 2. Launch the Background Daemon
+```bash
+anderson-sentinel start
+```
+
+### 3. Check Running Status
+```bash
+anderson-sentinel status
+```
+```json
+🟢 Anderson Sentinel is RUNNING (PID 1478581)
+   Dashboard: http://localhost:7890
+   Log File:  ~/.config/anderson_security/sentinel.log
+{
+  "armed": true,
+  "status": "ARMED",
+  "enrolled_count": 1,
+  "camera_active": true,
+  "fps": 20.0,
+  "current_targets": 1
+}
+```
+
+### 4. Open the Web Dashboard
+```bash
+xdg-open http://localhost:7890
+```
+
+---
+
+## ⌨️ Command Line Interface (CLI)
+
+The `anderson-sentinel` command is accessible from anywhere in your terminal:
+
+```
+Usage: anderson-sentinel {start|stop|status|run|headless|enroll|test-voice|logs}
+```
+
+| Command | Description |
+|---|---|
+| `anderson-sentinel start` | Launches the Sentinel daemon in the background (detached session via `setsid`) |
+| `anderson-sentinel stop` | Gracefully shuts down the background daemon and releases webcam hardware |
+| `anderson-sentinel status` | Displays process status, live PID, active targets, camera FPS, and recent logs |
+| `anderson-sentinel run` | Runs Sentinel in the foreground with full debug logging |
+| `anderson-sentinel headless` | Runs the security monitor in headless mode without spinning up the web server |
+| `anderson-sentinel enroll` | Captures a single reference frame from the camera and stores your face vector |
+| `anderson-sentinel test-voice` | Tests and plays both vocal responses through your laptop speakers |
+| `anderson-sentinel logs` | Streams live real-time security events using `tail -f` |
+
+---
+
+## 🔬 Biometric Engine Under The Hood
+
+Anderson Sentinel utilizes state-of-the-art OpenCV ONNX neural networks:
+
+### 1. Face Detection (`YuNet`)
+- **Architecture**: Lightweight ultra-fast convolution network tailored for edge devices.
+- **Landmarks**: 5-point facial alignment (right eye, left eye, nose tip, right mouth corner, left mouth corner).
+- **Latency**: ~8ms per frame on modern CPU.
+
+### 2. Feature Representation (`SFace`)
+- **Embedding Space**: 128-dimensional hyperspherical vector representation.
+- **Metric**: Cosine Similarity:
+$$\text{Similarity}(u, v) = \frac{u \cdot v}{\|u\|_2 \|v\|_2}$$
+- **Threshold Calibration**:
+  - `Sim >= 0.363`: Positive match for **Mr. Anderson** (Authorized).
+  - `Sim < 0.363`: Intruder Alert triggered (Hostile repeller line dispatched).
+
+---
+
+## 🔊 Voice Synthesis & Audio Fallback
+
+1. **Neural Voice**: Microsoft Edge Neural TTS with deep formant styling (`en-US-ChristopherNeural` / Agent Smith cadence).
+2. **Zero-Latency Audio Cache**: Audio tracks are generated once and cached in `~/.cache/anderson_security/audio/` as high-bitrate MP3s, enabling instant playback via `ffplay`.
+3. **Offline Resilience**: If your machine is disconnected from the internet, the engine automatically routes vocal dispatch to local `espeak-ng` or `spd-say`.
+
+---
+
+## 🔄 Systemd Background Daemon Service
+
+To configure Anderson Sentinel to automatically launch on user login:
+
+```bash
+# 1. Run the service installer
+/home/zoth/NullAITech/anderson-security-sentinel/service/install_service.sh
+
+# 2. Enable & start the service
+systemctl --user enable anderson-sentinel
+systemctl --user start anderson-sentinel
+
+# 3. Check service status
+systemctl --user status anderson-sentinel
+```
+
+To stop or disable:
+```bash
+systemctl --user stop anderson-sentinel
+systemctl --user disable anderson-sentinel
+```
+
+---
+
+## ⚙️ Configuration Reference
+
+Settings are stored in `~/.config/anderson_security/settings.json`:
+
+```json
+{
+  "armed": true,
+  "similarity_threshold": 0.363,
+  "welcome_cooldown_sec": 18.0,
+  "intruder_cooldown_sec": 7.0,
+  "welcome_phrase": "Welcome back, Mr. Anderson.",
+  "intruder_phrase": "I would back the fuck away from my laptop lol.",
+  "tts_engine": "edge",
+  "tts_voice": "en-US-ChristopherNeural",
+  "camera_index": 0,
+  "save_intruder_snapshots": true,
+  "draw_hud_on_stream": true,
+  "web_host": "0.0.0.0",
+  "web_port": 7890
+}
+```
+
+---
+
+## 📸 Forensic Intruder Logging
+
+All unauthorized breaches automatically capture timestamped frames:
+- **Location**: `~/.config/anderson_security/intruders/`
+- **Naming Pattern**: `intruder_YYYYMMDD_HHMMSS_<SIMILARITY>pct.jpg`
+- **Storage Management**: Automatically viewable and downloadable via the Web Dashboard.
+
+---
+
+## 👤 Attribution & Author
+
+<div align="center">
+
+**Engineered by Neal Frazier**  
+*Neal Frazier Tech • NullAI Platform*  
+GitHub: [@1nc0gn30](https://github.com/1nc0gn30) • Web: [nullai.tech](https://nullai.tech) • [nealfrazier.tech](https://nealfrazier.tech)
+
+```
+"I know you're out there. I can feel you now." — Neo
+```
+
+</div>

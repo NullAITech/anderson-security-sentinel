@@ -1,0 +1,14 @@
+[Unit]
+Description=Anderson Sentinel - Autonomous Laptop Camera Security Daemon
+After=graphical.target sound.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/zoth/NullAITech/anderson-security-sentinel
+ExecStart=/opt/zothos-ai-env/bin/python3 /home/zoth/NullAITech/anderson-security-sentinel/run.py --port 7890
+Restart=always
+RestartSec=5
+Environment=PATH=/opt/zothos-ai-env/bin:/usr/local/bin:/usr/bin:/bin
+
+[Install]
+WantedBy=default.target

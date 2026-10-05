@@ -1,0 +1,25 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Caches & Storage
+.cache/
+.pytest_cache/
+*.log
+*.pid
+
+# Private biometrics & intruder evidence (keep local)
+enrolled_faces.npz
+intruders/*.jpg
+!intruders/.gitkeep
+
+# Environments & IDEs
+.venv/
+venv/
+env/
+.idea/
+.vscode/
+*.swp
+*.swo
