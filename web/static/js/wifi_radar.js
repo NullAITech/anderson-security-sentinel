@@ -28,6 +28,7 @@ class WifiXrayRadar {
     // View settings
     this.mode = 'radar'; // 'radar', 'isometric', 'heatmap', '3d_orbit', 'building'
     this.bandFilter = 'all'; // 'all', '2.4GHz', '5GHz'
+    this.opsecMode = true; // Redact raw SSIDs & BSSIDs by default to prevent physical location leakage
     this.maxRangeMeters = 22.0;
     this.sweepAngle = 0;
     this.particles = [];
@@ -161,7 +162,7 @@ class WifiXrayRadar {
 
     if (nearestNodeEl && this.nodes.length > 0) {
       const nearest = this.nodes[0];
-      nearestNodeEl.textContent = `${nearest.ssid} (${nearest.distance_m}m • ${nearest.rssi_dbm}dBm)`;
+      nearestNodeEl.textContent = `${this.getDisplaySsid(nearest)} (${nearest.distance_m}m • ${nearest.rssi_dbm}dBm)`;
     }
 
     if (roomDimEl && this.roomBounds) {
@@ -216,7 +217,7 @@ class WifiXrayRadar {
         if (this.trackedTarget && this.trackedTarget.active) {
           desc = `THROUGH-WALL TARGET LOCATED AT X:${this.trackedTarget.x}m Y:${this.trackedTarget.y}m (${this.trackedTarget.zone_desc})`;
         } else if (disturbed) {
-          desc = `RF ANOMALY AT ${disturbed.distance_m}m (${disturbed.angle_deg}°) • ${disturbed.ssid}`;
+          desc = `RF ANOMALY AT ${disturbed.distance_m}m (${disturbed.angle_deg}°) • ${this.getDisplaySsid(disturbed)}`;
         }
         disturbanceBanner.querySelector('.rf-alert-text').textContent = desc;
       } else {
@@ -1319,8 +1320,9 @@ class WifiXrayRadar {
         ctx.textAlign = 'left';
 
         const prefix = isCam ? '📷 ' : '';
-        const rawLabel = node.vendor ? `${node.vendor} (${node.ssid})` : node.ssid;
-        const label = rawLabel.length > 18 ? rawLabel.slice(0, 16) + '..' : rawLabel;
+        const dispSsid = this.getDisplaySsid(node);
+        const rawLabel = node.vendor ? `${node.vendor} (${dispSsid})` : dispSsid;
+        const label = rawLabel.length > 20 ? rawLabel.slice(0, 18) + '..' : rawLabel;
         const wallsStr = node.walls_traversed > 0 ? ` [${node.walls_traversed}W]` : '';
         ctx.fillText(`${prefix}${label} [${node.distance_m}m${wallsStr}]`, nx + 10, ny + 3);
       }
@@ -1394,13 +1396,13 @@ class WifiXrayRadar {
     ctx.fillStyle = node.is_camera ? '#ff1744' : '#00e5ff';
     ctx.font = 'bold 10px "JetBrains Mono", monospace';
     ctx.textAlign = 'left';
-    const title = (node.is_camera ? '📷 ' : '') + node.ssid.slice(0, 26);
+    const title = (node.is_camera ? '📷 ' : '') + this.getDisplaySsid(node).slice(0, 26);
     ctx.fillText(title, bx + 10, by + 16);
 
     ctx.fillStyle = '#94a3b8';
     ctx.font = '9px "JetBrains Mono", monospace';
     ctx.fillText(`HARDWARE: ${node.vendor || 'Unknown OUI'}`, bx + 10, by + 30);
-    ctx.fillText(`BSSID: ${node.bssid}`, bx + 10, by + 44);
+    ctx.fillText(`BSSID: ${this.getDisplayMac(node.bssid)}`, bx + 10, by + 44);
     ctx.fillText(`BAND: ${node.band} (CH ${node.channel} • ${node.freq_mhz}MHz)`, bx + 10, by + 58);
     
     // Exact dBm & SNR facts
@@ -1430,6 +1432,32 @@ class WifiXrayRadar {
     }
 
     ctx.restore();
+  }
+
+  getDisplaySsid(node) {
+    if (!this.opsecMode) return node.ssid || 'UNKNOWN';
+    if (node.is_camera) {
+      const brand = (node.brand || node.vendor || 'CAM').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      return `OPTICAL_${brand.slice(0, 8)}_DEVICE`;
+    }
+    // Deterministic pseudo-anonymization based on BSSID
+    const hash = (node.bssid || '').split(':').reduce((acc, oct) => acc + (parseInt(oct, 16) || 0), 0);
+    const id = String(hash % 90 + 10);
+    const bandTag = node.band === '5GHz' ? '5G' : '2.4G';
+    return `NODE_${bandTag}_#${id}`;
+  }
+
+  getDisplayMac(bssid) {
+    if (!this.opsecMode || !bssid) return bssid || '00:00:00:00:00:00';
+    const parts = bssid.split(':');
+    if (parts.length === 6) {
+      return `${parts[0]}:${parts[1]}:${parts[2]}:●●:●●:●●`;
+    }
+    return '●●:●●:●●:●●:●●:●●';
+  }
+
+  setOpsecMode(enabled) {
+    this.opsecMode = !!enabled;
   }
 
   setMode(mode) {

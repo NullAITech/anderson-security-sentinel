@@ -123,9 +123,45 @@ if (btnTabCameras) btnTabCameras.addEventListener('click', () => setInspectorTab
 if (btnTabBuilding) btnTabBuilding.addEventListener('click', () => setInspectorTab(btnTabBuilding, panelBuilding));
 if (btnTabRfFacts) btnTabRfFacts.addEventListener('click', () => setInspectorTab(btnTabRfFacts, panelRfFacts));
 
-const rfFactsSearch = document.getElementById('rfFactsSearch');
-if (rfFactsSearch) {
-  rfFactsSearch.addEventListener('input', () => renderRfFactsTable());
+// OPSEC Privacy Redaction State
+let opsecMode = localStorage.getItem('sentinel_opsec_mode') !== 'false';
+const btnToggleOpsec = document.getElementById('btnToggleOpsec');
+
+function getOpsecSsid(node) {
+  const rawSsid = node.ssid || node.model_or_ssid || 'UNKNOWN';
+  if (!opsecMode) return rawSsid;
+  if (node.is_camera) {
+    const brand = (node.brand || node.vendor || 'CAM').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    return `OPTICAL_${brand.slice(0, 8)}_DEVICE`;
+  }
+  const hash = (node.bssid || '').split(':').reduce((acc, oct) => acc + (parseInt(oct, 16) || 0), 0);
+  const id = String(hash % 90 + 10);
+  const bandTag = node.band === '5GHz' ? '5G' : '2.4G';
+  return `NODE_${bandTag}_#${id}`;
+}
+
+function getOpsecMac(mac) {
+  if (!opsecMode || !mac) return mac || '00:00:00:00:00:00';
+  const parts = mac.split(':');
+  if (parts.length === 6) {
+    return `${parts[0]}:${parts[1]}:${parts[2]}:●●:●●:●●`;
+  }
+  return '●●:●●:●●:●●:●●:●●';
+}
+
+if (btnToggleOpsec) {
+  btnToggleOpsec.textContent = `🛡️ OPSEC: ${opsecMode ? 'ON' : 'OFF'}`;
+  btnToggleOpsec.classList.toggle('active', opsecMode);
+  if (wifiRadar) wifiRadar.setOpsecMode(opsecMode);
+
+  btnToggleOpsec.addEventListener('click', () => {
+    opsecMode = !opsecMode;
+    localStorage.setItem('sentinel_opsec_mode', opsecMode);
+    btnToggleOpsec.textContent = `🛡️ OPSEC: ${opsecMode ? 'ON' : 'OFF'}`;
+    btnToggleOpsec.classList.toggle('active', opsecMode);
+    if (wifiRadar) wifiRadar.setOpsecMode(opsecMode);
+    if (currentWifiData) updateWifiTelemetry(currentWifiData);
+  });
 }
 
 let currentWifiData = null;
@@ -134,6 +170,7 @@ function updateWifiTelemetry(data) {
   if (!data) return;
   currentWifiData = data;
   if (wifiRadar) {
+    wifiRadar.setOpsecMode(opsecMode);
     wifiRadar.updateData(data);
   }
 
@@ -166,9 +203,9 @@ function updateWifiTelemetry(data) {
             <span class="cam-brand-badge">📷 ${c.vendor || c.brand}</span>
             <span class="cam-threat-badge ${c.threat_level || 'elevated'}">${c.threat_level || 'ELEVATED'}</span>
           </div>
-          <div class="cam-ssid">${c.ssid}</div>
+          <div class="cam-ssid">${getOpsecSsid(c)}</div>
           <div class="cam-metrics-row">
-            <span>BSSID: ${c.bssid}</span>
+            <span>BSSID: ${getOpsecMac(c.bssid)}</span>
             <span class="highlight">${c.distance_m}m (${c.rssi_dbm} dBm)</span>
           </div>
           <div class="cam-metrics-row">
@@ -246,9 +283,9 @@ function renderRfFactsTable() {
 
     return `
       <tr class="${rowClass}">
-        <td><strong>${n.ssid}</strong></td>
+        <td><strong>${getOpsecSsid(n)}</strong></td>
         <td><span class="vendor-badge">${n.vendor || 'Unknown OUI'}</span></td>
-        <td><code>${n.bssid}</code></td>
+        <td><code>${getOpsecMac(n.bssid)}</code></td>
         <td>${n.rssi_dbm} dBm (${n.signal_pct}%)</td>
         <td>${snr} dB</td>
         <td>${n.band} / CH ${n.channel}</td>

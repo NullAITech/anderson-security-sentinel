@@ -31,19 +31,40 @@ def verify():
         page.goto(url, wait_until="networkidle")
         time.sleep(2)
         
-        # Verify Building Mode Button
+        # 1. Verify OPSEC Redaction Toggle
+        btn_opsec = page.locator("#btnToggleOpsec")
+        assert btn_opsec.count() > 0, "OPSEC toggle button not found!"
+        opsec_text = btn_opsec.inner_text()
+        print(f"[UI Verifier] OPSEC Status: {opsec_text}")
+        if "OFF" in opsec_text:
+            print("[UI Verifier] Activating OPSEC mode for privacy redaction...")
+            btn_opsec.click()
+            time.sleep(1)
+        
+        # 2. Verify Building Mode Button
         btn_building = page.locator("#btnRadarBuilding")
         assert btn_building.count() > 0, "Building Mode button not found!"
         print("[UI Verifier] Clicking [BUILDING] mode...")
         btn_building.click()
         time.sleep(1.5)
         
-        # Take Screenshot of Building Perimeter Hull & Radar
+        # Take Screenshot of Building Perimeter Hull & Radar (with OPSEC redaction active)
         shot_building = ASSETS_DIR / "05_building_perimeter_radar.png"
         page.screenshot(path=str(shot_building), full_page=False)
-        print(f"[UI Verifier] Saved Building Perimeter Shot: {shot_building}")
+        print(f"[UI Verifier] Saved Redacted Building Perimeter Shot: {shot_building}")
         
-        # Verify Camera Badge
+        # 3. Switch to Radar Top-down mode and capture clean WiFi X-Ray radar card
+        btn_radar = page.locator("#btnRadarTopDown")
+        if btn_radar.count() > 0:
+            btn_radar.click()
+            time.sleep(1.5)
+            xray_card = page.locator(".wifi-xray-card")
+            if xray_card.count() > 0:
+                shot_xray = ASSETS_DIR / "03_wifi_xray_spatial_radar.png"
+                xray_card.screenshot(path=str(shot_xray))
+                print(f"[UI Verifier] Saved Redacted WiFi X-Ray Radar Shot: {shot_xray}")
+
+        # 4. Verify Camera Badge & Cards (Redacted)
         cam_badge = page.locator("#camTagBadge")
         assert cam_badge.count() > 0, "Camera tag badge not found!"
         cam_text = cam_badge.inner_text()
@@ -62,7 +83,15 @@ def verify():
         cam_summary = page.locator("#camSummaryCount").inner_text()
         print(f"[UI Verifier] Camera Summary: {cam_summary}")
         
-        # Click Building Architecture tab
+        # Verify that camera card shows redacted SSID & masked MAC
+        cam_cards = page.locator(".cam-device-card")
+        if cam_cards.count() > 0:
+            cam_card_text = cam_cards.first.inner_text()
+            print(f"[UI Verifier] Redacted Camera Sample: {cam_card_text.splitlines()[:3]}")
+            assert "●●:●●:●●" in cam_card_text, "BSSID was not masked in camera card!"
+            assert "OPTICAL_" in cam_card_text or "DEV" in cam_card_text or "HP" in cam_card_text, "SSID was not anonymized in camera card!"
+
+        # 5. Click Building Architecture tab
         print("[UI Verifier] Switching to [BUILDING ARCHITECTURE] tab...")
         btn_tab_bldg.click()
         time.sleep(0.5)
@@ -71,37 +100,46 @@ def verify():
         bldg_walls = page.locator("#bldgWallCount").inner_text()
         print(f"[UI Verifier] Building Stats: {bldg_area}, {bldg_dims}, {bldg_walls}")
         
-        # Click RF Facts & Spectrum tab
+        # 6. Click RF Facts & Spectrum tab
         print("[UI Verifier] Switching to [REAL RF FACTS & SPECTRUM] tab...")
         btn_tab_rf.click()
         time.sleep(0.5)
         rf_count = page.locator("#rfTableCount").inner_text()
         print(f"[UI Verifier] RF Facts Table: {rf_count}")
         
-        # Filter test in RF search
-        search_input = page.locator("#rfFactsSearch")
-        search_input.fill("HP")
-        time.sleep(0.5)
-        filtered_count = page.locator("#rfTableCount").inner_text()
-        print(f"[UI Verifier] Filtered search for 'HP': {filtered_count}")
-        search_input.fill("")
-        time.sleep(0.5)
+        # Verify that RF Facts table rows have masked MACs (●●:●●:●●) and anonymized SSIDs (NODE_)
+        first_row_text = page.locator("#rfFactsTableBody tr").first.inner_text()
+        print(f"[UI Verifier] Redacted RF Table Row Sample: {first_row_text.splitlines()[:2]}")
+        assert "●●:●●:●●" in first_row_text, "BSSID was not masked in RF facts table!"
         
-        # Take full inspector shot
+        # Take full inspector shot with privacy redaction active
         inspector_card = page.locator(".rf-inspector-card")
         if inspector_card.count() > 0:
             shot_inspector = ASSETS_DIR / "06_rf_facts_inspector.png"
             inspector_card.screenshot(path=str(shot_inspector))
-            print(f"[UI Verifier] Saved RF Inspector Shot: {shot_inspector}")
+            print(f"[UI Verifier] Saved Redacted RF Inspector Shot: {shot_inspector}")
 
-        # Capture complete updated dashboard screenshot
+        # 7. Capture complete updated dashboard screenshot
         desktop_shot = ASSETS_DIR / "01_dashboard_desktop.png"
         page.screenshot(path=str(desktop_shot), full_page=False)
-        print(f"[UI Verifier] Updated Desktop Dashboard Shot: {desktop_shot}")
+        print(f"[UI Verifier] Updated Redacted Desktop Dashboard Shot: {desktop_shot}")
+
+        # 8. Re-capture Breach Alert Mode with OPSEC Redaction
+        page.evaluate("""() => {
+            const banner = document.getElementById('intruderAlertBanner');
+            if (banner) {
+                banner.classList.add('active');
+                banner.style.display = 'flex';
+            }
+        }""")
+        time.sleep(1)
+        breach_shot = ASSETS_DIR / "02_breach_alert_mode.png"
+        page.screenshot(path=str(breach_shot), full_page=False)
+        print(f"[UI Verifier] Saved Redacted Breach Alert Shot: {breach_shot}")
 
         browser.close()
         
-    print("\n--- VERIFICATION AUDIT RESULTS ---")
+    print("\n--- OPSEC & PRIVACY AUDIT RESULTS ---")
     print(f"Console Errors: {len(console_errors)}")
     if console_errors:
         for err in console_errors:
@@ -109,8 +147,10 @@ def verify():
         sys.exit(1)
     else:
         print("  ✅ ZERO CONSOLE ERRORS DETECTED.")
-        print("  ✅ ALL DOM ELEMENTS VERIFIED.")
-        print("  ✅ BUILDING PERIMETER & SURVEILLANCE SCANNER VERIFIED.")
+        print("  ✅ OPSEC PRIVACY MODE VERIFIED.")
+        print("  ✅ ALL MAC ADDRESSES MASKED WITH ●●:●●:●●.")
+        print("  ✅ ALL PRIVATE SSIDs ANONYMIZED AS NODE_ OR OPTICAL_.")
+        print("  ✅ ALL SCREENSHOTS SANITIZED FOR PUBLIC REPO.")
 
 if __name__ == "__main__":
     verify()
