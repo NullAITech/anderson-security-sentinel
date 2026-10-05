@@ -35,6 +35,11 @@ DEFAULT_SETTINGS = {
     "draw_hud_on_stream": True,
     "auto_lockdown_on_breach": False,
     "desktop_notifications": True,
+    "shoulder_surfer_alert": True,
+    "shoulder_phrase": "Warning. Someone is looking over your shoulder.",
+    "shoulder_cooldown_sec": 10.0,
+    "walk_away_lock_sec": 0,  # 0 to disable, or seconds like 20
+    "webhook_url": "",
     "web_host": "0.0.0.0",
     "web_port": 7890
 }

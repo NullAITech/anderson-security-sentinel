@@ -56,8 +56,10 @@ When the sentinel daemon is **ARMED** and monitoring:
 
 | Detection Event | System Behavior | Spoken Vocalization |
 |---|---|---|
-| **🟢 Authorized Face (Mr. Anderson)** | Verifies facial vector against enrolled templates with cosine similarity $\ge 0.363$. Displays green HUD brackets. Resets intruder alarms. | **`"Welcome back, Mr. Anderson."`** *(Agent Smith deep neural voice)* |
-| **🔴 Stranger / Intruder Detected** | Identifies unverified human face. Triggers high-contrast red alert HUD, stamps forensic camera frame to disk. | **`"I would back the fuck away from my laptop lol."`** *(Firm warning)* |
+| **🟢 Authorized Solitary Access** | Verifies facial vector against enrolled templates with cosine similarity $\ge 0.363$. Displays green HUD brackets. Resets intruder alarms. | **`"Welcome back, Mr. Anderson."`** *(Agent Smith deep neural voice)* |
+| **🟠 Shoulder-Surfing / Peeping Tom** | Detects Mr. Anderson at the screen **AND** an unauthorized onlooker peering over his shoulder. Renders amber alert boxes and connecting trajectory. | **`"Warning. Someone is looking over your shoulder."`** *(Instant alert)* |
+| **🔴 Stranger / Console Intruder** | Identifies unverified human face alone at workstation. Triggers high-contrast red alert HUD, stamps forensic camera frame to disk, triggers optional screen lock, and dispatches webhook. | **`"I would back the fuck away from my laptop lol."`** *(Hostile repeller)* |
+| **🔒 Walk-Away Presence Timeout** | Tracks operator departure. If Mr. Anderson departs the camera field for $> X$ seconds, workstation automatically locks down. | **`"User departed. Locking terminal."`** *(Automated lock)* |
 | **🟡 Unregistered State** | Alerts operator via dashboard that facial templates are required before perimeter lockdown can engage. | **`"Mr. Anderson biometric profile registered and armed."`** *(Upon enrollment)* |
 
 ---

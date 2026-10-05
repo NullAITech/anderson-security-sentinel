@@ -25,10 +25,13 @@ class VoiceSynthesizer:
         """Pre-generate mp3 files for instant zero-latency playback."""
         welcome_text = self.settings.get("welcome_phrase", "Welcome back, Mr. Anderson.")
         intruder_text = self.settings.get("intruder_phrase", "I would back the fuck away from my laptop lol.")
+        shoulder_text = self.settings.get("shoulder_phrase", "Warning. Someone is looking over your shoulder.")
         voice = self.settings.get("tts_voice", "en-US-ChristopherNeural")
 
         welcome_file = AUDIO_DIR / "welcome_anderson.mp3"
         intruder_file = AUDIO_DIR / "intruder_warning.mp3"
+        shoulder_file = AUDIO_DIR / "shoulder_surfer.mp3"
+        walk_away_file = AUDIO_DIR / "walk_away.mp3"
 
         def _gen():
             try:
@@ -36,10 +39,10 @@ class VoiceSynthesizer:
                 loop = asyncio.new_event_loop()
                 asyncio.set_event_loop(loop)
                 async def _save():
-                    c1 = edge_tts.Communicate(welcome_text, voice, rate="+0%", pitch="-5Hz")
-                    await c1.save(str(welcome_file))
-                    c2 = edge_tts.Communicate(intruder_text, voice, rate="+0%", pitch="-5Hz")
-                    await c2.save(str(intruder_file))
+                    await edge_tts.Communicate(welcome_text, voice, rate="+0%", pitch="-5Hz").save(str(welcome_file))
+                    await edge_tts.Communicate(intruder_text, voice, rate="+0%", pitch="-5Hz").save(str(intruder_file))
+                    await edge_tts.Communicate(shoulder_text, voice, rate="+5%", pitch="-3Hz").save(str(shoulder_file))
+                    await edge_tts.Communicate("User departed. Locking terminal.", voice, rate="+0%", pitch="-5Hz").save(str(walk_away_file))
                 loop.run_until_complete(_save())
                 loop.close()
                 print("[VoiceSynth] Neural audio cache updated successfully.")
@@ -50,7 +53,7 @@ class VoiceSynthesizer:
         t.start()
 
     def speak(self, text, alert_type="custom", blocking=False):
-        """Thread-safe playback. alert_type can be 'welcome', 'intruder', or 'custom'."""
+        """Thread-safe playback. alert_type can be 'welcome', 'intruder', 'shoulder', 'walk_away', or 'custom'."""
         with self._lock:
             if self.is_speaking:
                 # Avoid overlapping audio
@@ -70,6 +73,14 @@ class VoiceSynthesizer:
                         audio_file = str(f)
                 elif alert_type == "intruder":
                     f = AUDIO_DIR / "intruder_warning.mp3"
+                    if f.exists() and f.stat().st_size > 500:
+                        audio_file = str(f)
+                elif alert_type == "shoulder":
+                    f = AUDIO_DIR / "shoulder_surfer.mp3"
+                    if f.exists() and f.stat().st_size > 500:
+                        audio_file = str(f)
+                elif alert_type == "walk_away":
+                    f = AUDIO_DIR / "walk_away.mp3"
                     if f.exists() and f.stat().st_size > 500:
                         audio_file = str(f)
 

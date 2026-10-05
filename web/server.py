@@ -96,23 +96,32 @@ async def clear_faces():
 
 @app.post("/api/test_voice/{kind}")
 async def test_voice(kind: str):
-    if kind not in ["welcome", "intruder"]:
+    if kind not in ["welcome", "intruder", "shoulder"]:
         raise HTTPException(status_code=400, detail="Invalid voice type")
-    sentinel.test_voice(kind)
+    if kind == "shoulder":
+        sentinel.synth.speak(sentinel.settings.get("shoulder_phrase", "Warning. Someone is looking over your shoulder."), alert_type="shoulder")
+        sentinel._log_event("TEST", "Testing Shoulder Surfer Voice Alert.")
+    else:
+        sentinel.test_voice(kind)
     return {"success": True, "tested": kind}
 
 class SettingsUpdate(BaseModel):
     similarity_threshold: float | None = None
     welcome_cooldown_sec: float | None = None
     intruder_cooldown_sec: float | None = None
+    shoulder_cooldown_sec: float | None = None
+    walk_away_lock_sec: float | None = None
     welcome_phrase: str | None = None
     intruder_phrase: str | None = None
+    shoulder_phrase: str | None = None
+    webhook_url: str | None = None
     tts_engine: str | None = None
     tts_voice: str | None = None
     save_intruder_snapshots: bool | None = None
     draw_hud_on_stream: bool | None = None
     auto_lockdown_on_breach: bool | None = None
     desktop_notifications: bool | None = None
+    shoulder_surfer_alert: bool | None = None
 
 @app.post("/api/lockdown")
 async def trigger_lockdown():

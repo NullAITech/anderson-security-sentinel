@@ -103,6 +103,17 @@ function updateArmState(armed) {
 let alertTimeout;
 function handleSecurityAlert(alertData) {
   if (alertData.type === 'intruder') {
+    intruderAlertBanner.style.background = 'linear-gradient(90deg, #990000, #ff1744, #990000)';
+    intruderAlertBanner.querySelector('.alert-text').innerHTML = '<strong>SECURITY BREACH DETECTED:</strong> UNAUTHORIZED TARGET SPOTTED AT CONSOLE. DISPATCHING VOCAL WARNING...';
+    intruderAlertBanner.classList.add('active');
+    clearTimeout(alertTimeout);
+    alertTimeout = setTimeout(() => {
+      intruderAlertBanner.classList.remove('active');
+    }, 6000);
+    loadIntruders();
+  } else if (alertData.type === 'shoulder') {
+    intruderAlertBanner.style.background = 'linear-gradient(90deg, #b45309, #f59e0b, #b45309)';
+    intruderAlertBanner.querySelector('.alert-text').innerHTML = '<strong>PEEPING TOM DETECTED:</strong> SOMEONE IS LOOKING OVER YOUR SHOULDER!';
     intruderAlertBanner.classList.add('active');
     clearTimeout(alertTimeout);
     alertTimeout = setTimeout(() => {
@@ -158,6 +169,15 @@ btnTestIntruder.addEventListener('click', async () => {
   await fetch('/api/test_voice/intruder', { method: 'POST' });
 });
 
+const btnTestShoulder = document.getElementById('btnTestShoulder');
+if (btnTestShoulder) {
+  btnTestShoulder.addEventListener('click', async () => {
+    btnTestShoulder.style.transform = 'scale(0.97)';
+    setTimeout(() => btnTestShoulder.style.transform = '', 150);
+    await fetch('/api/test_voice/shoulder', { method: 'POST' });
+  });
+}
+
 btnToggleHud.addEventListener('click', async () => {
   hudEnabled = !hudEnabled;
   btnToggleHud.textContent = `HUD: ${hudEnabled ? 'ON' : 'OFF'}`;
@@ -191,6 +211,17 @@ btnRefreshSnaps.addEventListener('click', loadIntruders);
 
 const autoLockdown = document.getElementById('autoLockdown');
 const desktopNotify = document.getElementById('desktopNotify');
+const shoulderSurferAlert = document.getElementById('shoulderSurferAlert');
+const walkAwayLock = document.getElementById('walkAwayLock');
+const walkAwayCdVal = document.getElementById('walkAwayCdVal');
+const webhookUrl = document.getElementById('webhookUrl');
+
+if (walkAwayLock) {
+  walkAwayLock.addEventListener('input', (e) => {
+    const v = parseInt(e.target.value);
+    walkAwayCdVal.textContent = v === 0 ? 'Off' : `${v}s`;
+  });
+}
 
 async function loadSettings() {
   try {
@@ -211,6 +242,13 @@ async function loadSettings() {
 
     if (autoLockdown) autoLockdown.checked = !!cfg.auto_lockdown_on_breach;
     if (desktopNotify) desktopNotify.checked = cfg.desktop_notifications !== false;
+    if (shoulderSurferAlert) shoulderSurferAlert.checked = cfg.shoulder_surfer_alert !== false;
+    if (walkAwayLock) {
+      const v = cfg.walk_away_lock_sec || 0;
+      walkAwayLock.value = v;
+      walkAwayCdVal.textContent = v === 0 ? 'Off' : `${v}s`;
+    }
+    if (webhookUrl) webhookUrl.value = cfg.webhook_url || '';
   } catch (e) {
     console.error('Error loading settings:', e);
   }
@@ -224,7 +262,10 @@ btnSaveSettings.addEventListener('click', async () => {
     intruder_cooldown_sec: parseFloat(intruderCooldown.value),
     tts_engine: ttsEngine.value,
     auto_lockdown_on_breach: autoLockdown ? autoLockdown.checked : false,
-    desktop_notifications: desktopNotify ? desktopNotify.checked : true
+    desktop_notifications: desktopNotify ? desktopNotify.checked : true,
+    shoulder_surfer_alert: shoulderSurferAlert ? shoulderSurferAlert.checked : true,
+    walk_away_lock_sec: walkAwayLock ? parseFloat(walkAwayLock.value) : 0,
+    webhook_url: webhookUrl ? webhookUrl.value.trim() : ''
   };
   await fetch('/api/settings', {
     method: 'POST',

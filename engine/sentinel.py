@@ -31,6 +31,9 @@ class AndersonSentinel:
         # State
         self.last_welcome_time = 0
         self.last_intruder_alert_time = 0
+        self.last_shoulder_alert_time = 0
+        self.last_anderson_seen_time = 0
+        self.was_anderson_present = False
         self.last_processed_frame = None
         self.last_hud_frame = None
         self.current_targets = []
@@ -164,6 +167,38 @@ class AndersonSentinel:
             except Exception:
                 pass
 
+    def _dispatch_webhook(self, event_type, message, snap_name=None):
+        url = self.settings.get("webhook_url", "").strip()
+        if not url:
+            return
+
+        snap_path = str(INTRUDERS_DIR / snap_name) if snap_name else None
+
+        def _sender():
+            try:
+                import httpx
+                if "discord.com/api/webhooks" in url:
+                    content = f"🛡️ **ANDERSON SENTINEL // {event_type}**\n{message}\nTimestamp: `{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}`"
+                    files = {}
+                    if snap_path and os.path.exists(snap_path):
+                        with open(snap_path, "rb") as f:
+                            files = {"file": (os.path.basename(snap_path), f.read(), "image/jpeg")}
+                        httpx.post(url, data={"content": content}, files=files, timeout=6.0)
+                    else:
+                        httpx.post(url, json={"content": content}, timeout=6.0)
+                else:
+                    payload = {
+                        "event": event_type,
+                        "message": message,
+                        "timestamp": datetime.now().isoformat(),
+                        "snapshot": snap_name
+                    }
+                    httpx.post(url, json=payload, timeout=6.0)
+            except Exception as e:
+                print(f"[Sentinel] Webhook notification error: {e}")
+
+        threading.Thread(target=_sender, daemon=True).start()
+
     def _sentinel_loop(self):
         while self.running:
             raw_frame = self.camera.get_frame()
@@ -174,6 +209,8 @@ class AndersonSentinel:
             threshold = float(self.settings.get("similarity_threshold", 0.363))
             welcome_cd = float(self.settings.get("welcome_cooldown_sec", 18.0))
             intruder_cd = float(self.settings.get("intruder_cooldown_sec", 7.0))
+            shoulder_cd = float(self.settings.get("shoulder_cooldown_sec", 10.0))
+            walk_away_cd = float(self.settings.get("walk_away_lock_sec", 0.0))
             armed = bool(self.settings.get("armed", True))
 
             # Run detection & recognition
@@ -188,52 +225,81 @@ class AndersonSentinel:
                 self.current_targets = results
 
             # Security logic only executes when armed
-            if armed and results:
-                # Check for Mr. Anderson
-                anderson_found = any(r["is_anderson"] for r in results)
-                # Check for strangers (faces detected, enrolled templates exist, but not Anderson)
-                strangers = [r for r in results if r["has_templates"] and not r["is_anderson"]]
+            if armed:
+                anderson_found = any(r["is_anderson"] for r in results) if results else False
+                strangers = [r for r in results if r["has_templates"] and not r["is_anderson"]] if results else []
 
+                # Walk-away presence tracking
                 if anderson_found:
-                    if (now - self.last_welcome_time) > welcome_cd:
-                        self.last_welcome_time = now
-                        welcome_text = self.settings.get("welcome_phrase", "Welcome back, Mr. Anderson.")
-                        self._log_event("AUTHORIZED", "Mr. Anderson recognized! Dispatching welcome greeting.")
-                        self.synth.speak(welcome_text, alert_type="welcome")
-                        self._send_desktop_notification("Anderson Sentinel // Authorized", "Welcome back, Mr. Anderson.", urgency="normal")
-                        self._broadcast("alert", {"type": "welcome", "message": welcome_text})
+                    self.last_anderson_seen_time = now
+                    self.was_anderson_present = True
+                elif walk_away_cd > 0 and self.was_anderson_present:
+                    if (now - self.last_anderson_seen_time) > walk_away_cd:
+                        self.was_anderson_present = False
+                        self._log_event("SYSTEM", f"Presence timeout ({int(walk_away_cd)}s). Locking workstation.")
+                        self.synth.speak("User departed. Locking terminal.", alert_type="walk_away")
+                        self._send_desktop_notification("Anderson Sentinel", "Walk-away lock activated. Session locked.", urgency="normal")
+                        self._lock_system_screen()
 
-                elif strangers:
-                    if (now - self.last_intruder_alert_time) > intruder_cd:
-                        self.last_intruder_alert_time = now
-                        intruder_text = self.settings.get("intruder_phrase", "I would back the fuck away from my laptop lol.")
-                        max_sim = max([s["similarity"] for s in strangers])
-                        
-                        snap_name = None
-                        if self.settings.get("save_intruder_snapshots", True):
-                            snap_name = self._save_intruder_snapshot(raw_frame, max_sim)
+                if results:
+                    # Case 1: Shoulder Surfer (Mr. Anderson is present, but someone else is looking over his shoulder!)
+                    if anderson_found and strangers and self.settings.get("shoulder_surfer_alert", True):
+                        if (now - self.last_shoulder_alert_time) > shoulder_cd:
+                            self.last_shoulder_alert_time = now
+                            shoulder_text = self.settings.get("shoulder_phrase", "Warning. Someone is looking over your shoulder.")
+                            max_sim = max([s["similarity"] for s in strangers])
+                            snap_name = self._save_intruder_snapshot(raw_frame, max_sim) if self.settings.get("save_intruder_snapshots", True) else None
 
-                        self._log_event(
-                            "BREACH",
-                            "SECURITY ALERT: Unauthorized target detected! Warning triggered.",
-                            {"similarity": f"{max_sim:.2f}", "snapshot": snap_name}
-                        )
-                        self.synth.speak(intruder_text, alert_type="intruder")
-                        self._send_desktop_notification(
-                            "SECURITY BREACH // INTRUDER DETECTED",
-                            "Unauthorized target spotted at console. Defenses active.",
-                            urgency="critical"
-                        )
-                        
-                        if self.settings.get("auto_lockdown_on_breach", False):
-                            self._lock_system_screen()
-                            self._log_event("SYSTEM", "Auto-Lockdown executed: session locked.")
+                            self._log_event("SHOULDER", "PEEPING TOM DETECTED: Someone is looking over your shoulder!", {"snapshot": snap_name})
+                            self.synth.speak(shoulder_text, alert_type="shoulder")
+                            self._send_desktop_notification(
+                                "PEEPING TOM ALERT",
+                                "Shoulder surfer detected looking at your screen!",
+                                urgency="critical"
+                            )
+                            self._dispatch_webhook("SHOULDER_SURFER", shoulder_text, snap_name)
+                            self._broadcast("alert", {"type": "shoulder", "message": shoulder_text, "snapshot": snap_name})
 
-                        self._broadcast("alert", {
-                            "type": "intruder",
-                            "message": intruder_text,
-                            "snapshot": snap_name
-                        })
+                    # Case 2: Solitary Authorized Access (Mr. Anderson alone)
+                    elif anderson_found and not strangers:
+                        if (now - self.last_welcome_time) > welcome_cd:
+                            self.last_welcome_time = now
+                            welcome_text = self.settings.get("welcome_phrase", "Welcome back, Mr. Anderson.")
+                            self._log_event("AUTHORIZED", "Mr. Anderson recognized! Dispatching welcome greeting.")
+                            self.synth.speak(welcome_text, alert_type="welcome")
+                            self._send_desktop_notification("Anderson Sentinel // Authorized", "Welcome back, Mr. Anderson.", urgency="normal")
+                            self._broadcast("alert", {"type": "welcome", "message": welcome_text})
+
+                    # Case 3: Unauthorized Intruder Breach (Stranger alone at console)
+                    elif strangers and not anderson_found:
+                        if (now - self.last_intruder_alert_time) > intruder_cd:
+                            self.last_intruder_alert_time = now
+                            intruder_text = self.settings.get("intruder_phrase", "I would back the fuck away from my laptop lol.")
+                            max_sim = max([s["similarity"] for s in strangers])
+                            snap_name = self._save_intruder_snapshot(raw_frame, max_sim) if self.settings.get("save_intruder_snapshots", True) else None
+
+                            self._log_event(
+                                "BREACH",
+                                "SECURITY ALERT: Unauthorized target detected! Warning triggered.",
+                                {"similarity": f"{max_sim:.2f}", "snapshot": snap_name}
+                            )
+                            self.synth.speak(intruder_text, alert_type="intruder")
+                            self._send_desktop_notification(
+                                "SECURITY BREACH // INTRUDER DETECTED",
+                                "Unauthorized target spotted at console. Defenses active.",
+                                urgency="critical"
+                            )
+                            self._dispatch_webhook("SECURITY_BREACH", intruder_text, snap_name)
+
+                            if self.settings.get("auto_lockdown_on_breach", False):
+                                self._lock_system_screen()
+                                self._log_event("SYSTEM", "Auto-Lockdown executed: session locked.")
+
+                            self._broadcast("alert", {
+                                "type": "intruder",
+                                "message": intruder_text,
+                                "snapshot": snap_name
+                            })
 
             time.sleep(0.03) # ~30 FPS loop rate
 

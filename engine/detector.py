@@ -187,6 +187,8 @@ class FaceSecurityEngine:
         cv2.putText(annotated, f"ANDERSON SENTINEL // {status_text}", (30, 40),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.6, status_color, 2, cv2.LINE_AA)
 
+        has_anderson = any(r["is_anderson"] for r in results)
+
         for res in results:
             x, y, bw, bh = res["box"]
             is_anderson = res["is_anderson"]
@@ -199,6 +201,9 @@ class FaceSecurityEngine:
             elif is_anderson:
                 color = (0, 255, 100) # Neon Green: Mr. Anderson Authorized
                 label = f"MR. ANDERSON [AUTHORIZED {int(sim*100)}%]"
+            elif has_anderson:
+                color = (0, 140, 255) # Warning Amber: Shoulder Surfer
+                label = f"PEEPING TOM // SHOULDER SURFER [{int(sim*100)}%]"
             else:
                 color = (0, 0, 255) # Bright Red: Intruder Alert
                 label = f"UNKNOWN TARGET [BREACH {int(sim*100)}%]"

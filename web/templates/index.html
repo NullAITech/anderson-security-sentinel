@@ -89,7 +89,7 @@
             <span class="dot"></span> VOCAL RESPONSE VERIFICATION
           </div>
         </div>
-        <div class="voice-buttons-grid">
+        <div class="voice-buttons-grid three-col">
           <button class="btn-test-voice welcome" id="btnTestWelcome">
             <div class="voice-badge">AUTHORIZED GREETING</div>
             <div class="voice-text">"Welcome back, Mr. Anderson."</div>
@@ -99,6 +99,11 @@
             <div class="voice-badge alert">INTRUDER REPELLER</div>
             <div class="voice-text">"I would back the fuck away from my laptop lol."</div>
             <span class="btn-subtext">Trigger Hostile Line</span>
+          </button>
+          <button class="btn-test-voice shoulder" id="btnTestShoulder">
+            <div class="voice-badge warning">SHOULDER SURFER REPELLER</div>
+            <div class="voice-text">"Warning. Someone is looking over your shoulder."</div>
+            <span class="btn-subtext">Trigger Peeping Tom Alert</span>
           </button>
         </div>
       </div>
@@ -157,11 +162,25 @@
           </div>
 
           <div class="control-row">
+            <label>Walk-Away Absence Lock: <span id="walkAwayCdVal">Off</span></label>
+            <input type="range" id="walkAwayLock" min="0" max="60" step="5" value="0">
+            <small>Auto-locks terminal when you step away from the laptop.</small>
+          </div>
+
+          <div class="control-row">
             <label>Speech Engine</label>
             <select id="ttsEngine" class="cyber-select">
               <option value="edge">Edge Neural TTS (Agent Smith Deep Tone)</option>
               <option value="espeak">eSpeak-NG (Local Offline Cyber Tone)</option>
             </select>
+          </div>
+
+          <div class="control-row">
+            <label class="toggle-label-wrap">
+              <input type="checkbox" id="shoulderSurferAlert" class="cyber-checkbox" checked>
+              <span>Shoulder-Surfing / Peeping Tom Detection</span>
+            </label>
+            <small>Alerts if someone looks over your shoulder while you work.</small>
           </div>
 
           <div class="control-row">
@@ -179,6 +198,12 @@
             </label>
           </div>
 
+          <div class="control-row">
+            <label>Discord / Webhook Notification URL</label>
+            <input type="url" id="webhookUrl" class="cyber-input" placeholder="https://discord.com/api/webhooks/...">
+            <small>Dispatches incident photos to your phone on breach.</small>
+          </div>
+
           <button class="btn-secondary full-width" id="btnSaveSettings">SAVE CONFIGURATION</button>
         </div>
       </div>
@@ -189,6 +214,7 @@
     <p>Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Autonomous Systems • Zero External Cloud Dependency</p>
   </footer>
 
+  <script src="/static/js/matrix_rain.js"></script>
   <script src="/static/js/app.js"></script>
 </body>
 </html>
