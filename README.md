@@ -17,12 +17,13 @@
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-00ff88?style=for-the-badge&logo=python&logoColor=black)](https://python.org)
 [![OpenCV 5.0](https://img.shields.io/badge/OpenCV-YuNet%20%2B%20SFace-00e5ff?style=for-the-badge&logo=opencv&logoColor=black)](https://opencv.org)
+[![WiFi X-Ray](https://img.shields.io/badge/WiFi%20X--Ray-RF%20Tomography-d946ef?style=for-the-badge&logo=wi-fi&logoColor=white)](https://github.com/1nc0gn30/anderson-security-sentinel)
 [![FastAPI](https://img.shields.io/badge/FastAPI-MJPEG%20%2B%20WebSockets-00ff88?style=for-the-badge&logo=fastapi&logoColor=black)](https://fastapi.tiangolo.com)
 [![Edge TTS](https://img.shields.io/badge/Edge--TTS-Neural%20Speech-ff0077?style=for-the-badge)](https://github.com/rany2/edge-tts)
 [![Platform](https://img.shields.io/badge/Platform-Linux%20%2F%20V4L2-1e293b?style=for-the-badge&logo=linux&logoColor=white)](https://kernel.org)
 [![License](https://img.shields.io/badge/License-MIT-gray?style=for-the-badge)](LICENSE)
 
-*Silent background laptop security streaming your webcam with real-time biometric face detection, neural voice synthesis, and forensic breach capture.*
+*Silent background laptop security streaming your webcam with real-time biometric face detection, neural voice synthesis, forensic breach capture, and WiFi X-Ray RF tomography for through-wall human motion presence.*
 
 <br/>
 
@@ -37,6 +38,7 @@
 - [The Anderson Directive](#-the-anderson-directive)
 - [Visual Interface Tour](#-visual-interface-tour)
 - [System Architecture](#-system-architecture)
+- [WiFi X-Ray Vision & RF Tomography](#-wifi-x-ray-vision--rf-tomography)
 - [Key Capabilities](#-key-capabilities)
 - [Installation & Quickstart](#-installation--quickstart)
 - [Command Line Interface (CLI)](#-command-line-interface-cli)
@@ -84,7 +86,16 @@ The instant an unauthorized face enters the camera field of view, the system tri
 
 ---
 
-### 📱 3. Mobile Responsive Design & Social Card
+### 📡 3. WiFi X-Ray Spatial Radar // Through-Wall RF Tomography
+Ambient 802.11 b/g/n/ac/ax signals are sampled across 2.4 GHz and 5 GHz bands to compute indoor distances, project dynamic architectural room boundary polygons, and detect physical through-wall motion via Doppler/RSSI variance perturbation:
+
+<div align="center">
+  <img src="assets/screenshots/03_wifi_xray_spatial_radar.png" alt="WiFi X-Ray Spatial Radar and RF Tomography HUD" width="95%" style="border-radius: 8px; border: 1px solid rgba(0, 229, 255, 0.4); margin-bottom: 20px;" />
+</div>
+
+---
+
+### 📱 4. Mobile Responsive Design & Social Card
 Full glassmorphic ergonomics engineered for all screen resolutions—from mobile smartphones to ultra-wide desktop monitors:
 
 <div align="center">
@@ -92,11 +103,11 @@ Full glassmorphic ergonomics engineered for all screen resolutions—from mobile
   <tr>
     <td width="40%" align="center">
       <b>Mobile Responsive View (375px–430px)</b><br/><br/>
-      <img src="assets/screenshots/03_mobile_responsive_view.png" alt="Mobile Responsive HUD" width="90%" style="border-radius: 12px; border: 1px solid rgba(0, 255, 136, 0.2);" />
+      <img src="assets/screenshots/04_mobile_responsive_view.png" alt="Mobile Responsive HUD" width="90%" style="border-radius: 12px; border: 1px solid rgba(0, 255, 136, 0.2);" />
     </td>
     <td width="60%" align="center">
       <b>OpenGraph / Social Media Card</b><br/><br/>
-      <img src="assets/screenshots/04_opengraph_preview.png" alt="OpenGraph Card" width="95%" style="border-radius: 8px; border: 1px solid rgba(0, 229, 255, 0.3);" />
+      <img src="assets/screenshots/05_opengraph_preview.png" alt="OpenGraph Card" width="95%" style="border-radius: 8px; border: 1px solid rgba(0, 229, 255, 0.3);" />
     </td>
   </tr>
 </table>
@@ -110,6 +121,7 @@ Full glassmorphic ergonomics engineered for all screen resolutions—from mobile
 flowchart TD
     subgraph Hardware ["💻 Physical Layer"]
         CAM["Webcam (/dev/video0)"]
+        WIFI["WiFi Adapter (802.11 b/g/n/ac/ax)"]
         SPK["System Audio / PulseAudio"]
     end
 
@@ -117,6 +129,7 @@ flowchart TD
         CAP["CameraStream\n(Thread-Safe 30 FPS MJPEG)"]
         YUNET["YuNet DNN Detector\n(Face Bounding Box & 5 Landmarks)"]
         SFACE["SFace Feature Extractor\n(128-D Cosine Embeddings)"]
+        XRAY["WifiXrayEngine\n(RF Tomography & Path Loss)"]
         SM["Security State Machine\n(Armed / Cooldown Debounce / Logic)"]
         TTS["VoiceSynthesizer\n(Edge Neural TTS + eSpeak Offline)"]
     end
@@ -130,14 +143,18 @@ flowchart TD
     subgraph UI ["🌐 Web HUD (http://localhost:7890)"]
         DASH["Cyberpunk Matrix Dashboard"]
         STREAM["MJPEG Video Feed (/video_feed)"]
+        RADAR["WiFi X-Ray Spatial Radar (Canvas)"]
         WS["WebSocket Telemetry Feed (/ws)"]
     end
 
     CAM -->|Raw Frames| CAP
+    WIFI -->|802.11 RSSI Packets| XRAY
     CAP -->|Frame Buffer| YUNET
     YUNET -->|Cropped & Aligned| SFACE
     SFACE -->|Vector Match| TMPL
     SFACE -->|Target Verdict| SM
+    XRAY -->|Through-Wall Disturbance| SM
+    XRAY -->|RF Spatial Topology| RADAR
     SM -->|Match: Mr. Anderson| TTS
     SM -->|Mismatch: Breach| TTS
     SM -->|Save Breach Photo| SNAPS
@@ -147,6 +164,40 @@ flowchart TD
     DASH -->|Arm / Disarm / Enroll| SM
     CONF <-->|Config Sync| SM
 ```
+
+---
+
+## 📡 WiFi X-Ray Vision & RF Tomography
+
+Anderson Sentinel v2.5 introduces an avant-garde **through-wall sensing paradigm** using ambient 802.11 b/g/n/ac/ax radio waves. By continuously probing the RF multipath field without requiring specialized radar hardware, Sentinel turns your laptop's standard WiFi card into an electromagnetic X-ray spatial scanner.
+
+### 1. Log-Distance Path Loss Indoor Ranging
+Indoor electromagnetic propagation attenuates predictably as waves traverse air, drywall, and structural obstacles. Sentinel converts received signal quality percentage into calibrated decibel-milliwatts ($\text{RSSI}_{\text{dBm}}$) and calculates physical distance $d$ via the log-distance path loss formulation:
+
+$$d = 10^{\frac{P_0 - \text{RSSI}_{\text{dBm}}}{10 \cdot n}}$$
+
+- $P_0 \approx -40.0\text{ dBm}$: Calibrated reference signal strength at 1 meter indoors.
+- $n \approx 2.6$: Indoor path loss exponent modeling multi-room residential and commercial drywall attenuation.
+- **Spatial Zones Classified**:
+  - `Immediate Room`: $d < 4.5\text{m}$ (Signal $\ge 80\%$)
+  - `Adjacent Room / Through Drywall`: $4.5\text{m} \le d < 10.0\text{m}$ (Signal $60\% - 79\%$)
+  - `Structural / Hallway`: $10.0\text{m} \le d < 20.0\text{m}$ (Signal $40\% - 59\%$)
+  - `Outer Perimeter`: $d \ge 20.0\text{m}$ (Signal $< 40\%$)
+
+### 2. Through-Wall Human Presence & Motion Disturbance
+The human body is composed of over 70% water, making it a powerful dielectric reflector and absorber of 2.4 GHz and 5 GHz microwaves. When a human walks behind a closed door or through an adjacent room, they distort the Fresnel ellipsoid between surrounding Access Points and your laptop's antenna.
+
+Sentinel tracks rolling variance ($\sigma^2$) and instantaneous jitter across rolling temporal windows for each beacon:
+
+$$\Delta \text{RSSI}_t = |\text{RSSI}_t - \overline{\text{RSSI}}|$$
+
+$$\sigma^2 = \frac{1}{W} \sum_{i=1}^{W} (\text{RSSI}_i - \mu)^2$$
+
+- **Nominal State ($\sigma < 1.0\text{ dB}$)**: Quiet, static environment.
+- **Through-Wall Movement Detected ($\sigma \ge 1.8\text{ dB}$ or Jitter $\ge 3.0\text{ dB}$)**: Physical movement detected in adjacent space. Sentinel flags the disturbance sector, pulses expanding crimson wavefront ripples on the radar HUD, and triggers an optional tactical sonar ping.
+
+### 3. Dynamic Architectural Room Geometry Estimation
+By computing convex bounding hulls around localized high-strength indoor nodes ($d \le 8.5\text{m}$), Sentinel dynamically projects the estimated physical boundaries and square meterage of your immediate room directly onto the tactical canvas.
 
 ---
 
@@ -306,17 +357,53 @@ Settings are stored in `~/.config/anderson_security/settings.json`:
   "similarity_threshold": 0.363,
   "welcome_cooldown_sec": 18.0,
   "intruder_cooldown_sec": 7.0,
+  "shoulder_cooldown_sec": 10.0,
   "welcome_phrase": "Welcome back, Mr. Anderson.",
   "intruder_phrase": "I would back the fuck away from my laptop lol.",
+  "shoulder_phrase": "Warning. Someone is looking over your shoulder.",
   "tts_engine": "edge",
   "tts_voice": "en-US-ChristopherNeural",
   "camera_index": 0,
   "save_intruder_snapshots": true,
   "draw_hud_on_stream": true,
+  "auto_lockdown_on_breach": false,
+  "desktop_notifications": true,
+  "shoulder_surfer_alert": true,
+  "play_sound_effects": true,
+  "wifi_xray_enabled": true,
+  "wifi_scan_interval_sec": 3.0,
+  "wifi_path_loss_n": 2.6,
+  "rf_presence_alerts": true,
+  "rf_alert_cooldown_sec": 12.0,
+  "rf_audio_ping": true,
+  "walk_away_lock_sec": 0,
+  "webhook_url": "",
   "web_host": "0.0.0.0",
   "web_port": 7890
 }
 ```
+
+---
+
+## 🔌 REST & WebSocket API Reference
+
+The Sentinel daemon exposes a local REST and WebSocket API on port `7890`:
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/video_feed` | Low-latency multipart/x-mixed-replace MJPEG video stream with dynamic HUD overlays |
+| `GET` | `/api/status` | Current security status (`ARMED`/`DISARMED`), FPS, active targets, and enrolled vector count |
+| `GET` | `/api/wifi_xray` | Full RF tomography snapshot: ambient nodes, distances, room boundary polygon, and disturbance index |
+| `POST` | `/api/wifi_xray/scan` | Triggers an immediate out-of-band WiFi RF environment scan |
+| `POST` | `/api/arm` | Arms facial recognition and RF tomography defenses |
+| `POST` | `/api/disarm` | Puts the system into standby mode |
+| `POST` | `/api/enroll` | Enrolls currently detected face as authorized Mr. Anderson biometric template |
+| `POST` | `/api/clear_faces` | Purges all enrolled facial templates from disk |
+| `POST` | `/api/lockdown` | Instantly locks the Linux desktop session (`loginctl lock-session`) |
+| `POST` | `/api/test_voice/{kind}` | Triggers `welcome`, `intruder`, or `shoulder` speech alert test |
+| `GET` | `/api/export_audit` | Downloads forensic incident dossier as a timestamped JSON file |
+| `GET` | `/api/intruders` | Lists recorded forensic breach snapshots with timestamps and thumbnail URLs |
+| `WS` | `/ws` | Real-time bi-directional telemetry: log events, WiFi X-Ray updates, and RF disturbance triggers |
 
 ---
 

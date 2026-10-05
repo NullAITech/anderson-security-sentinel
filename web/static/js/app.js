@@ -30,10 +30,93 @@ const intruderCooldown = document.getElementById('intruderCooldown');
 const intruderCdVal = document.getElementById('intruderCdVal');
 const ttsEngine = document.getElementById('ttsEngine');
 
+// WiFi X-Ray Controls
+const btnRadarTopDown = document.getElementById('btnRadarTopDown');
+const btnRadarIso = document.getElementById('btnRadarIso');
+const btnRadarHeatmap = document.getElementById('btnRadarHeatmap');
+const btnFilterAll = document.getElementById('btnFilterAll');
+const btnFilter24 = document.getElementById('btnFilter24');
+const btnFilter5 = document.getElementById('btnFilter5');
+const btnForceScan = document.getElementById('btnForceScan');
+
+const wifiXrayEnabled = document.getElementById('wifiXrayEnabled');
+const rfPresenceAlerts = document.getElementById('rfPresenceAlerts');
+const wifiScanInterval = document.getElementById('wifiScanInterval');
+const wifiScanIntervalVal = document.getElementById('wifiScanIntervalVal');
+const rfAudioPing = document.getElementById('rfAudioPing');
+
+// Initialize WiFi X-Ray Radar
+let wifiRadar = null;
+if (typeof WifiXrayRadar !== 'undefined') {
+  wifiRadar = new WifiXrayRadar('wifiRadarCanvas');
+}
+
+function setActiveButton(group, activeBtn) {
+  group.forEach(btn => btn && btn.classList.remove('active'));
+  if (activeBtn) activeBtn.classList.add('active');
+}
+
+if (btnRadarTopDown) {
+  btnRadarTopDown.addEventListener('click', () => {
+    setActiveButton([btnRadarTopDown, btnRadarIso, btnRadarHeatmap], btnRadarTopDown);
+    if (wifiRadar) wifiRadar.setMode('radar');
+  });
+}
+if (btnRadarIso) {
+  btnRadarIso.addEventListener('click', () => {
+    setActiveButton([btnRadarTopDown, btnRadarIso, btnRadarHeatmap], btnRadarIso);
+    if (wifiRadar) wifiRadar.setMode('isometric');
+  });
+}
+if (btnRadarHeatmap) {
+  btnRadarHeatmap.addEventListener('click', () => {
+    setActiveButton([btnRadarTopDown, btnRadarIso, btnRadarHeatmap], btnRadarHeatmap);
+    if (wifiRadar) wifiRadar.setMode('heatmap');
+  });
+}
+
+if (btnFilterAll) {
+  btnFilterAll.addEventListener('click', () => {
+    setActiveButton([btnFilterAll, btnFilter24, btnFilter5], btnFilterAll);
+    if (wifiRadar) wifiRadar.setBandFilter('all');
+  });
+}
+if (btnFilter24) {
+  btnFilter24.addEventListener('click', () => {
+    setActiveButton([btnFilterAll, btnFilter24, btnFilter5], btnFilter24);
+    if (wifiRadar) wifiRadar.setBandFilter('2.4GHz');
+  });
+}
+if (btnFilter5) {
+  btnFilter5.addEventListener('click', () => {
+    setActiveButton([btnFilterAll, btnFilter24, btnFilter5], btnFilter5);
+    if (wifiRadar) wifiRadar.setBandFilter('5GHz');
+  });
+}
+
+if (btnForceScan) {
+  btnForceScan.addEventListener('click', async () => {
+    btnForceScan.textContent = 'SCANNING...';
+    try {
+      await fetch('/api/wifi_xray/scan', { method: 'POST' });
+      setTimeout(() => {
+        btnForceScan.textContent = 'SCAN NOW';
+      }, 1500);
+    } catch (e) {
+      btnForceScan.textContent = 'SCAN NOW';
+    }
+  });
+}
+
 // Threshold input listeners
 similarityThreshold.addEventListener('input', (e) => threshVal.textContent = e.target.value);
 welcomeCooldown.addEventListener('input', (e) => welcomeCdVal.textContent = e.target.value + 's');
 intruderCooldown.addEventListener('input', (e) => intruderCdVal.textContent = e.target.value + 's');
+if (wifiScanInterval) {
+  wifiScanInterval.addEventListener('input', (e) => {
+    wifiScanIntervalVal.textContent = parseFloat(e.target.value).toFixed(1) + 's';
+  });
+}
 
 function appendLog(evt) {
   const div = document.createElement('div');
@@ -65,12 +148,21 @@ function connectWebSocket() {
           consoleBox.innerHTML = '';
           msg.data.events.forEach(appendLog);
         }
+        if (msg.data.wifi_xray && wifiRadar) {
+          wifiRadar.updateData(msg.data.wifi_xray);
+        }
       } else if (msg.type === 'status') {
         updateArmState(msg.data.armed);
       } else if (msg.type === 'log') {
         appendLog(msg.data);
       } else if (msg.type === 'alert') {
         handleSecurityAlert(msg.data);
+      } else if (msg.type === 'wifi_xray') {
+        if (wifiRadar) wifiRadar.updateData(msg.data);
+      } else if (msg.type === 'rf_disturbance') {
+        if (wifiRadar && msg.data.node) {
+          wifiRadar.addRipple(msg.data.node.x_m, msg.data.node.y_m, '#ff1744');
+        }
       }
     } catch (e) {
       console.error('[WS] Parse error:', e);
@@ -260,6 +352,14 @@ async function loadSettings() {
     if (desktopNotify) desktopNotify.checked = cfg.desktop_notifications !== false;
     if (shoulderSurferAlert) shoulderSurferAlert.checked = cfg.shoulder_surfer_alert !== false;
     if (playSoundEffects) playSoundEffects.checked = cfg.play_sound_effects !== false;
+    if (wifiXrayEnabled) wifiXrayEnabled.checked = cfg.wifi_xray_enabled !== false;
+    if (rfPresenceAlerts) rfPresenceAlerts.checked = cfg.rf_presence_alerts !== false;
+    if (rfAudioPing) rfAudioPing.checked = cfg.rf_audio_ping !== false;
+    if (wifiScanInterval) {
+      const interval = cfg.wifi_scan_interval_sec || 3.0;
+      wifiScanInterval.value = interval;
+      if (wifiScanIntervalVal) wifiScanIntervalVal.textContent = parseFloat(interval).toFixed(1) + 's';
+    }
     if (walkAwayLock) {
       const v = cfg.walk_away_lock_sec || 0;
       walkAwayLock.value = v;
@@ -282,6 +382,10 @@ btnSaveSettings.addEventListener('click', async () => {
     desktop_notifications: desktopNotify ? desktopNotify.checked : true,
     shoulder_surfer_alert: shoulderSurferAlert ? shoulderSurferAlert.checked : true,
     play_sound_effects: playSoundEffects ? playSoundEffects.checked : true,
+    wifi_xray_enabled: wifiXrayEnabled ? wifiXrayEnabled.checked : true,
+    rf_presence_alerts: rfPresenceAlerts ? rfPresenceAlerts.checked : true,
+    rf_audio_ping: rfAudioPing ? rfAudioPing.checked : true,
+    wifi_scan_interval_sec: wifiScanInterval ? parseFloat(wifiScanInterval.value) : 3.0,
     walk_away_lock_sec: walkAwayLock ? parseFloat(walkAwayLock.value) : 0,
     webhook_url: webhookUrl ? webhookUrl.value.trim() : ''
   };

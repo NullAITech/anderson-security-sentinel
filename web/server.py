@@ -123,6 +123,21 @@ class SettingsUpdate(BaseModel):
     desktop_notifications: bool | None = None
     shoulder_surfer_alert: bool | None = None
     play_sound_effects: bool | None = None
+    wifi_xray_enabled: bool | None = None
+    wifi_scan_interval_sec: float | None = None
+    wifi_path_loss_n: float | None = None
+    rf_presence_alerts: bool | None = None
+    rf_alert_cooldown_sec: float | None = None
+    rf_audio_ping: bool | None = None
+
+@app.get("/api/wifi_xray")
+async def get_wifi_xray():
+    return sentinel.wifi_xray.get_state_snapshot()
+
+@app.post("/api/wifi_xray/scan")
+async def trigger_wifi_xray_scan():
+    sentinel.wifi_xray.trigger_scan_now()
+    return {"success": True, "message": "WiFi X-Ray scan initiated"}
 
 @app.post("/api/lockdown")
 async def trigger_lockdown():
@@ -188,7 +203,8 @@ async def websocket_endpoint(websocket: WebSocket):
                 "status": sentinel.security_status,
                 "armed": sentinel.settings.get("armed", True),
                 "enrolled_count": len(sentinel.detector.enrolled_embeddings),
-                "events": sentinel.events[:15]
+                "events": sentinel.events[:15],
+                "wifi_xray": sentinel.wifi_xray.get_state_snapshot()
             }
         })
         while True:

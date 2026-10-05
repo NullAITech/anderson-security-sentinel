@@ -1,7 +1,9 @@
 import os
 import cv2
 import time
+import subprocess
 import threading
+import numpy as np
 from datetime import datetime
 from pathlib import Path
 
@@ -11,6 +13,7 @@ from .config import (
 from .detector import FaceSecurityEngine
 from .camera_stream import CameraStream
 from .voice_synth import VoiceSynthesizer
+from .wifi_xray import WifiXrayEngine
 
 class AndersonSentinel:
     def __init__(self):
@@ -23,6 +26,10 @@ class AndersonSentinel:
             camera_index=self.settings.get("camera_index", 0)
         )
         self.synth = VoiceSynthesizer()
+        self.wifi_xray = WifiXrayEngine(
+            scan_interval=float(self.settings.get("wifi_scan_interval_sec", 3.0)),
+            path_loss_exponent=float(self.settings.get("wifi_path_loss_n", 2.6))
+        )
 
         self.running = False
         self.loop_thread = None
@@ -33,6 +40,7 @@ class AndersonSentinel:
         self.last_intruder_alert_time = 0
         self.last_shoulder_alert_time = 0
         self.last_anderson_seen_time = 0
+        self.last_rf_alert_time = 0
         self.was_anderson_present = False
         self.last_processed_frame = None
         self.last_hud_frame = None
@@ -48,6 +56,9 @@ class AndersonSentinel:
             return
         self.running = True
         self.camera.start()
+        if self.settings.get("wifi_xray_enabled", True):
+            self.wifi_xray.add_callback(self._on_wifi_xray_event)
+            self.wifi_xray.start()
         self.loop_thread = threading.Thread(target=self._sentinel_loop, daemon=True)
         self.loop_thread.start()
         self._log_event("SYSTEM", "Anderson Sentinel Daemon Online.")
@@ -58,6 +69,7 @@ class AndersonSentinel:
             self.loop_thread.join(timeout=1.0)
             self.loop_thread = None
         self.camera.stop()
+        self.wifi_xray.stop()
         self._log_event("SYSTEM", "Anderson Sentinel Daemon Offline.")
 
     def add_listener(self, callback):
@@ -105,8 +117,40 @@ class AndersonSentinel:
         self.settings.update(new_settings)
         save_settings(self.settings)
         self.synth.update_settings(self.settings)
+        if "wifi_scan_interval_sec" in new_settings:
+            self.wifi_xray.scan_interval = float(new_settings["wifi_scan_interval_sec"])
+        if "wifi_path_loss_n" in new_settings:
+            self.wifi_xray.path_loss_n = float(new_settings["wifi_path_loss_n"])
         self._log_event("SYSTEM", "Configuration settings updated.")
         self._broadcast("settings", self.settings)
+
+    def _on_wifi_xray_event(self, event_type, data):
+        if event_type == "wifi_xray_update":
+            self._broadcast("wifi_xray", data)
+        elif event_type == "rf_disturbance":
+            self._broadcast("rf_disturbance", data)
+            if self.security_status == "ARMED" and self.settings.get("rf_presence_alerts", True):
+                now = time.time()
+                cooldown = float(self.settings.get("rf_alert_cooldown_sec", 12.0))
+                if (now - self.last_rf_alert_time) > cooldown:
+                    self.last_rf_alert_time = now
+                    node = data.get("node", {})
+                    ssid = node.get("ssid", "Unknown Device")
+                    zone = node.get("zone", "adjacent_room")
+                    dist = node.get("distance_m", 0.0)
+                    deg = node.get("angle_deg", 0.0)
+                    zone_desc = "Immediate Room" if zone == "immediate_room" else "Through Wall / Adjacent Space"
+                    msg = f"THROUGH-WALL MOTION DETECTED: RF field anomaly near '{ssid}' in {zone_desc} ({dist}m, {deg}°)."
+                    self._log_event("RF_PRESENCE", msg, data)
+                    
+                    if self.settings.get("play_sound_effects", True) and self.settings.get("rf_audio_ping", True):
+                        self.synth.play_sfx("sonar_ping")
+                        
+                    self._send_desktop_notification(
+                        "RF TOMOGRAPHY // MOTION DETECTED",
+                        f"Through-wall motion near {ssid} ({dist}m)",
+                        urgency="normal"
+                    )
 
     def enroll_current_face(self):
         """Enroll the currently visible face as Mr. Anderson."""

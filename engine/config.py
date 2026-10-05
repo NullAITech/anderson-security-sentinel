@@ -41,6 +41,12 @@ DEFAULT_SETTINGS = {
     "walk_away_lock_sec": 0,  # 0 to disable, or seconds like 20
     "webhook_url": "",
     "play_sound_effects": True,
+    "wifi_xray_enabled": True,
+    "wifi_scan_interval_sec": 3.0,
+    "wifi_path_loss_n": 2.6,
+    "rf_presence_alerts": True,
+    "rf_alert_cooldown_sec": 12.0,
+    "rf_audio_ping": True,
     "web_host": "0.0.0.0",
     "web_port": 7890
 }

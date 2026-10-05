@@ -77,7 +77,15 @@ def main():
             page.screenshot(path=str(breach_shot), full_page=False)
             print(f"[ScreenshotEngine] Saved Breach Alert Shot: {breach_shot}")
             
-            # 3. Mobile View (iPhone 15 Pro resolution: 430x932, 2x scale)
+            # 3. WiFi X-Ray Spatial Radar Focused View
+            xray_card = page.locator('.wifi-xray-card')
+            if xray_card.count() > 0:
+                time.sleep(1)
+                xray_shot = ASSETS_DIR / "03_wifi_xray_spatial_radar.png"
+                xray_card.screenshot(path=str(xray_shot))
+                print(f"[ScreenshotEngine] Saved WiFi X-Ray Radar HUD: {xray_shot}")
+
+            # 4. Mobile View (iPhone 15 Pro resolution: 430x932, 2x scale)
             context_mobile = browser.new_context(
                 viewport={"width": 430, "height": 932},
                 device_scale_factor=2
@@ -85,11 +93,11 @@ def main():
             page_mobile = context_mobile.new_page()
             page_mobile.goto(url, wait_until="networkidle")
             time.sleep(2)
-            mobile_shot = ASSETS_DIR / "03_mobile_responsive_view.png"
+            mobile_shot = ASSETS_DIR / "04_mobile_responsive_view.png"
             page_mobile.screenshot(path=str(mobile_shot), full_page=True)
             print(f"[ScreenshotEngine] Saved Mobile Responsive: {mobile_shot}")
             
-            # 4. OpenGraph Social Card (1200x630)
+            # 5. OpenGraph Social Card (1200x630)
             context_og = browser.new_context(
                 viewport={"width": 1200, "height": 630},
                 device_scale_factor=1
@@ -97,7 +105,7 @@ def main():
             page_og = context_og.new_page()
             page_og.goto(url, wait_until="networkidle")
             time.sleep(1.5)
-            og_shot = ASSETS_DIR / "04_opengraph_preview.png"
+            og_shot = ASSETS_DIR / "05_opengraph_preview.png"
             page_og.screenshot(path=str(og_shot), full_page=False)
             print(f"[ScreenshotEngine] Saved OpenGraph Banner: {og_shot}")
             

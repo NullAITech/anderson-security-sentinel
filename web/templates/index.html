@@ -91,6 +91,68 @@
         </div>
       </div>
 
+      <!-- WiFi X-Ray Spatial Radar & RF Tomography Card -->
+      <div class="glass-card wifi-xray-card">
+        <div class="card-header">
+          <div class="header-tag">
+            <span class="dot cyan"></span> WIFI X-RAY SPATIAL RADAR // THROUGH-WALL RF TOMOGRAPHY
+          </div>
+          <div class="hud-controls flex-gap">
+            <div class="view-mode-buttons">
+              <button class="btn-xs active" id="btnRadarTopDown">RADAR</button>
+              <button class="btn-xs" id="btnRadarIso">2.5D ISO</button>
+              <button class="btn-xs" id="btnRadarHeatmap">HEATMAP</button>
+            </div>
+            <div class="band-filter-buttons">
+              <button class="btn-xs active" id="btnFilterAll">ALL</button>
+              <button class="btn-xs" id="btnFilter24">2.4G</button>
+              <button class="btn-xs" id="btnFilter5">5G</button>
+            </div>
+            <button class="btn-xs btn-scan" id="btnForceScan">SCAN NOW</button>
+          </div>
+        </div>
+
+        <!-- Real-time Through-Wall Disturbance Alert Banner -->
+        <div class="rf-disturbance-banner" id="rfDisturbanceAlert">
+          <div class="rf-alert-icon">⚡</div>
+          <div class="rf-alert-text">THROUGH-WALL MOTION DETECTED IN ADJACENT ROOM</div>
+        </div>
+
+        <!-- Radar Canvas Wrapper -->
+        <div class="radar-canvas-container">
+          <canvas id="wifiRadarCanvas"></canvas>
+          <div class="radar-corner top-left"></div>
+          <div class="radar-corner top-right"></div>
+          <div class="radar-corner bottom-left"></div>
+          <div class="radar-corner bottom-right"></div>
+        </div>
+
+        <!-- RF Metrics Bar -->
+        <div class="rf-metrics-bar">
+          <div class="rf-metric">
+            <span class="rf-label">AMBIENT NODES</span>
+            <span class="rf-val" id="rfNodeCount">-- BEACONS</span>
+          </div>
+          <div class="rf-metric">
+            <span class="rf-label">NEAREST BEACON</span>
+            <span class="rf-val truncate" id="rfNearestNode">SCANNING...</span>
+          </div>
+          <div class="rf-metric">
+            <span class="rf-label">ESTIMATED ROOM</span>
+            <span class="rf-val" id="rfRoomDim">-- × --</span>
+          </div>
+          <div class="rf-metric disturbance">
+            <div class="rf-dist-header">
+              <span class="rf-label">RF DISTURBANCE</span>
+              <span class="rf-val" id="rfDisturbanceVal">0.0%</span>
+            </div>
+            <div class="rf-meter-track">
+              <div class="rf-meter-fill" id="rfDisturbanceBar" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Quick Audio Verification Deck -->
       <div class="glass-card audio-deck">
         <div class="card-header">
@@ -218,6 +280,34 @@
           </div>
 
           <div class="control-row">
+            <label class="toggle-label-wrap">
+              <input type="checkbox" id="wifiXrayEnabled" class="cyber-checkbox" checked>
+              <span>WiFi X-Ray RF Tomography Daemon</span>
+            </label>
+            <small>Active 802.11 ambient scan & spatial room mapping.</small>
+          </div>
+
+          <div class="control-row">
+            <label class="toggle-label-wrap">
+              <input type="checkbox" id="rfPresenceAlerts" class="cyber-checkbox" checked>
+              <span>Through-Wall RF Motion Alerts</span>
+            </label>
+            <small>Detects human body displacement via RF variance spikes.</small>
+          </div>
+
+          <div class="control-row">
+            <label>RF Scan Interval: <span id="wifiScanIntervalVal">3.0s</span></label>
+            <input type="range" id="wifiScanInterval" min="1.5" max="8.0" step="0.5" value="3.0">
+          </div>
+
+          <div class="control-row">
+            <label class="toggle-label-wrap">
+              <input type="checkbox" id="rfAudioPing" class="cyber-checkbox" checked>
+              <span>Subtle Sonar Ping on RF Disturbance</span>
+            </label>
+          </div>
+
+          <div class="control-row">
             <label>Discord / Webhook Notification URL</label>
             <input type="url" id="webhookUrl" class="cyber-input" placeholder="https://discord.com/api/webhooks/...">
             <small>Dispatches incident photos to your phone on breach.</small>
@@ -234,6 +324,7 @@
   </footer>
 
   <script src="/static/js/matrix_rain.js"></script>
+  <script src="/static/js/wifi_radar.js"></script>
   <script src="/static/js/app.js"></script>
 </body>
 </html>

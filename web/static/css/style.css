@@ -712,9 +712,209 @@ input[type="range"] {
   color: var(--text-muted);
 }
 
+/* WiFi X-Ray Spatial Radar & RF Tomography */
+.wifi-xray-card {
+  margin-top: 18px;
+  border-color: rgba(0, 229, 255, 0.25);
+}
+
+.wifi-xray-card .dot.cyan {
+  background: var(--cyber-cyan);
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.8);
+}
+
+.flex-gap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.view-mode-buttons, .band-filter-buttons {
+  display: flex;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.view-mode-buttons button, .band-filter-buttons button {
+  border-radius: 0;
+  border: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.65rem;
+  padding: 4px 8px;
+}
+
+.view-mode-buttons button:last-child, .band-filter-buttons button:last-child {
+  border-right: none;
+}
+
+.view-mode-buttons button.active, .band-filter-buttons button.active {
+  background: rgba(0, 229, 255, 0.25);
+  color: #fff;
+  border-bottom: 2px solid var(--cyber-cyan);
+}
+
+.btn-scan {
+  background: rgba(0, 255, 136, 0.15);
+  border-color: var(--matrix-green);
+  color: var(--matrix-green);
+}
+
+.btn-scan:hover {
+  background: rgba(0, 255, 136, 0.3);
+  box-shadow: 0 0 12px var(--matrix-green-glow);
+}
+
+/* Disturbance Alert Banner */
+.rf-disturbance-banner {
+  display: none;
+  background: linear-gradient(90deg, rgba(255, 23, 68, 0.2), rgba(255, 23, 68, 0.35), rgba(255, 23, 68, 0.2));
+  border: 1px solid rgba(255, 23, 68, 0.6);
+  color: #ff4d6d;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 0 15px rgba(255, 23, 68, 0.3);
+  animation: rf-pulse 1.8s infinite;
+}
+
+.rf-disturbance-banner.active {
+  display: flex;
+}
+
+@keyframes rf-pulse {
+  0% { opacity: 0.85; }
+  50% { opacity: 1; box-shadow: 0 0 22px rgba(255, 23, 68, 0.6); }
+  100% { opacity: 0.85; }
+}
+
+.radar-canvas-container {
+  position: relative;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 229, 255, 0.2);
+  background: #03080a;
+}
+
+#wifiRadarCanvas {
+  display: block;
+  width: 100%;
+  cursor: crosshair;
+}
+
+.radar-corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--cyber-cyan);
+  pointer-events: none;
+}
+
+.radar-corner.top-left {
+  top: 8px;
+  left: 8px;
+  border-top: 2px solid var(--cyber-cyan);
+  border-left: 2px solid var(--cyber-cyan);
+}
+
+.radar-corner.top-right {
+  top: 8px;
+  right: 8px;
+  border-top: 2px solid var(--cyber-cyan);
+  border-right: 2px solid var(--cyber-cyan);
+}
+
+.radar-corner.bottom-left {
+  bottom: 8px;
+  left: 8px;
+  border-bottom: 2px solid var(--cyber-cyan);
+  border-left: 2px solid var(--cyber-cyan);
+}
+
+.radar-corner.bottom-right {
+  bottom: 8px;
+  right: 8px;
+  border-bottom: 2px solid var(--cyber-cyan);
+  border-right: 2px solid var(--cyber-cyan);
+}
+
+/* RF Metrics Bar */
+.rf-metrics-bar {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 1fr 1.4fr;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.rf-metric {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.rf-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+}
+
+.rf-val {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--cyber-cyan);
+  margin-top: 2px;
+}
+
+.rf-val.truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rf-dist-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rf-meter-track {
+  width: 100%;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 5px;
+}
+
+.rf-meter-fill {
+  height: 100%;
+  background: var(--matrix-green);
+  transition: width 0.3s ease, background 0.3s ease;
+}
+
 /* Responsive */
 @media (max-width: 900px) {
   .dashboard-grid {
     grid-template-columns: 1fr;
+  }
+  .rf-metrics-bar {
+    grid-template-columns: 1fr 1fr;
   }
 }
