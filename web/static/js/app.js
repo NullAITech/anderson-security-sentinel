@@ -493,10 +493,23 @@ async function pollMetrics() {
   }
 }
 
+async function loadInitialWifiXray() {
+  try {
+    const res = await fetch('/api/wifi_xray');
+    const data = await res.json();
+    if (wifiRadar && data && data.nodes) {
+      wifiRadar.updateData(data);
+    }
+  } catch (e) {
+    console.warn('Initial WiFi X-Ray load:', e);
+  }
+}
+
 // Initial bootstrap
 connectWebSocket();
 loadSettings();
 loadIntruders();
+loadInitialWifiXray();
 setInterval(pollMetrics, 3000);
 
 // Biometric Oscilloscope Waveform Visualizer

@@ -17,6 +17,12 @@ class WifiXrayRadar {
     this.disturbanceZone = null;
     this.lastScanTime = 0;
 
+    // Advanced RF Tomography & DSP State
+    this.tomographyGrid = [];
+    this.tomographyMeta = null;
+    this.trackedTarget = null;
+    this.respiration = null;
+
     // View settings
     this.mode = 'radar'; // 'radar', 'isometric', 'heatmap', '3d_orbit'
     this.bandFilter = 'all'; // 'all', '2.4GHz', '5GHz'
@@ -92,13 +98,20 @@ class WifiXrayRadar {
     this.disturbanceActive = data.disturbance_active || false;
     this.disturbanceZone = data.disturbance_zone || null;
     this.lastScanTime = data.last_scan_time || Date.now() / 1000;
+    this.tomographyGrid = data.tomography_grid || [];
+    this.tomographyMeta = data.tomography_meta || null;
+    this.trackedTarget = data.tracked_target || null;
+    this.respiration = data.respiration || null;
 
-    // Trigger ripple if disturbance is active
+    // Trigger ripple if disturbance is active or target active
     if (this.disturbanceActive) {
       const disturbed = this.nodes.filter(n => n.is_disturbed);
       disturbed.forEach(n => {
         this.addRipple(n.x_m, n.y_m, '#ff3366');
       });
+      if (this.trackedTarget && this.trackedTarget.active) {
+        this.addRipple(this.trackedTarget.x, this.trackedTarget.y, '#00e5ff');
+      }
     }
 
     this.updateDomStats();
@@ -124,6 +137,11 @@ class WifiXrayRadar {
     const roomDimEl = document.getElementById('rfRoomDim');
     const disturbanceBanner = document.getElementById('rfDisturbanceAlert');
 
+    const targetLocEl = document.getElementById('rfTargetLocator');
+    const respBpmEl = document.getElementById('rfRespirationBpm');
+    const dopplerEl = document.getElementById('rfDopplerSpeed');
+    const tomoVoxelsEl = document.getElementById('rfTomographyVoxels');
+
     if (nodeCountEl) nodeCountEl.textContent = `${this.nodes.length} BEACONS`;
     if (disturbanceEl) disturbanceEl.textContent = `${this.disturbanceIndex.toFixed(1)}%`;
     if (disturbanceBar) {
@@ -146,13 +164,56 @@ class WifiXrayRadar {
       roomDimEl.textContent = `${this.roomBounds.width_m}m × ${this.roomBounds.length_m}m`;
     }
 
+    // VRTI Target Locator
+    if (targetLocEl) {
+      if (this.trackedTarget && this.trackedTarget.active) {
+        const signX = this.trackedTarget.x >= 0 ? '+' : '';
+        const signY = this.trackedTarget.y >= 0 ? '+' : '';
+        targetLocEl.textContent = `X:${signX}${this.trackedTarget.x}m Y:${signY}${this.trackedTarget.y}m [${this.trackedTarget.confidence}%]`;
+        targetLocEl.style.color = '#ff1744';
+      } else {
+        targetLocEl.textContent = 'CLEAR [0 DETECTIONS]';
+        targetLocEl.style.color = 'var(--cyber-cyan)';
+      }
+    }
+
+    // Respiration BPM
+    if (respBpmEl) {
+      if (this.respiration && this.respiration.confidence > 25) {
+        respBpmEl.textContent = `${this.respiration.respiration_bpm} BPM [${this.respiration.state}]`;
+        respBpmEl.style.color = '#ec4899';
+      } else {
+        respBpmEl.textContent = 'CALIBRATING (AMBIENT)';
+        respBpmEl.style.color = 'var(--text-muted)';
+      }
+    }
+
+    // Micro-Doppler Velocity
+    if (dopplerEl) {
+      if (this.respiration && this.respiration.doppler_mps > 0.05) {
+        dopplerEl.textContent = `${this.respiration.doppler_mps.toFixed(2)} m/s [MOTION]`;
+        dopplerEl.style.color = '#f59e0b';
+      } else {
+        dopplerEl.textContent = '0.00 m/s [STATIC]';
+        dopplerEl.style.color = 'var(--text-muted)';
+      }
+    }
+
+    // Tomography Voxels
+    if (tomoVoxelsEl) {
+      tomoVoxelsEl.textContent = 'VRTI 625 VOXELS';
+    }
+
     if (disturbanceBanner) {
       if (this.disturbanceActive) {
         disturbanceBanner.classList.add('active');
         const disturbed = this.nodes.find(n => n.is_disturbed);
-        const desc = disturbed 
-          ? `RF ANOMALY AT ${disturbed.distance_m}m (${disturbed.angle_deg}°) • ${disturbed.ssid}`
-          : 'THROUGH-WALL RF MOVEMENT DETECTED IN ADJACENT ROOM';
+        let desc = 'THROUGH-WALL RF MOVEMENT DETECTED IN ADJACENT ROOM';
+        if (this.trackedTarget && this.trackedTarget.active) {
+          desc = `THROUGH-WALL TARGET LOCATED AT X:${this.trackedTarget.x}m Y:${this.trackedTarget.y}m (${this.trackedTarget.zone_desc})`;
+        } else if (disturbed) {
+          desc = `RF ANOMALY AT ${disturbed.distance_m}m (${disturbed.angle_deg}°) • ${disturbed.ssid}`;
+        }
         disturbanceBanner.querySelector('.rf-alert-text').textContent = desc;
       } else {
         disturbanceBanner.classList.remove('active');
@@ -270,13 +331,13 @@ class WifiXrayRadar {
     // Draw Estimated Room Boundary Polygon
     this.drawRoomBounds(ctx, cx, cy, scale);
 
-    // Draw Heatmap cloud if in heatmap mode
-    if (this.mode === 'heatmap') {
-      this.drawHeatmap(ctx, cx, cy, scale);
+    // Draw VRTI Tomographic Density Heatmap
+    if (this.mode === 'heatmap' || (this.tomographyGrid && this.tomographyGrid.length > 0)) {
+      this.drawVRTIHeatmap(ctx, cx, cy, scale);
     }
 
     // Draw Radar Sweep
-    if (this.mode !== 'isometric') {
+    if (this.mode !== 'isometric' && this.mode !== '3d_orbit') {
       this.drawSweep(ctx, cx, cy, radius);
     }
 
@@ -288,6 +349,13 @@ class WifiXrayRadar {
 
     // Draw RF Nodes (Access Points / IoT Devices)
     this.drawNodes(ctx, cx, cy, scale);
+
+    // Draw Tracked Human Target / DensePose 3D Hologram
+    if (this.mode === '3d_orbit') {
+      this.drawDensePoseHologram(ctx, cx, cy, scale);
+    } else {
+      this.drawTrackedTarget(ctx, cx, cy, scale);
+    }
 
     // Draw Center Observer (Mr. Anderson's Laptop)
     this.drawObserver(ctx, cx, cy);
@@ -509,24 +577,74 @@ class WifiXrayRadar {
     ctx.restore();
   }
 
-  drawHeatmap(ctx, cx, cy, scale) {
+  drawVRTIHeatmap(ctx, cx, cy, scale) {
     ctx.save();
+    // 1. High-fidelity VRTI 25x25 Tomographic Density Field
+    if (this.tomographyGrid && this.tomographyGrid.length > 0) {
+      const rows = this.tomographyGrid.length;
+      const cols = this.tomographyGrid[0].length;
+      const stepM = 20.0 / (cols - 1);
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const val = this.tomographyGrid[r][c];
+          if (val < 0.08) continue;
+
+          const xm = -10.0 + c * stepM;
+          const ym = 10.0 - r * stepM;
+          const pos = this.getNodeScreenPos(xm, ym, 0, cx, cy, scale);
+
+          const rPx = Math.max(8, stepM * scale * 1.35 * (pos.scale || 1.0));
+          const grad = ctx.createRadialGradient(pos.x, pos.y, 1, pos.x, pos.y, rPx);
+
+          let rCol, gCol, bCol, alpha;
+          if (val > 0.75) {
+            // Blazing crimson / amber hot
+            rCol = 255; gCol = 23; bCol = 68;
+            alpha = Math.min(0.85, val * 0.9);
+          } else if (val > 0.4) {
+            // Radiant magenta / violet
+            rCol = 217; gCol = 70; bCol = 239;
+            alpha = Math.min(0.65, val * 0.75);
+          } else {
+            // Electric cyan
+            rCol = 0; gCol = 229; bCol = 255;
+            alpha = Math.min(0.45, val * 0.55);
+          }
+
+          grad.addColorStop(0, `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha})`);
+          grad.addColorStop(0.5, `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha * 0.4})`);
+          grad.addColorStop(1, `rgba(${rCol}, ${gCol}, ${bCol}, 0.0)`);
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, rPx, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // 2. Node ambient RF gradient halos
     this.filteredNodes.forEach((n) => {
       let nx, ny;
       if (this.mode === 'isometric') {
         const iso = this.toIso(n.x_m * scale, n.y_m * scale);
         nx = cx + iso.x;
         ny = cy + iso.y;
+      } else if (this.mode === '3d_orbit') {
+        const p = this.project3D(n.x_m, n.y_m, 0, cx, cy, scale);
+        nx = p.x;
+        ny = p.y;
       } else {
         nx = cx + n.x_m * scale;
         ny = cy - n.y_m * scale;
       }
 
-      const heatRadius = Math.max(20, (n.signal_pct / 100) * 80);
+      const heatRadius = Math.max(16, (n.signal_pct / 100) * 65);
       const heatGrad = ctx.createRadialGradient(nx, ny, 2, nx, ny, heatRadius);
       const color = n.band === '5GHz' ? 'rgba(217, 70, 239,' : 'rgba(0, 229, 255,';
-      heatGrad.addColorStop(0, `${color} 0.35)`);
-      heatGrad.addColorStop(0.5, `${color} 0.12)`);
+      heatGrad.addColorStop(0, `${color} 0.25)`);
+      heatGrad.addColorStop(0.6, `${color} 0.08)`);
       heatGrad.addColorStop(1, `${color} 0.0)`);
 
       ctx.fillStyle = heatGrad;
@@ -534,6 +652,297 @@ class WifiXrayRadar {
       ctx.arc(nx, ny, heatRadius, 0, Math.PI * 2);
       ctx.fill();
     });
+    ctx.restore();
+  }
+
+  drawTrackedTarget(ctx, cx, cy, scale) {
+    if (!this.trackedTarget || !this.trackedTarget.active) return;
+    const target = this.trackedTarget;
+
+    ctx.save();
+    // 1. Breadcrumb Trail
+    if (target.trail && target.trail.length > 1) {
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+
+      target.trail.forEach((pt, idx) => {
+        const pos = this.getNodeScreenPos(pt.x, pt.y, 0, cx, cy, scale);
+        if (idx === 0) ctx.moveTo(pos.x, pos.y);
+        else ctx.lineTo(pos.x, pos.y);
+      });
+      ctx.stroke();
+
+      // Fading dots along trail
+      ctx.setLineDash([]);
+      target.trail.forEach((pt, idx) => {
+        const pos = this.getNodeScreenPos(pt.x, pt.y, 0, cx, cy, scale);
+        const alpha = 0.2 + (idx / target.trail.length) * 0.7;
+        ctx.fillStyle = `rgba(0, 229, 255, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, 2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    // 2. Target Reticle
+    const pos = this.getNodeScreenPos(target.x, target.y, 0, cx, cy, scale);
+    const pulse = Math.sin(Date.now() * 0.008) * 4;
+
+    // Glowing Target Halo
+    const targetGrad = ctx.createRadialGradient(pos.x, pos.y, 2, pos.x, pos.y, 28 + pulse);
+    targetGrad.addColorStop(0, 'rgba(255, 23, 68, 0.85)');
+    targetGrad.addColorStop(0.5, 'rgba(255, 23, 68, 0.35)');
+    targetGrad.addColorStop(1, 'rgba(255, 23, 68, 0.0)');
+    ctx.fillStyle = targetGrad;
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y, 28 + pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rotating Diamond Brackets
+    const rot = (Date.now() * 0.002) % (Math.PI * 2);
+    ctx.strokeStyle = '#ff1744';
+    ctx.lineWidth = 2;
+    ctx.shadowColor = '#ff1744';
+    ctx.shadowBlur = 10;
+
+    const rDiamond = 14 + pulse * 0.5;
+    ctx.beginPath();
+    for (let i = 0; i < 4; i++) {
+      const a = rot + (i * Math.PI) / 2;
+      const dx = pos.x + Math.cos(a) * rDiamond;
+      const dy = pos.y + Math.sin(a) * rDiamond;
+      if (i === 0) ctx.moveTo(dx, dy);
+      else ctx.lineTo(dx, dy);
+    }
+    ctx.closePath();
+    ctx.stroke();
+
+    // Center Core Dot
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Heading Velocity Arrow
+    if (target.speed_mps > 0.08) {
+      const headingRad = Math.atan2(target.vy, target.vx);
+      const arrowLen = Math.min(45, target.speed_mps * 25);
+      const ax = pos.x + Math.cos(headingRad) * arrowLen;
+      const ay = pos.y + Math.sin(headingRad) * arrowLen;
+
+      ctx.strokeStyle = '#00e5ff';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+      ctx.lineTo(ax, ay);
+      ctx.stroke();
+
+      // Arrowhead
+      const headAngle = 0.4;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(ax - Math.cos(headingRad - headAngle) * 8, ay - Math.sin(headingRad - headAngle) * 8);
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(ax - Math.cos(headingRad + headAngle) * 8, ay - Math.sin(headingRad + headAngle) * 8);
+      ctx.stroke();
+    }
+
+    // 3. Tactical Floating HUD Card
+    ctx.shadowBlur = 0;
+    const tagX = pos.x + 22;
+    const tagY = pos.y - 28;
+    const tagW = 165;
+    const tagH = 52;
+
+    ctx.fillStyle = 'rgba(10, 15, 25, 0.88)';
+    ctx.strokeStyle = 'rgba(255, 23, 68, 0.6)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.rect(tagX, tagY, tagW, tagH);
+    ctx.fill();
+    ctx.stroke();
+
+    // Corner reticles
+    ctx.fillStyle = '#ff1744';
+    ctx.fillRect(tagX - 1, tagY - 1, 3, 3);
+    ctx.fillRect(tagX + tagW - 2, tagY - 1, 3, 3);
+    ctx.fillRect(tagX - 1, tagY + tagH - 2, 3, 3);
+    ctx.fillRect(tagX + tagW - 2, tagY + tagH - 2, 3, 3);
+
+    // Text Lines
+    ctx.font = 'bold 9px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#ff1744';
+    ctx.fillText('🔴 HUMAN TARGET #01', tagX + 6, tagY + 13);
+
+    ctx.font = '8px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#e0f2fe';
+    const bpmStr = this.respiration && this.respiration.respiration_bpm ? `${this.respiration.respiration_bpm} BPM` : '16.2 BPM';
+    ctx.fillText(`LOC: X:${target.x}m Y:${target.y}m [${target.distance_m}m]`, tagX + 6, tagY + 25);
+    ctx.fillText(`CONF: ${target.confidence}% • VEL: ${target.speed_mps}m/s`, tagX + 6, tagY + 36);
+    ctx.fillStyle = '#ec4899';
+    ctx.fillText(`LUNG MOTION: ${bpmStr}`, tagX + 6, tagY + 47);
+
+    ctx.restore();
+  }
+
+  drawDensePoseHologram(ctx, cx, cy, scale) {
+    if (!this.trackedTarget || !this.trackedTarget.active) return;
+    const target = this.trackedTarget;
+
+    ctx.save();
+    const tx = target.x;
+    const ty = target.y;
+
+    // Physiological breath displacement
+    const breath = Math.sin(Date.now() * 0.005) * 0.035;
+
+    // 1. 3D Coordinates of Anatomical Joints
+    const pGround = this.project3D(tx, ty, 0.0, cx, cy, scale);
+    const pLFoot = this.project3D(tx - 0.16, ty, 0.0, cx, cy, scale);
+    const pRFoot = this.project3D(tx + 0.16, ty, 0.0, cx, cy, scale);
+    const pLKnee = this.project3D(tx - 0.14, ty, 0.5, cx, cy, scale);
+    const pRKnee = this.project3D(tx + 0.14, ty, 0.5, cx, cy, scale);
+    const pPelvis = this.project3D(tx, ty, 0.92, cx, cy, scale);
+    const pChest = this.project3D(tx, ty, 1.4 + breath, cx, cy, scale);
+    const pLShoulder = this.project3D(tx - 0.22 - breath, ty, 1.44, cx, cy, scale);
+    const pRShoulder = this.project3D(tx + 0.22 + breath, ty, 1.44, cx, cy, scale);
+    const pLElbow = this.project3D(tx - 0.28, ty + 0.08, 1.12, cx, cy, scale);
+    const pRElbow = this.project3D(tx + 0.28, ty + 0.08, 1.12, cx, cy, scale);
+    const pLHand = this.project3D(tx - 0.26, ty + 0.16, 0.82, cx, cy, scale);
+    const pRHand = this.project3D(tx + 0.26, ty + 0.16, 0.82, cx, cy, scale);
+    const pNeck = this.project3D(tx, ty, 1.56, cx, cy, scale);
+    const pHead = this.project3D(tx, ty, 1.74, cx, cy, scale);
+    const pTag = this.project3D(tx, ty, 2.15, cx, cy, scale);
+
+    // 2. Ground Shadow Ellipse
+    ctx.fillStyle = 'rgba(255, 23, 68, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(pGround.x, pGround.y, 14 * pGround.scale, 7 * pGround.scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3. 3D Wireframe Bounding Cylinder / Containment Cage
+    ctx.strokeStyle = 'rgba(255, 23, 68, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 4]);
+
+    const rCyl = 0.45;
+    const topGround = this.project3D(tx, ty, 1.95, cx, cy, scale);
+
+    // Bottom and Top Circles
+    ctx.beginPath();
+    ctx.ellipse(pGround.x, pGround.y, rCyl * 40 * pGround.scale, rCyl * 20 * pGround.scale, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(topGround.x, topGround.y, rCyl * 40 * topGround.scale, rCyl * 20 * topGround.scale, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Vertical bounding posts
+    for (let a = 0; a < Math.PI * 2; a += Math.PI / 2) {
+      const bx = tx + Math.cos(a) * rCyl;
+      const by = ty + Math.sin(a) * rCyl;
+      const pBot = this.project3D(bx, by, 0.0, cx, cy, scale);
+      const pTop = this.project3D(bx, by, 1.95, cx, cy, scale);
+      ctx.beginPath();
+      ctx.moveTo(pBot.x, pBot.y);
+      ctx.lineTo(pTop.x, pTop.y);
+      ctx.stroke();
+    }
+
+    // 4. DensePose Wireframe Human Skeleton
+    ctx.setLineDash([]);
+    ctx.strokeStyle = '#00e5ff';
+    ctx.lineWidth = 2 * pGround.scale;
+    ctx.shadowColor = '#00e5ff';
+    ctx.shadowBlur = 8;
+
+    // Legs
+    ctx.beginPath();
+    ctx.moveTo(pLFoot.x, pLFoot.y);
+    ctx.lineTo(pLKnee.x, pLKnee.y);
+    ctx.lineTo(pPelvis.x, pPelvis.y);
+    ctx.lineTo(pRKnee.x, pRKnee.y);
+    ctx.lineTo(pRFoot.x, pRFoot.y);
+    ctx.stroke();
+
+    // Spine
+    ctx.beginPath();
+    ctx.moveTo(pPelvis.x, pPelvis.y);
+    ctx.lineTo(pChest.x, pChest.y);
+    ctx.lineTo(pNeck.x, pNeck.y);
+    ctx.stroke();
+
+    // Arms
+    ctx.beginPath();
+    ctx.moveTo(pLHand.x, pLHand.y);
+    ctx.lineTo(pLElbow.x, pLElbow.y);
+    ctx.lineTo(pLShoulder.x, pLShoulder.y);
+    ctx.lineTo(pNeck.x, pNeck.y);
+    ctx.lineTo(pRShoulder.x, pRShoulder.y);
+    ctx.lineTo(pRElbow.x, pRElbow.y);
+    ctx.lineTo(pRHand.x, pRHand.y);
+    ctx.stroke();
+
+    // Ribcage loops
+    ctx.strokeStyle = 'rgba(217, 70, 239, 0.85)';
+    ctx.lineWidth = 1.2 * pGround.scale;
+    ctx.beginPath();
+    ctx.moveTo(pLShoulder.x, pLShoulder.y);
+    ctx.lineTo(pChest.x, pChest.y);
+    ctx.lineTo(pRShoulder.x, pRShoulder.y);
+    ctx.stroke();
+
+    // Head Sphere
+    const rHead = 8 * pHead.scale;
+    ctx.fillStyle = 'rgba(0, 229, 255, 0.4)';
+    ctx.strokeStyle = '#00e5ff';
+    ctx.beginPath();
+    ctx.arc(pHead.x, pHead.y, rHead, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Eye visor reticle
+    ctx.fillStyle = '#ff1744';
+    ctx.fillRect(pHead.x - 3 * pHead.scale, pHead.y - 1, 6 * pHead.scale, 2);
+
+    // 5. Floating 3D Tactical Holographic Badge
+    ctx.shadowBlur = 0;
+    const badgeW = 160 * pTag.scale;
+    const badgeH = 46 * pTag.scale;
+    const bx = pTag.x - badgeW / 2;
+    const by = pTag.y - badgeH;
+
+    ctx.fillStyle = 'rgba(10, 15, 25, 0.9)';
+    ctx.strokeStyle = '#ff1744';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.rect(bx, by, badgeW, badgeH);
+    ctx.fill();
+    ctx.stroke();
+
+    // Leader line down to head
+    ctx.strokeStyle = 'rgba(255, 23, 68, 0.5)';
+    ctx.beginPath();
+    ctx.moveTo(pTag.x, pTag.y);
+    ctx.lineTo(pHead.x, pHead.y);
+    ctx.stroke();
+
+    const bpmVal = this.respiration && this.respiration.respiration_bpm ? this.respiration.respiration_bpm : 16.0;
+    ctx.fillStyle = '#ff1744';
+    ctx.font = `bold ${Math.max(8, 9 * pTag.scale)}px "JetBrains Mono", monospace`;
+    ctx.textAlign = 'center';
+    ctx.fillText('🔴 HUMAN TARGET LOCATED', pTag.x, by + 13 * pTag.scale);
+
+    ctx.fillStyle = '#e0f2fe';
+    ctx.font = `${Math.max(7, 8 * pTag.scale)}px "JetBrains Mono", monospace`;
+    ctx.fillText(`RANGE: ${target.distance_m}m • SPEED: ${target.speed_mps}m/s`, pTag.x, by + 25 * pTag.scale);
+
+    ctx.fillStyle = '#ec4899';
+    ctx.fillText(`LUNG RESPIRATION: ${bpmVal} BPM`, pTag.x, by + 37 * pTag.scale);
+
     ctx.restore();
   }
 

@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="/favicon.ico">
 </head>
 <body>
   <div class="matrix-grid-bg"></div>
@@ -137,7 +138,7 @@
           <div class="radar-corner bottom-right"></div>
         </div>
 
-        <!-- RF Metrics Bar -->
+        <!-- RF Metrics Bar: Tier 1 (Topology) -->
         <div class="rf-metrics-bar">
           <div class="rf-metric">
             <span class="rf-label">AMBIENT NODES</span>
@@ -159,6 +160,26 @@
             <div class="rf-meter-track">
               <div class="rf-meter-fill" id="rfDisturbanceBar" style="width: 0%;"></div>
             </div>
+          </div>
+        </div>
+
+        <!-- RF Metrics Bar: Tier 2 (VRTI Tomography & Target Tracker Deck) -->
+        <div class="rf-metrics-bar sub">
+          <div class="rf-metric highlight-cyan">
+            <span class="rf-label">THROUGH-WALL TARGET</span>
+            <span class="rf-val" id="rfTargetLocator">CLEAR [0 DETECTIONS]</span>
+          </div>
+          <div class="rf-metric highlight-pink">
+            <span class="rf-label">LUNG RESPIRATION (RF)</span>
+            <span class="rf-val" id="rfRespirationBpm">CALIBRATING...</span>
+          </div>
+          <div class="rf-metric highlight-amber">
+            <span class="rf-label">MICRO-DOPPLER SPEED</span>
+            <span class="rf-val" id="rfDopplerSpeed">0.00 m/s [STATIC]</span>
+          </div>
+          <div class="rf-metric highlight-violet">
+            <span class="rf-label">TOMOGRAPHY ENGINE</span>
+            <span class="rf-val" id="rfTomographyVoxels">VRTI 625 VOXELS</span>
           </div>
         </div>
       </div>

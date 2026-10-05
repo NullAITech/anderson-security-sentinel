@@ -14,6 +14,19 @@ import threading
 from collections import deque
 from datetime import datetime
 
+try:
+    from engine.rf_tomography import (
+        RadioTomographyReconstructor,
+        KalmanHumanTracker,
+        MicroDopplerRespirationExtractor
+    )
+except ImportError:
+    from rf_tomography import (
+        RadioTomographyReconstructor,
+        KalmanHumanTracker,
+        MicroDopplerRespirationExtractor
+    )
+
 class WifiXrayEngine:
     def __init__(self, scan_interval=3.0, path_loss_exponent=2.6, ref_rssi_1m=-40.0):
         self.scan_interval = scan_interval
@@ -28,6 +41,15 @@ class WifiXrayEngine:
         # bssid -> deque of (timestamp, rssi_dbm)
         self.rssi_history = {}
         self.history_window_size = 12
+        
+        # Advanced RF Tomography & DSP Engines
+        self.tomography = RadioTomographyReconstructor(grid_size=25)
+        self.tracker = KalmanHumanTracker(dt=scan_interval)
+        self.respiration = MicroDopplerRespirationExtractor()
+        
+        self.tomography_grid = []
+        self.tracked_target = {}
+        self.respiration_data = {}
         
         # Current RF topology
         self.nodes = {} # bssid -> dict
@@ -282,10 +304,28 @@ class WifiXrayEngine:
         # Calculate normalized RF disturbance index (0 - 100%)
         if updated_nodes:
             avg_var = total_disturbance_variance / len(updated_nodes)
+            avg_jitter = sum(n["jitter"] for n in updated_nodes.values()) / len(updated_nodes)
             # 0 variance -> 0%, 4.0+ variance -> 100%
             disturbance_pct = min(100.0, round((avg_var / 3.5) * 100.0 + (active_disturbance_count * 12.0), 1))
         else:
+            avg_jitter = 0.0
             disturbance_pct = 0.0
+
+        # Feed Respiration & Micro-Doppler DSP pipeline
+        self.respiration.feed_sample(now, total_disturbance_variance, avg_jitter)
+        respiration_analysis = self.respiration.analyze()
+
+        # Run VRTI 2D Tomographic Reconstructor
+        grid_2d, peak_coords, peak_conf = self.tomography.reconstruct(updated_nodes)
+
+        # Update 2D Kalman Target Tracker
+        if peak_coords is not None and peak_conf >= 0.15:
+            self.tracker.update(peak_coords[0], peak_coords[1], peak_conf)
+        else:
+            self.tracker.predict()
+        target_snapshot = self.tracker.get_snapshot()
+
+        grid_serializable = [[round(float(v), 3) for v in row] for row in grid_2d]
 
         with self.lock:
             self.nodes = updated_nodes
@@ -296,18 +336,23 @@ class WifiXrayEngine:
                 "polygon": polygon
             }
             self.overall_disturbance_index = disturbance_pct
-            self.disturbance_active = disturbance_detected
-            self.last_disturbance_zone = highest_disturbed_node["zone"] if highest_disturbed_node else None
+            self.disturbance_active = disturbance_detected or (target_snapshot["active"] and target_snapshot["confidence"] > 35.0)
+            self.last_disturbance_zone = highest_disturbed_node["zone"] if highest_disturbed_node else (target_snapshot["zone"] if target_snapshot["active"] else None)
             self.last_scan_time = now
             self.scan_count += 1
+            self.tomography_grid = grid_serializable
+            self.tracked_target = target_snapshot
+            self.respiration_data = respiration_analysis
 
         payload = self.get_state_snapshot()
         self._notify("wifi_xray_update", payload)
 
-        if disturbance_detected and highest_disturbed_node:
+        if (disturbance_detected or target_snapshot["active"]) and highest_disturbed_node:
             self._notify("rf_disturbance", {
                 "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
                 "node": highest_disturbed_node,
+                "target": target_snapshot,
+                "respiration": respiration_analysis,
                 "index": disturbance_pct
             })
 
@@ -345,6 +390,15 @@ class WifiXrayEngine:
                 "disturbance_zone": self.last_disturbance_zone,
                 "room_bounds": self.room_bounds,
                 "nodes": nodes_list,
+                "tomography_grid": self.tomography_grid,
+                "tomography_meta": {
+                    "grid_size": 25,
+                    "bounds_m": [-10.0, 10.0, -10.0, 10.0],
+                    "total_voxels": 625,
+                    "algorithm": "VRTI_DUAL_REGULARIZED"
+                },
+                "tracked_target": self.tracked_target,
+                "respiration": self.respiration_data,
                 "zones_summary": {
                     "immediate_count": len(immediate),
                     "adjacent_count": len(adjacent),

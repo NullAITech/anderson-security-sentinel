@@ -2,8 +2,8 @@ import os
 import time
 import asyncio
 from pathlib import Path
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
-from fastapi.responses import StreamingResponse, FileResponse, HTMLResponse, JSONResponse
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Response
+from fastapi.responses import StreamingResponse, FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -39,6 +39,11 @@ async def startup_event():
 @app.on_event("shutdown")
 async def shutdown_event():
     sentinel.stop()
+
+@app.get("/favicon.ico")
+async def favicon():
+    svg_icon = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#030712"/><path d="M16 4 L28 9 L28 17 C28 23 23 27 16 29 C9 27 4 23 4 17 L4 9 Z" fill="none" stroke="#00ff88" stroke-width="2.5"/><circle cx="16" cy="16" r="3" fill="#00ff88"/></svg>"""
+    return Response(content=svg_icon, media_type="image/svg+xml")
 
 @app.get("/", response_class=HTMLResponse)
 async def get_index():

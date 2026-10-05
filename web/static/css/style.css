@@ -909,6 +909,28 @@ input[type="range"] {
   transition: width 0.3s ease, background 0.3s ease;
 }
 
+.rf-metrics-bar.sub {
+  margin-top: 8px;
+  padding-top: 0;
+  border-top: none;
+}
+
+.rf-metric.highlight-cyan .rf-val {
+  color: var(--cyber-cyan);
+}
+
+.rf-metric.highlight-pink .rf-val {
+  color: #ec4899;
+}
+
+.rf-metric.highlight-amber .rf-val {
+  color: #f59e0b;
+}
+
+.rf-metric.highlight-violet .rf-val {
+  color: #a855f7;
+}
+
 /* Optics Vision Mode Selector */
 .optics-mode-buttons {
   display: flex;
