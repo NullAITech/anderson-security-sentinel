@@ -173,10 +173,27 @@ class FaceSecurityEngine:
 
             return results
 
-    def draw_hud(self, frame, results, armed=True):
-        """Draw cyberpunk matrix HUD overlay on frame."""
+    def draw_hud(self, frame, results, armed=True, vision_mode="normal"):
+        """Draw cyberpunk matrix HUD overlay on frame with optional Thermal FLIR / Predator Night Vision."""
         h, w, _ = frame.shape
-        annotated = frame.copy()
+        if vision_mode == "thermal":
+            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+            clahe = cv2.createCLAHE(clipLimit=3.0, tileGridSize=(8, 8))
+            enhanced = clahe.apply(gray)
+            annotated = cv2.applyColorMap(enhanced, cv2.COLORMAP_INFERNO)
+            cv2.putText(annotated, "FLIR THERMAL SENSOR // 14-BIT PSEUDOCOLOR", (w - 330, h - 35),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 240, 255), 1, cv2.LINE_AA)
+        elif vision_mode == "predator":
+            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+            clahe = cv2.createCLAHE(clipLimit=2.5, tileGridSize=(8, 8))
+            enhanced = clahe.apply(gray)
+            annotated = np.zeros_like(frame)
+            annotated[:, :, 1] = enhanced
+            annotated[:, :, 0] = (enhanced * 0.25).astype(np.uint8)
+            cv2.putText(annotated, "PREDATOR PHOSPHOR // NIGHT PASSIVE OPTICS", (w - 340, h - 35),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 255, 120), 1, cv2.LINE_AA)
+        else:
+            annotated = frame.copy()
 
         # Corner HUD brackets on full frame
         cv2.line(annotated, (20, 20), (50, 20), (0, 255, 120), 2)

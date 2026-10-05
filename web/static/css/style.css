@@ -909,6 +909,114 @@ input[type="range"] {
   transition: width 0.3s ease, background 0.3s ease;
 }
 
+/* Optics Vision Mode Selector */
+.optics-mode-buttons {
+  display: flex;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.optics-mode-buttons button {
+  border-radius: 0;
+  border: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.65rem;
+  padding: 4px 8px;
+}
+
+.optics-mode-buttons button:last-child {
+  border-right: none;
+}
+
+.optics-mode-buttons button.active {
+  background: rgba(0, 255, 136, 0.25);
+  color: #fff;
+  border-bottom: 2px solid var(--matrix-green);
+}
+
+.dot.violet {
+  background: #a855f7;
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.8);
+}
+
+/* Hardware Perimeter Card */
+.hw-defense-card {
+  margin-top: 18px;
+  border-color: rgba(168, 85, 247, 0.25);
+}
+
+.hw-defense-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.hw-node-card {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+.hw-node-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.hw-title {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.5px;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.hw-val {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #00ff88;
+  margin-bottom: 4px;
+}
+
+.hw-subtext {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
+.badge-tag-mini {
+  background: rgba(0, 255, 136, 0.15);
+  border: 1px solid rgba(0, 255, 136, 0.4);
+  color: #00ff88;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.btn-xs.highlight {
+  background: linear-gradient(135deg, rgba(0, 255, 136, 0.2), rgba(0, 229, 255, 0.25));
+  border-color: #00ff88;
+  color: #00ff88;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+}
+
+.btn-xs.highlight:hover {
+  background: linear-gradient(135deg, rgba(0, 255, 136, 0.35), rgba(0, 229, 255, 0.4));
+  box-shadow: 0 0 14px var(--matrix-green-glow);
+}
+
 /* Responsive */
 @media (max-width: 900px) {
   .dashboard-grid {
@@ -916,5 +1024,8 @@ input[type="range"] {
   }
   .rf-metrics-bar {
     grid-template-columns: 1fr 1fr;
+  }
+  .hw-defense-grid {
+    grid-template-columns: 1fr;
   }
 }

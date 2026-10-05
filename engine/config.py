@@ -47,6 +47,11 @@ DEFAULT_SETTINGS = {
     "rf_presence_alerts": True,
     "rf_alert_cooldown_sec": 12.0,
     "rf_audio_ping": True,
+    "vision_mode": "normal", # "normal", "thermal", "predator"
+    "usb_guard_enabled": True,
+    "auto_lockdown_on_usb_breach": True,
+    "ble_guard_enabled": True,
+    "trusted_bluetooth_macs": ["B0:D5:FB:C2:97:53"],
     "web_host": "0.0.0.0",
     "web_port": 7890
 }

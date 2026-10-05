@@ -14,6 +14,9 @@ from .detector import FaceSecurityEngine
 from .camera_stream import CameraStream
 from .voice_synth import VoiceSynthesizer
 from .wifi_xray import WifiXrayEngine
+from .usb_guard import UsbTripwireGuard
+from .bluetooth_scanner import BluetoothPerimeterGuard
+from .forensic_dossier import ForensicDossierGenerator
 
 class AndersonSentinel:
     def __init__(self):
@@ -30,6 +33,10 @@ class AndersonSentinel:
             scan_interval=float(self.settings.get("wifi_scan_interval_sec", 3.0)),
             path_loss_exponent=float(self.settings.get("wifi_path_loss_n", 2.6))
         )
+        self.usb_guard = UsbTripwireGuard()
+        self.ble_guard = BluetoothPerimeterGuard(trusted_macs=self.settings.get("trusted_bluetooth_macs", ["B0:D5:FB:C2:97:53"]))
+        self.dossier_gen = ForensicDossierGenerator(INTRUDERS_DIR)
+        self.vision_mode = self.settings.get("vision_mode", "normal")
 
         self.running = False
         self.loop_thread = None
@@ -41,6 +48,8 @@ class AndersonSentinel:
         self.last_shoulder_alert_time = 0
         self.last_anderson_seen_time = 0
         self.last_rf_alert_time = 0
+        self.last_usb_alert_time = 0
+        self.last_ble_alert_time = 0
         self.was_anderson_present = False
         self.last_processed_frame = None
         self.last_hud_frame = None
@@ -59,6 +68,12 @@ class AndersonSentinel:
         if self.settings.get("wifi_xray_enabled", True):
             self.wifi_xray.add_callback(self._on_wifi_xray_event)
             self.wifi_xray.start()
+        if self.settings.get("usb_guard_enabled", True):
+            self.usb_guard.add_callback(self._on_usb_event)
+            self.usb_guard.start()
+        if self.settings.get("ble_guard_enabled", True):
+            self.ble_guard.add_callback(self._on_ble_event)
+            self.ble_guard.start()
         self.loop_thread = threading.Thread(target=self._sentinel_loop, daemon=True)
         self.loop_thread.start()
         self._log_event("SYSTEM", "Anderson Sentinel Daemon Online.")
@@ -70,6 +85,8 @@ class AndersonSentinel:
             self.loop_thread = None
         self.camera.stop()
         self.wifi_xray.stop()
+        self.usb_guard.stop()
+        self.ble_guard.stop()
         self._log_event("SYSTEM", "Anderson Sentinel Daemon Offline.")
 
     def add_listener(self, callback):
@@ -151,6 +168,50 @@ class AndersonSentinel:
                         f"Through-wall motion near {ssid} ({dist}m)",
                         urgency="normal"
                     )
+
+    def _on_usb_event(self, event_type, data):
+        self._broadcast("usb_event", data)
+        if self.security_status == "ARMED":
+            dev = data.get("device", {})
+            mfg = dev.get("manufacturer", "Unknown")
+            prod = dev.get("product", "Device")
+            vid = dev.get("id_vendor", "")
+            pid = dev.get("id_product", "")
+            msg = f"HARDWARE BREACH: Rogue USB hardware plugged in! {mfg} {prod} (VID:{vid} PID:{pid})"
+            self._log_event("HARDWARE_BREACH", msg, data)
+            
+            raw_frame = self.camera.get_frame()
+            snap_name = self._save_intruder_snapshot(raw_frame, 0.99) if raw_frame is not None else None
+            
+            phrase = "Warning. Rogue USB hardware detected. Workstation locked down."
+            self.synth.speak(phrase, alert_type="intruder")
+            self._send_desktop_notification("DEFCON 1 // ROGUE USB DETECTED", msg, urgency="critical")
+            self._dispatch_webhook("ROGUE_USB_BREACH", msg, snap_name)
+            
+            if self.settings.get("auto_lockdown_on_usb_breach", True):
+                self._lock_system_screen()
+
+    def _on_ble_event(self, event_type, data):
+        if event_type == "ble_proximity_alert":
+            now = time.time()
+            if (now - self.last_ble_alert_time) > 20.0 and self.security_status == "ARMED":
+                self.last_ble_alert_time = now
+                dev = data.get("device", {})
+                name = dev.get("name", "Unknown Bluetooth")
+                dist = dev.get("distance_m", 0.0)
+                msg = f"BLE PROXIMITY ALERT: Unknown device '{name}' hovering within {dist}m."
+                self._log_event("BLE_PROXIMITY", msg, data)
+                self._broadcast("ble_alert", data)
+        elif event_type == "bluetooth_update":
+            self._broadcast("bluetooth_update", data)
+
+    def set_vision_mode(self, mode):
+        if mode in ("normal", "thermal", "predator"):
+            self.vision_mode = mode
+            self.settings["vision_mode"] = mode
+            save_settings(self.settings)
+            self._log_event("SYSTEM", f"Optics Sensor switched to: {mode.upper()}")
+            self._broadcast("vision_mode", {"mode": mode})
 
     def enroll_current_face(self):
         """Enroll the currently visible face as Mr. Anderson."""
@@ -261,7 +322,7 @@ class AndersonSentinel:
             results = self.detector.detect_and_recognize(raw_frame, threshold=threshold)
             now = time.time()
 
-            hud_frame = self.detector.draw_hud(raw_frame, results, armed=armed)
+            hud_frame = self.detector.draw_hud(raw_frame, results, armed=armed, vision_mode=self.vision_mode)
 
             with self.lock:
                 self.last_processed_frame = raw_frame

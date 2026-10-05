@@ -18,12 +18,14 @@
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-00ff88?style=for-the-badge&logo=python&logoColor=black)](https://python.org)
 [![OpenCV 5.0](https://img.shields.io/badge/OpenCV-YuNet%20%2B%20SFace-00e5ff?style=for-the-badge&logo=opencv&logoColor=black)](https://opencv.org)
 [![WiFi X-Ray](https://img.shields.io/badge/WiFi%20X--Ray-RF%20Tomography-d946ef?style=for-the-badge&logo=wi-fi&logoColor=white)](https://github.com/1nc0gn30/anderson-security-sentinel)
+[![USB Tripwire](https://img.shields.io/badge/USB%20Tripwire-sysfs%20Guard-ff3366?style=for-the-badge&logo=usb&logoColor=white)](https://github.com/1nc0gn30/anderson-security-sentinel)
+[![BLE Radar](https://img.shields.io/badge/BLE%20Perimeter-Counter--Surveillance-3b82f6?style=for-the-badge&logo=bluetooth&logoColor=white)](https://github.com/1nc0gn30/anderson-security-sentinel)
+[![Optics](https://img.shields.io/badge/Optics-Thermal%20FLIR-f59e0b?style=for-the-badge)](https://github.com/1nc0gn30/anderson-security-sentinel)
 [![FastAPI](https://img.shields.io/badge/FastAPI-MJPEG%20%2B%20WebSockets-00ff88?style=for-the-badge&logo=fastapi&logoColor=black)](https://fastapi.tiangolo.com)
-[![Edge TTS](https://img.shields.io/badge/Edge--TTS-Neural%20Speech-ff0077?style=for-the-badge)](https://github.com/rany2/edge-tts)
 [![Platform](https://img.shields.io/badge/Platform-Linux%20%2F%20V4L2-1e293b?style=for-the-badge&logo=linux&logoColor=white)](https://kernel.org)
 [![License](https://img.shields.io/badge/License-MIT-gray?style=for-the-badge)](LICENSE)
 
-*Silent background laptop security streaming your webcam with real-time biometric face detection, neural voice synthesis, forensic breach capture, and WiFi X-Ray RF tomography for through-wall human motion presence.*
+*Silent background laptop security streaming your webcam with real-time biometric face detection, neural voice synthesis, forensic breach capture, WiFi X-Ray RF tomography, USB Rubber Ducky tripwire guard, BLE counter-surveillance, and thermal FLIR optics.*
 
 <br/>
 
@@ -39,6 +41,11 @@
 - [Visual Interface Tour](#-visual-interface-tour)
 - [System Architecture](#-system-architecture)
 - [WiFi X-Ray Vision & RF Tomography](#-wifi-x-ray-vision--rf-tomography)
+- [Hardware Security & Counter-Surveillance](#-hardware-security--counter-surveillance)
+  - [USB Rubber Ducky Tripwire Guard](#1-usb-rubber-ducky-hardware-tripwire)
+  - [BLE Proximity & Rogue Beacon Radar](#2-ble-counter-surveillance--operator-proximity)
+- [Tactical Optics: Thermal FLIR & Night Vision](#-tactical-optics-thermal-flir--night-vision)
+- [Cryptographic Forensic Dossier & Chain-of-Custody](#-cryptographic-forensic-dossier--chain-of-custody)
 - [Key Capabilities](#-key-capabilities)
 - [Installation & Quickstart](#-installation--quickstart)
 - [Command Line Interface (CLI)](#-command-line-interface-cli)
@@ -47,6 +54,7 @@
 - [Voice Synthesis & Audio Fallback](#-voice-synthesis--audio-fallback)
 - [Systemd Background Daemon Service](#-systemd-background-daemon-service)
 - [Configuration Reference](#-configuration-reference)
+- [REST & WebSocket API Reference](#-rest--websocket-api-reference)
 - [Forensic Intruder Logging](#-forensic-intruder-logging)
 - [Attribution & Author](#-attribution--author)
 
@@ -61,6 +69,7 @@ When the sentinel daemon is **ARMED** and monitoring:
 | **🟢 Authorized Solitary Access** | Verifies facial vector against enrolled templates with cosine similarity $\ge 0.363$. Displays green HUD brackets. Resets intruder alarms. | **`"Welcome back, Mr. Anderson."`** *(Agent Smith deep neural voice)* |
 | **🟠 Shoulder-Surfing / Peeping Tom** | Detects Mr. Anderson at the screen **AND** an unauthorized onlooker peering over his shoulder. Renders amber alert boxes and connecting trajectory. | **`"Warning. Someone is looking over your shoulder."`** *(Instant alert)* |
 | **🔴 Stranger / Console Intruder** | Identifies unverified human face alone at workstation. Triggers high-contrast red alert HUD, stamps forensic camera frame to disk, triggers optional screen lock, and dispatches webhook. | **`"I would back the fuck away from my laptop lol."`** *(Hostile repeller)* |
+| **⚡ Hardware Breach (USB Tripwire)** | Unauthorized USB HID, flash drive, or Rubber Ducky inserted into physical port. Triggers DEFCON 1, takes 3-burst snapshot, and executes instant session lock. | **`"Hardware security breach. Unauthorized USB peripheral detected."`** *(Hardware lockdown)* |
 | **🔒 Walk-Away Presence Timeout** | Tracks operator departure. If Mr. Anderson departs the camera field for $> X$ seconds, workstation automatically locks down. | **`"User departed. Locking terminal."`** *(Automated lock)* |
 | **🟡 Unregistered State** | Alerts operator via dashboard that facial templates are required before perimeter lockdown can engage. | **`"Mr. Anderson biometric profile registered and armed."`** *(Upon enrollment)* |
 
@@ -86,8 +95,8 @@ The instant an unauthorized face enters the camera field of view, the system tri
 
 ---
 
-### 📡 3. WiFi X-Ray Spatial Radar // Through-Wall RF Tomography
-Ambient 802.11 b/g/n/ac/ax signals are sampled across 2.4 GHz and 5 GHz bands to compute indoor distances, project dynamic architectural room boundary polygons, and detect physical through-wall motion via Doppler/RSSI variance perturbation:
+### 📡 3. WiFi X-Ray Spatial Radar // Through-Wall RF Tomography & 3D Holographic Orbit
+Ambient 802.11 b/g/n/ac/ax signals are sampled across 2.4 GHz and 5 GHz bands to compute indoor distances, project dynamic architectural room boundary polygons, and detect physical through-wall motion via Doppler/RSSI variance perturbation. Switchable into interactive 3D Holographic Orbit view with real-time mouse pitch/yaw rotation:
 
 <div align="center">
   <img src="assets/screenshots/03_wifi_xray_spatial_radar.png" alt="WiFi X-Ray Spatial Radar and RF Tomography HUD" width="95%" style="border-radius: 8px; border: 1px solid rgba(0, 229, 255, 0.4); margin-bottom: 20px;" />
@@ -95,7 +104,16 @@ Ambient 802.11 b/g/n/ac/ax signals are sampled across 2.4 GHz and 5 GHz bands to
 
 ---
 
-### 📱 4. Mobile Responsive Design & Social Card
+### 🔥 4. Multi-Spectrum Tactical Optics // Thermal FLIR Vision
+Real-time Contrast Limited Adaptive Histogram Equalization (CLAHE) coupled with OpenCV `COLORMAP_INFERNO` and green-phosphor night vision shaders transforms the standard webcam feed into a high-contrast thermal FLIR optics sensor:
+
+<div align="center">
+  <img src="assets/screenshots/04_thermal_flir_vision.png" alt="Thermal FLIR Tactical Vision Mode" width="95%" style="border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.4); margin-bottom: 20px;" />
+</div>
+
+---
+
+### 📱 5. Mobile Responsive Design & Social Card
 Full glassmorphic ergonomics engineered for all screen resolutions—from mobile smartphones to ultra-wide desktop monitors:
 
 <div align="center">
@@ -103,11 +121,11 @@ Full glassmorphic ergonomics engineered for all screen resolutions—from mobile
   <tr>
     <td width="40%" align="center">
       <b>Mobile Responsive View (375px–430px)</b><br/><br/>
-      <img src="assets/screenshots/04_mobile_responsive_view.png" alt="Mobile Responsive HUD" width="90%" style="border-radius: 12px; border: 1px solid rgba(0, 255, 136, 0.2);" />
+      <img src="assets/screenshots/05_mobile_responsive_view.png" alt="Mobile Responsive HUD" width="90%" style="border-radius: 12px; border: 1px solid rgba(0, 255, 136, 0.2);" />
     </td>
     <td width="60%" align="center">
       <b>OpenGraph / Social Media Card</b><br/><br/>
-      <img src="assets/screenshots/05_opengraph_preview.png" alt="OpenGraph Card" width="95%" style="border-radius: 8px; border: 1px solid rgba(0, 229, 255, 0.3);" />
+      <img src="assets/screenshots/06_opengraph_preview.png" alt="OpenGraph Card" width="95%" style="border-radius: 8px; border: 1px solid rgba(0, 229, 255, 0.3);" />
     </td>
   </tr>
 </table>
@@ -119,9 +137,11 @@ Full glassmorphic ergonomics engineered for all screen resolutions—from mobile
 
 ```mermaid
 flowchart TD
-    subgraph Hardware ["💻 Physical Layer"]
+    subgraph Hardware ["💻 Physical Layer & Peripherals"]
         CAM["Webcam (/dev/video0)"]
         WIFI["WiFi Adapter (802.11 b/g/n/ac/ax)"]
+        USB["USB Bus (/sys/bus/usb/devices/)"]
+        BLE["Bluetooth Host Controller (hci0)"]
         SPK["System Audio / PulseAudio"]
     end
 
@@ -129,39 +149,53 @@ flowchart TD
         CAP["CameraStream\n(Thread-Safe 30 FPS MJPEG)"]
         YUNET["YuNet DNN Detector\n(Face Bounding Box & 5 Landmarks)"]
         SFACE["SFace Feature Extractor\n(128-D Cosine Embeddings)"]
+        OPTICS["Multi-Spectrum Optics Engine\n(CLAHE + Thermal FLIR / Predator)"]
         XRAY["WifiXrayEngine\n(RF Tomography & Path Loss)"]
-        SM["Security State Machine\n(Armed / Cooldown Debounce / Logic)"]
+        USBG["UsbTripwireGuard\n(Hardware Baseline & BadUSB Tripwire)"]
+        BLEG["BluetoothPerimeterGuard\n(RSSI Proximity & Rogue Beacon Radar)"]
+        DOSSIER["ForensicDossierGenerator\n(SHA-256 Ledger & Legal Audit Report)"]
+        SM["Security State Machine\n(Armed / Cooldown Debounce / DEFCON)"]
         TTS["VoiceSynthesizer\n(Edge Neural TTS + eSpeak Offline)"]
     end
 
     subgraph Persistence ["💾 Local Storage (~/.config/anderson_security)"]
         TMPL["enrolled_faces.npz\n(Biometric Templates)"]
         SNAPS["intruders/\n(Forensic JPEGs)"]
+        USBBASE["usb_baseline.json\n(Approved Hardware Fingerprints)"]
         CONF["settings.json\n(Thresholds & Cooldowns)"]
     end
 
     subgraph UI ["🌐 Web HUD (http://localhost:7890)"]
         DASH["Cyberpunk Matrix Dashboard"]
         STREAM["MJPEG Video Feed (/video_feed)"]
-        RADAR["WiFi X-Ray Spatial Radar (Canvas)"]
+        RADAR["WiFi X-Ray 3D Radar (Canvas Orbit)"]
+        PERIM["Hardware Perimeter & BLE Telemetry"]
         WS["WebSocket Telemetry Feed (/ws)"]
     end
 
     CAM -->|Raw Frames| CAP
     WIFI -->|802.11 RSSI Packets| XRAY
-    CAP -->|Frame Buffer| YUNET
+    USB -->|sysfs Topology| USBG
+    BLE -->|HCI Inquiries| BLEG
+    CAP -->|Frame Buffer| OPTICS
+    OPTICS -->|Enhanced Optics| YUNET
     YUNET -->|Cropped & Aligned| SFACE
     SFACE -->|Vector Match| TMPL
-    SFACE -->|Target Verdict| SM
+    SFACE -->|Biometric Verdict| SM
+    USBG -->|Baseline Diff / Rogue Insertion| SM
+    BLEG -->|Proximity Variance / Stranger MAC| SM
     XRAY -->|Through-Wall Disturbance| SM
     XRAY -->|RF Spatial Topology| RADAR
+    SM -->|Tamper Evident Records| DOSSIER
     SM -->|Match: Mr. Anderson| TTS
-    SM -->|Mismatch: Breach| TTS
+    SM -->|Mismatch: Breach Alert| TTS
     SM -->|Save Breach Photo| SNAPS
     TTS -->|Audio Signal| SPK
-    CAP -->|Processed Feed + HUD| STREAM
-    SM -->|Real-Time Logs| WS
-    DASH -->|Arm / Disarm / Enroll| SM
+    OPTICS -->|Stream Video + HUD| STREAM
+    SM -->|Real-Time Telemetry| WS
+    USBG -->|Hardware State| PERIM
+    BLEG -->|BLE Radar State| PERIM
+    DASH -->|Optics / Arm / Enroll| SM
     CONF <-->|Config Sync| SM
 ```
 
@@ -196,24 +230,66 @@ $$\sigma^2 = \frac{1}{W} \sum_{i=1}^{W} (\text{RSSI}_i - \mu)^2$$
 - **Nominal State ($\sigma < 1.0\text{ dB}$)**: Quiet, static environment.
 - **Through-Wall Movement Detected ($\sigma \ge 1.8\text{ dB}$ or Jitter $\ge 3.0\text{ dB}$)**: Physical movement detected in adjacent space. Sentinel flags the disturbance sector, pulses expanding crimson wavefront ripples on the radar HUD, and triggers an optional tactical sonar ping.
 
-### 3. Dynamic Architectural Room Geometry Estimation
-By computing convex bounding hulls around localized high-strength indoor nodes ($d \le 8.5\text{m}$), Sentinel dynamically projects the estimated physical boundaries and square meterage of your immediate room directly onto the tactical canvas.
+### 3. Interactive 3D Holographic Orbit View
+Toggle into **`[3D ORBIT]`** mode to project RF beacons into an interactive three-dimensional Cartesian volume. Sentinel computes dynamic perspective projection transforms with pitch and yaw rotations controlled via click-and-drag mouse events, featuring elevated beacon altitude pins, floor shadow drop-lines, and wireframe room containment volumes.
+
+---
+
+## 🛡️ Hardware Security & Counter-Surveillance
+
+### 1. USB Rubber Ducky Hardware Tripwire
+Attackers frequently target unattended laptops with malicious HID injection dongles (e.g. Hak5 Rubber Ducky, Flipper Zero BadUSB, Teensy keystroke injectors). 
+
+Sentinel's `UsbTripwireGuard` inspects the Linux sysfs kernel tree (`/sys/bus/usb/devices/`) at sub-second intervals:
+- **Cryptographic Baseline**: Captures vendor ID, product ID, serial number, and sysfs bus topology for all approved peripherals into `~/.config/anderson_security/usb_baseline.json`.
+- **Rogue Peripheral Tripwire**: The instant an unknown USB device is physically inserted, Sentinel:
+  1. Escalates threat readiness immediately to **DEFCON 1**.
+  2. Synthesizes an emergency vocal alarm: *"Hardware security breach. Unauthorized USB peripheral detected."*
+  3. Captures a high-resolution 3-frame forensic camera burst.
+  4. Automatically invokes `loginctl lock-session` to prevent malicious keystroke payload execution.
+
+### 2. BLE Counter-Surveillance & Operator Proximity
+Operating silently alongside WiFi RF tomography, Sentinel's `BluetoothPerimeterGuard` monitors the ambient 2.4 GHz Bluetooth Low Energy spectrum via BlueZ `bluetoothctl`:
+- **Operator Presence RSSI Pairing**: Binds to your smartphone or smartwatch (e.g., Pixel / iPhone) to gauge operator proximity in real-time. If you step away beyond 3.5 meters while the camera field is obscured, Sentinel pre-arms departure lockdown.
+- **Rogue Beacon Radar**: Identifies unauthorized persistent BLE transmitters (trackers, unknown wearables, or surveillance beacons) lingering within immediate physical range ($< 2\text{m}$).
+
+---
+
+## 🔥 Tactical Optics: Thermal FLIR & Night Vision
+
+Sentinel features on-the-fly shader pipelines selectable via the dashboard HUD:
+- **`[OPTICAL]`**: Standard 30 FPS natural spectrum stream with high-contrast neon HUD target reticles and facial landmark telemetry.
+- **`[THERMAL FLIR]`**: Applies Contrast Limited Adaptive Histogram Equalization (`CLAHE`) combined with OpenCV `COLORMAP_INFERNO`. Converts ambient luminance variations into simulated thermal heat-signature infrared optics, emphasizing human face and body heat radiation.
+- **`[PREDATOR]`**: Tactical high-contrast green-phosphor night vision shader with scanlines, edge boost, and tactical reticles.
+
+---
+
+## 📜 Cryptographic Forensic Dossier & Chain-of-Custody
+
+For incident response and legal proceedings, Sentinel generates tamper-evident audit dossiers:
+- **SHA-256 Digest Ledger**: Computes SHA-256 cryptographic hashes for every captured intruder snapshot, preventing digital tampering or spoliation of evidence.
+- **Environmental Fingerprint**: Embeds ambient RF BSSID fingerprints, paired BLE beacons, and USB hardware bus inventories recorded at the exact moment of breach.
+- **One-Click Legal Export**:
+  - `GET /api/export_dossier`: Machine-readable forensic JSON ledger.
+  - `GET /api/export_dossier_html`: Printable, courtroom-ready forensic audit document formatted for physical print or PDF generation via browser.
 
 ---
 
 ## ✨ Key Capabilities
 
 - **Zero-Cloud Local Inference**: 100% of face detection (`YuNet`) and 128-dimensional embedding generation (`SFace`) runs locally on your CPU via OpenCV DNN. No frames ever leave your laptop.
-- **Biometric Liveness & Anti-Photo Spoofing**: Analyzes skin texture variance (Laplacian gradients) and physiological micro-tremor over rolling frames to distinguish living humans from static paper/phone photos.
+- **USB Rubber Ducky Tripwire**: Sysfs-level hardware monitoring that defends against keystroke injectors, flash drives, and rogue dongles with instant session lock.
+- **BLE Counter-Surveillance**: Live Bluetooth Low Energy proximity tracking and rogue beacon perimeter monitoring.
+- **Multi-Spectrum Tactical Optics**: Instant client-side switching between Optical, Thermal FLIR, and Predator Night Vision shaders.
+- **3D Holographic Orbit RF Radar**: Interactive mouse-rotated 3D wireframe volume with floor projection pins for WiFi RF tomography.
+- **Cryptographic Legal Dossier**: Tamper-evident SHA-256 chain-of-custody ledger and printable HTML legal audit report.
+- **Biometric Liveness & Anti-Photo Spoofing**: Analyzes skin texture variance (Laplacian gradients) and physiological micro-tremor to distinguish living humans from static paper/phone photos.
 - **DEFCON Threat Level Radar**: Real-time multi-stage DEFCON readiness gauge ranging from `DEFCON 5 [CLEAR]` to `DEFCON 1 [BREACH IN PROGRESS]`.
 - **Peeping Tom & Shoulder-Surfing Alert**: Identifies when someone approaches behind you to look over your shoulder while you work.
 - **Walk-Away Presence Auto-Lock**: Automatically locks down the workstation (`loginctl lock-session`) when you step away from the laptop.
 - **Tactical Sound Effects Engine**: Synthesizes custom cyber audio chimes, intrusion claxons, and sonar radar pings prior to vocal warnings.
-- **Incident Audit Dossier Export**: 1-click downloadable forensic incident ledger (`.json`) containing timestamps, threat verdicts, and snapshot links.
-- **Biometric Waveform Oscilloscope**: Real-time canvas radar displaying biometric signal pulses and landmark telemetry.
-- **Discord & Webhook Push Notifications**: Dispatches intruder photos and breach timestamps directly to your phone.
+- **Discord & Webhook Push Notifications**: Dispatches intruder photos, hardware alerts, and breach timestamps directly to your phone.
 - **Electron Native Workstation**: Dedicated desktop application with system tray minimization and quick action shortcuts.
-- **Forensic Intruder Snaps**: High-resolution snapshots of unauthorized onlookers are saved to disk with similarity confidence percentages.
 
 ---
 
@@ -366,6 +442,7 @@ Settings are stored in `~/.config/anderson_security/settings.json`:
   "camera_index": 0,
   "save_intruder_snapshots": true,
   "draw_hud_on_stream": true,
+  "vision_mode": "optical",
   "auto_lockdown_on_breach": false,
   "desktop_notifications": true,
   "shoulder_surfer_alert": true,
@@ -376,6 +453,9 @@ Settings are stored in `~/.config/anderson_security/settings.json`:
   "rf_presence_alerts": true,
   "rf_alert_cooldown_sec": 12.0,
   "rf_audio_ping": true,
+  "usb_guard_enabled": true,
+  "usb_auto_lockdown": true,
+  "bluetooth_guard_enabled": true,
   "walk_away_lock_sec": 0,
   "webhook_url": "",
   "web_host": "0.0.0.0",
@@ -393,6 +473,11 @@ The Sentinel daemon exposes a local REST and WebSocket API on port `7890`:
 |---|---|---|
 | `GET` | `/video_feed` | Low-latency multipart/x-mixed-replace MJPEG video stream with dynamic HUD overlays |
 | `GET` | `/api/status` | Current security status (`ARMED`/`DISARMED`), FPS, active targets, and enrolled vector count |
+| `GET` | `/api/vision_mode` | Queries active camera optics shader (`optical`, `thermal`, or `predator`) |
+| `POST` | `/api/vision_mode` | Switches camera optics mode (`mode`: `optical` / `thermal` / `predator`) |
+| `GET` | `/api/usb_status` | Returns USB bus inventory, baseline device count, and hardware tripwire status |
+| `POST` | `/api/usb/baseline` | Re-baselines and approves currently attached physical USB hardware devices |
+| `GET` | `/api/bluetooth_status` | Returns paired operator device distance, ambient BLE beacons, and rogue tracker alerts |
 | `GET` | `/api/wifi_xray` | Full RF tomography snapshot: ambient nodes, distances, room boundary polygon, and disturbance index |
 | `POST` | `/api/wifi_xray/scan` | Triggers an immediate out-of-band WiFi RF environment scan |
 | `POST` | `/api/arm` | Arms facial recognition and RF tomography defenses |
@@ -401,9 +486,10 @@ The Sentinel daemon exposes a local REST and WebSocket API on port `7890`:
 | `POST` | `/api/clear_faces` | Purges all enrolled facial templates from disk |
 | `POST` | `/api/lockdown` | Instantly locks the Linux desktop session (`loginctl lock-session`) |
 | `POST` | `/api/test_voice/{kind}` | Triggers `welcome`, `intruder`, or `shoulder` speech alert test |
-| `GET` | `/api/export_audit` | Downloads forensic incident dossier as a timestamped JSON file |
+| `GET` | `/api/export_dossier` | Exports tamper-evident SHA-256 signed forensic audit dossier JSON |
+| `GET` | `/api/export_dossier_html` | Renders a printable, courtroom-grade legal incident dossier with cryptographic hashes |
 | `GET` | `/api/intruders` | Lists recorded forensic breach snapshots with timestamps and thumbnail URLs |
-| `WS` | `/ws` | Real-time bi-directional telemetry: log events, WiFi X-Ray updates, and RF disturbance triggers |
+| `WS` | `/ws` | Real-time bi-directional telemetry: log events, WiFi X-Ray updates, USB tripwire alerts, and BLE beacons |
 
 ---
 

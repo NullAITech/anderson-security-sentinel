@@ -18,12 +18,19 @@ class WifiXrayRadar {
     this.lastScanTime = 0;
 
     // View settings
-    this.mode = 'radar'; // 'radar', 'isometric', 'heatmap'
+    this.mode = 'radar'; // 'radar', 'isometric', 'heatmap', '3d_orbit'
     this.bandFilter = 'all'; // 'all', '2.4GHz', '5GHz'
     this.maxRangeMeters = 22.0;
     this.sweepAngle = 0;
     this.particles = [];
     this.ripples = [];
+
+    // 3D Orbit Camera State
+    this.orbitYaw = 0.45;
+    this.orbitPitch = 0.55;
+    this.orbitZoom = 1.0;
+    this.isDragging = false;
+    this.lastMouse = { x: 0, y: 0 };
 
     // Hover state
     this.hoveredNode = null;
@@ -33,11 +40,27 @@ class WifiXrayRadar {
     this.resize();
     window.addEventListener('resize', () => this.resize());
 
-    // Mouse listeners for node inspection
+    // Mouse listeners for node inspection & 3D orbit dragging
+    this.canvas.addEventListener('mousedown', (e) => {
+      if (this.mode === '3d_orbit') {
+        this.isDragging = true;
+        this.lastMouse = { x: e.clientX, y: e.clientY };
+      }
+    });
+    window.addEventListener('mouseup', () => {
+      this.isDragging = false;
+    });
     this.canvas.addEventListener('mousemove', (e) => this.onMouseMove(e));
+    this.canvas.addEventListener('wheel', (e) => {
+      if (this.mode === '3d_orbit') {
+        e.preventDefault();
+        this.orbitZoom = Math.max(0.6, Math.min(2.2, this.orbitZoom - e.deltaY * 0.0015));
+      }
+    }, { passive: false });
     this.canvas.addEventListener('mouseleave', () => {
       this.hoveredNode = null;
       this.mousePos = { x: -1, y: -1 };
+      this.isDragging = false;
     });
 
     // Start 60fps render loop
@@ -142,6 +165,14 @@ class WifiXrayRadar {
     this.mousePos.x = e.clientX - rect.left;
     this.mousePos.y = e.clientY - rect.top;
 
+    if (this.isDragging && this.mode === '3d_orbit') {
+      const dx = e.clientX - this.lastMouse.x;
+      const dy = e.clientY - this.lastMouse.y;
+      this.orbitYaw += dx * 0.009;
+      this.orbitPitch = Math.max(0.15, Math.min(1.2, this.orbitPitch + dy * 0.009));
+      this.lastMouse = { x: e.clientX, y: e.clientY };
+    }
+
     // Check hit against nodes
     const cx = this.width / 2;
     const cy = this.height / 2;
@@ -149,17 +180,8 @@ class WifiXrayRadar {
 
     this.hoveredNode = null;
     for (const node of this.filteredNodes) {
-      let nx, ny;
-      if (this.mode === 'isometric') {
-        const iso = this.toIso(node.x_m * scale, node.y_m * scale);
-        nx = cx + iso.x;
-        ny = cy + iso.y;
-      } else {
-        nx = cx + node.x_m * scale;
-        ny = cy - node.y_m * scale;
-      }
-
-      const dist = Math.hypot(this.mousePos.x - nx, this.mousePos.y - ny);
+      const pos = this.getNodeScreenPos(node.x_m, node.y_m, 1.2, cx, cy, scale);
+      const dist = Math.hypot(this.mousePos.x - pos.x, this.mousePos.y - pos.y);
       if (dist < 14) {
         this.hoveredNode = node;
         break;
@@ -173,11 +195,46 @@ class WifiXrayRadar {
   }
 
   toIso(x, y) {
-    // 2.5D Isometric projection: rotate 45 deg and tilt
     return {
       x: (x - y) * 0.866,
       y: (x + y) * 0.5
     };
+  }
+
+  project3D(x, y, z, cx, cy, scale) {
+    const cosY = Math.cos(this.orbitYaw);
+    const sinY = Math.sin(this.orbitYaw);
+    const rx = (x * cosY - y * sinY) * this.orbitZoom;
+    const ry = (x * sinY + y * cosY) * this.orbitZoom;
+    const rz = z * this.orbitZoom;
+
+    const cosP = Math.cos(this.orbitPitch);
+    const sinP = Math.sin(this.orbitPitch);
+    const px = rx;
+    const py = (ry * sinP - rz * cosP);
+    const depth = (ry * cosP + rz * sinP);
+
+    const fov = 450;
+    const pScale = fov / (fov + depth * scale * 0.5);
+
+    return {
+      x: cx + px * scale * pScale,
+      y: cy - py * scale * pScale,
+      depth: depth,
+      scale: pScale
+    };
+  }
+
+  getNodeScreenPos(x_m, y_m, z_m = 0, cx, cy, scale) {
+    if (this.mode === '3d_orbit') {
+      const p = this.project3D(x_m, y_m, z_m, cx, cy, scale);
+      return { x: p.x, y: p.y, scale: p.scale };
+    } else if (this.mode === 'isometric') {
+      const iso = this.toIso(x_m * scale, y_m * scale);
+      return { x: cx + iso.x, y: cy + iso.y, scale: 1.0 };
+    } else {
+      return { x: cx + x_m * scale, y: cy - y_m * scale, scale: 1.0 };
+    }
   }
 
   render(timestamp) {
@@ -301,39 +358,63 @@ class WifiXrayRadar {
     ctx.lineWidth = 1.5;
     ctx.setLineDash([4, 4]);
 
-    ctx.beginPath();
-    this.roomBounds.polygon.forEach((pt, idx) => {
-      let px, py;
-      if (this.mode === 'isometric') {
-        const iso = this.toIso(pt.x * scale, pt.y * scale);
-        px = cx + iso.x;
-        py = cy + iso.y;
-      } else {
-        px = cx + pt.x * scale;
-        py = cy - pt.y * scale;
-      }
+    const poly = this.roomBounds.polygon;
 
-      if (idx === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    });
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    if (this.mode === '3d_orbit') {
+      // 1. Floor Polygon (z = 0)
+      ctx.beginPath();
+      poly.forEach((pt, idx) => {
+        const p = this.project3D(pt.x, pt.y, 0, cx, cy, scale);
+        if (idx === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      });
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
 
-    // Corner reticles
-    ctx.fillStyle = 'rgba(0, 229, 255, 0.8)';
-    this.roomBounds.polygon.forEach((pt) => {
-      let px, py;
-      if (this.mode === 'isometric') {
-        const iso = this.toIso(pt.x * scale, pt.y * scale);
-        px = cx + iso.x;
-        py = cy + iso.y;
-      } else {
-        px = cx + pt.x * scale;
-        py = cy - pt.y * scale;
-      }
-      ctx.fillRect(px - 2, py - 2, 4, 4);
-    });
+      // 2. Ceiling Polygon (z = 2.4m)
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.25)';
+      ctx.beginPath();
+      poly.forEach((pt, idx) => {
+        const p = this.project3D(pt.x, pt.y, 2.4, cx, cy, scale);
+        if (idx === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      });
+      ctx.closePath();
+      ctx.stroke();
+
+      // 3. Vertical Corner Pillars
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.35)';
+      ctx.setLineDash([2, 4]);
+      poly.forEach((pt) => {
+        const pFloor = this.project3D(pt.x, pt.y, 0, cx, cy, scale);
+        const pCeil = this.project3D(pt.x, pt.y, 2.4, cx, cy, scale);
+        ctx.beginPath();
+        ctx.moveTo(pFloor.x, pFloor.y);
+        ctx.lineTo(pCeil.x, pCeil.y);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(0, 229, 255, 0.8)';
+        ctx.fillRect(pFloor.x - 2, pFloor.y - 2, 4, 4);
+      });
+    } else {
+      ctx.beginPath();
+      poly.forEach((pt, idx) => {
+        const pos = this.getNodeScreenPos(pt.x, pt.y, 0, cx, cy, scale);
+        if (idx === 0) ctx.moveTo(pos.x, pos.y);
+        else ctx.lineTo(pos.x, pos.y);
+      });
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Corner reticles
+      ctx.fillStyle = 'rgba(0, 229, 255, 0.8)';
+      poly.forEach((pt) => {
+        const pos = this.getNodeScreenPos(pt.x, pt.y, 0, cx, cy, scale);
+        ctx.fillRect(pos.x - 2, pos.y - 2, 4, 4);
+      });
+    }
 
     ctx.restore();
   }
@@ -458,15 +539,29 @@ class WifiXrayRadar {
 
   drawNodes(ctx, cx, cy, scale) {
     ctx.save();
+    const is3D = this.mode === '3d_orbit';
+
     this.filteredNodes.forEach((node) => {
-      let nx, ny;
-      if (this.mode === 'isometric') {
-        const iso = this.toIso(node.x_m * scale, node.y_m * scale);
-        nx = cx + iso.x;
-        ny = cy + iso.y;
-      } else {
-        nx = cx + node.x_m * scale;
-        ny = cy - node.y_m * scale;
+      const pos = this.getNodeScreenPos(node.x_m, node.y_m, is3D ? 1.4 : 0, cx, cy, scale);
+      const nx = pos.x;
+      const ny = pos.y;
+
+      if (is3D) {
+        // Vertical drop-line from elevated beacon down to ground plane
+        const ground = this.getNodeScreenPos(node.x_m, node.y_m, 0, cx, cy, scale);
+        ctx.strokeStyle = node.is_disturbed ? 'rgba(255, 23, 68, 0.4)' : 'rgba(0, 229, 255, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 3]);
+        ctx.beginPath();
+        ctx.moveTo(nx, ny);
+        ctx.lineTo(ground.x, ground.y);
+        ctx.stroke();
+
+        // Ground shadow ellipse
+        ctx.fillStyle = node.is_disturbed ? 'rgba(255, 23, 68, 0.2)' : 'rgba(0, 229, 255, 0.12)';
+        ctx.beginPath();
+        ctx.ellipse(ground.x, ground.y, 6 * pos.scale, 3 * pos.scale, 0, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       const isHovered = this.hoveredNode && this.hoveredNode.bssid === node.bssid;
@@ -481,16 +576,17 @@ class WifiXrayRadar {
       if (node.is_disturbed) {
         ctx.fillStyle = 'rgba(255, 23, 68, 0.25)';
         ctx.beginPath();
-        ctx.arc(nx, ny, 16 + Math.sin(Date.now() * 0.01) * 4, 0, Math.PI * 2);
+        ctx.arc(nx, ny, (16 + Math.sin(Date.now() * 0.01) * 4) * (pos.scale || 1), 0, Math.PI * 2);
         ctx.fill();
       }
 
       // Main Beacon Dot
+      const rDot = (isHovered ? 6 : 4) * (pos.scale || 1);
       ctx.shadowColor = nodeColor;
       ctx.shadowBlur = isHovered ? 14 : 6;
       ctx.fillStyle = nodeColor;
       ctx.beginPath();
-      ctx.arc(nx, ny, isHovered ? 6 : 4, 0, Math.PI * 2);
+      ctx.arc(nx, ny, rDot, 0, Math.PI * 2);
       ctx.fill();
 
       // Mini text tag (SSID snippet + Distance)

@@ -129,6 +129,35 @@ class SettingsUpdate(BaseModel):
     rf_presence_alerts: bool | None = None
     rf_alert_cooldown_sec: float | None = None
     rf_audio_ping: bool | None = None
+    vision_mode: str | None = None
+    usb_guard_enabled: bool | None = None
+    auto_lockdown_on_usb_breach: bool | None = None
+    ble_guard_enabled: bool | None = None
+
+class VisionModeUpdate(BaseModel):
+    mode: str
+
+@app.get("/api/vision_mode")
+async def get_vision_mode():
+    return {"mode": sentinel.vision_mode}
+
+@app.post("/api/vision_mode")
+async def update_vision_mode(update: VisionModeUpdate):
+    sentinel.set_vision_mode(update.mode)
+    return {"success": True, "mode": sentinel.vision_mode}
+
+@app.get("/api/usb_status")
+async def get_usb_status():
+    return sentinel.usb_guard.get_status()
+
+@app.post("/api/usb/baseline")
+async def reset_usb_baseline():
+    sentinel.usb_guard.reset_baseline()
+    return {"success": True, "status": sentinel.usb_guard.get_status()}
+
+@app.get("/api/bluetooth_status")
+async def get_bluetooth_status():
+    return sentinel.ble_guard.get_status()
 
 @app.get("/api/wifi_xray")
 async def get_wifi_xray():
@@ -144,17 +173,23 @@ async def trigger_lockdown():
     sentinel._lock_system_screen()
     return {"success": True, "message": "Lockdown executed"}
 
+@app.get("/api/export_dossier")
+async def export_dossier_json():
+    dossier = sentinel.dossier_gen.build_dossier(sentinel)
+    return JSONResponse(
+        content=dossier,
+        headers={"Content-Disposition": f"attachment; filename={dossier['dossier_id']}.json"}
+    )
+
+@app.get("/api/export_dossier_html", response_class=HTMLResponse)
+async def export_dossier_html():
+    dossier = sentinel.dossier_gen.build_dossier(sentinel)
+    html_content = sentinel.dossier_gen.generate_html_report(dossier)
+    return HTMLResponse(content=html_content)
+
 @app.get("/api/export_audit")
 async def export_audit():
-    dossier = {
-        "sentinel_version": "2.5.0",
-        "export_time": time.ctime(),
-        "total_events": len(sentinel.events),
-        "events": sentinel.events,
-        "enrolled_templates": len(sentinel.detector.enrolled_embeddings),
-        "status": sentinel.security_status,
-        "settings": sentinel.settings
-    }
+    dossier = sentinel.dossier_gen.build_dossier(sentinel)
     return JSONResponse(
         content=dossier,
         headers={"Content-Disposition": f"attachment; filename=sentinel_audit_{int(time.time())}.json"}
@@ -204,7 +239,10 @@ async def websocket_endpoint(websocket: WebSocket):
                 "armed": sentinel.settings.get("armed", True),
                 "enrolled_count": len(sentinel.detector.enrolled_embeddings),
                 "events": sentinel.events[:15],
-                "wifi_xray": sentinel.wifi_xray.get_state_snapshot()
+                "wifi_xray": sentinel.wifi_xray.get_state_snapshot(),
+                "vision_mode": sentinel.vision_mode,
+                "usb_status": sentinel.usb_guard.get_status(),
+                "ble_status": sentinel.ble_guard.get_status()
             }
         })
         while True:

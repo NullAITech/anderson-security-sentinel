@@ -52,7 +52,12 @@
           <div class="header-tag">
             <span class="dot live"></span> LIVE CAMERA OPTICS // DEV/VIDEO0
           </div>
-          <div class="hud-controls">
+          <div class="hud-controls flex-gap">
+            <div class="optics-mode-buttons">
+              <button class="btn-xs active" id="btnOpticsNormal">OPTICAL</button>
+              <button class="btn-xs" id="btnOpticsThermal">THERMAL FLIR</button>
+              <button class="btn-xs" id="btnOpticsPredator">PREDATOR</button>
+            </div>
             <button class="btn-xs" id="btnToggleHud">HUD: ON</button>
           </div>
         </div>
@@ -101,6 +106,7 @@
             <div class="view-mode-buttons">
               <button class="btn-xs active" id="btnRadarTopDown">RADAR</button>
               <button class="btn-xs" id="btnRadarIso">2.5D ISO</button>
+              <button class="btn-xs" id="btnRadar3D">3D ORBIT</button>
               <button class="btn-xs" id="btnRadarHeatmap">HEATMAP</button>
             </div>
             <div class="band-filter-buttons">
@@ -153,6 +159,33 @@
         </div>
       </div>
 
+      <!-- Hardware Defense Bar (USB Tripwire & BLE Phone Proximity) -->
+      <div class="glass-card hw-defense-card">
+        <div class="card-header">
+          <div class="header-tag">
+            <span class="dot violet"></span> HARDWARE PERIMETER // USB TRIPWIRE & BLE PROXIMITY
+          </div>
+        </div>
+        <div class="hw-defense-grid">
+          <div class="hw-node-card">
+            <div class="hw-node-header">
+              <span class="hw-title">USB HARDWARE TRIPWIRE</span>
+              <button class="btn-xs" id="btnRecalibrateUsb">RE-BASELINE</button>
+            </div>
+            <div class="hw-val" id="usbGuardVal">5 TRUSTED NODES [DEFCON 5 SECURE]</div>
+            <small class="hw-subtext">Instant Defcon 1 lockdown upon rogue BadUSB / drive insertion.</small>
+          </div>
+          <div class="hw-node-card">
+            <div class="hw-node-header">
+              <span class="hw-title">BLE OPERATOR BEACON</span>
+              <span class="badge-tag-mini" id="bleStatusBadge">TRACKING</span>
+            </div>
+            <div class="hw-val" id="bleGuardVal">PIXEL 10 PRO [PROXIMITY ~1.2M]</div>
+            <small class="hw-subtext">Cryptographic presence assurance via phone Bluetooth beacon.</small>
+          </div>
+        </div>
+      </div>
+
       <!-- Quick Audio Verification Deck -->
       <div class="glass-card audio-deck">
         <div class="card-header">
@@ -188,8 +221,9 @@
           <div class="header-tag">
             <span class="dot"></span> SECURITY TELEMETRY FEED
           </div>
-          <div class="hud-controls">
-            <button class="btn-xs" id="btnExportAudit">EXPORT DOSSIER</button>
+          <div class="hud-controls flex-gap">
+            <a href="/api/export_dossier_html" target="_blank" class="btn-xs highlight" id="btnLegalDossier">LEGAL DOSSIER (PDF)</a>
+            <button class="btn-xs" id="btnExportAudit">JSON AUDIT</button>
             <span class="log-count" id="logCount">0 EVENTS</span>
           </div>
         </div>

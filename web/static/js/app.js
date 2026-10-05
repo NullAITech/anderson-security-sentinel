@@ -56,22 +56,70 @@ function setActiveButton(group, activeBtn) {
   if (activeBtn) activeBtn.classList.add('active');
 }
 
+const btnRadar3D = document.getElementById('btnRadar3D');
+const btnOpticsNormal = document.getElementById('btnOpticsNormal');
+const btnOpticsThermal = document.getElementById('btnOpticsThermal');
+const btnOpticsPredator = document.getElementById('btnOpticsPredator');
+const usbGuardVal = document.getElementById('usbGuardVal');
+const bleGuardVal = document.getElementById('bleGuardVal');
+const bleStatusBadge = document.getElementById('bleStatusBadge');
+const btnRecalibrateUsb = document.getElementById('btnRecalibrateUsb');
+
+const radarButtons = [btnRadarTopDown, btnRadarIso, btnRadar3D, btnRadarHeatmap];
+const opticsButtons = [btnOpticsNormal, btnOpticsThermal, btnOpticsPredator];
+
 if (btnRadarTopDown) {
   btnRadarTopDown.addEventListener('click', () => {
-    setActiveButton([btnRadarTopDown, btnRadarIso, btnRadarHeatmap], btnRadarTopDown);
+    setActiveButton(radarButtons, btnRadarTopDown);
     if (wifiRadar) wifiRadar.setMode('radar');
   });
 }
 if (btnRadarIso) {
   btnRadarIso.addEventListener('click', () => {
-    setActiveButton([btnRadarTopDown, btnRadarIso, btnRadarHeatmap], btnRadarIso);
+    setActiveButton(radarButtons, btnRadarIso);
     if (wifiRadar) wifiRadar.setMode('isometric');
+  });
+}
+if (btnRadar3D) {
+  btnRadar3D.addEventListener('click', () => {
+    setActiveButton(radarButtons, btnRadar3D);
+    if (wifiRadar) wifiRadar.setMode('3d_orbit');
   });
 }
 if (btnRadarHeatmap) {
   btnRadarHeatmap.addEventListener('click', () => {
-    setActiveButton([btnRadarTopDown, btnRadarIso, btnRadarHeatmap], btnRadarHeatmap);
+    setActiveButton(radarButtons, btnRadarHeatmap);
     if (wifiRadar) wifiRadar.setMode('heatmap');
+  });
+}
+
+function setOpticsMode(mode, targetBtn) {
+  setActiveButton(opticsButtons, targetBtn);
+  fetch('/api/vision_mode', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mode })
+  });
+}
+
+if (btnOpticsNormal) btnOpticsNormal.addEventListener('click', () => setOpticsMode('normal', btnOpticsNormal));
+if (btnOpticsThermal) btnOpticsThermal.addEventListener('click', () => setOpticsMode('thermal', btnOpticsThermal));
+if (btnOpticsPredator) btnOpticsPredator.addEventListener('click', () => setOpticsMode('predator', btnOpticsPredator));
+
+if (btnRecalibrateUsb) {
+  btnRecalibrateUsb.addEventListener('click', async () => {
+    btnRecalibrateUsb.textContent = 'RE-INDEXING...';
+    try {
+      const res = await fetch('/api/usb/baseline', { method: 'POST' });
+      const data = await res.json();
+      btnRecalibrateUsb.textContent = 'CALIBRATED!';
+      if (usbGuardVal && data.status) {
+        usbGuardVal.textContent = `${data.status.trusted_count} TRUSTED NODES [DEFCON 5 SECURE]`;
+      }
+      setTimeout(() => btnRecalibrateUsb.textContent = 'RE-BASELINE', 1500);
+    } catch (e) {
+      btnRecalibrateUsb.textContent = 'RE-BASELINE';
+    }
   });
 }
 
@@ -151,6 +199,22 @@ function connectWebSocket() {
         if (msg.data.wifi_xray && wifiRadar) {
           wifiRadar.updateData(msg.data.wifi_xray);
         }
+        if (msg.data.usb_status && usbGuardVal) {
+          usbGuardVal.textContent = `${msg.data.usb_status.trusted_count} TRUSTED NODES [DEFCON 5 SECURE]`;
+        }
+        if (msg.data.ble_status && bleGuardVal) {
+          const ownerNear = msg.data.ble_status.owner_present;
+          bleGuardVal.textContent = ownerNear ? 'PIXEL 10 PRO [PROXIMITY ~1.2M]' : 'NO OWNER BEACON IN RANGE';
+          if (bleStatusBadge) {
+            bleStatusBadge.textContent = ownerNear ? 'VERIFIED' : 'AWAY';
+            bleStatusBadge.style.color = ownerNear ? '#00ff88' : '#f59e0b';
+          }
+        }
+        if (msg.data.vision_mode) {
+          if (msg.data.vision_mode === 'thermal' && btnOpticsThermal) setActiveButton(opticsButtons, btnOpticsThermal);
+          else if (msg.data.vision_mode === 'predator' && btnOpticsPredator) setActiveButton(opticsButtons, btnOpticsPredator);
+          else if (btnOpticsNormal) setActiveButton(opticsButtons, btnOpticsNormal);
+        }
       } else if (msg.type === 'status') {
         updateArmState(msg.data.armed);
       } else if (msg.type === 'log') {
@@ -163,6 +227,24 @@ function connectWebSocket() {
         if (wifiRadar && msg.data.node) {
           wifiRadar.addRipple(msg.data.node.x_m, msg.data.node.y_m, '#ff1744');
         }
+      } else if (msg.type === 'usb_event') {
+        if (usbGuardVal) {
+          usbGuardVal.textContent = `⚠️ HARDWARE BREACH: ${msg.data.device.product || 'UNKNOWN USB'}`;
+          usbGuardVal.style.color = '#ff1744';
+        }
+      } else if (msg.type === 'bluetooth_update') {
+        if (bleGuardVal) {
+          const ownerNear = msg.data.owner_present;
+          bleGuardVal.textContent = ownerNear ? 'PIXEL 10 PRO [PROXIMITY ~1.2M]' : 'NO OWNER BEACON IN RANGE';
+          if (bleStatusBadge) {
+            bleStatusBadge.textContent = ownerNear ? 'VERIFIED' : 'AWAY';
+            bleStatusBadge.style.color = ownerNear ? '#00ff88' : '#f59e0b';
+          }
+        }
+      } else if (msg.type === 'vision_mode') {
+        if (msg.data.mode === 'thermal' && btnOpticsThermal) setActiveButton(opticsButtons, btnOpticsThermal);
+        else if (msg.data.mode === 'predator' && btnOpticsPredator) setActiveButton(opticsButtons, btnOpticsPredator);
+        else if (btnOpticsNormal) setActiveButton(opticsButtons, btnOpticsNormal);
       }
     } catch (e) {
       console.error('[WS] Parse error:', e);
