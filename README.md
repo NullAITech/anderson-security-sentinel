@@ -153,13 +153,16 @@ flowchart TD
 ## ✨ Key Capabilities
 
 - **Zero-Cloud Local Inference**: 100% of face detection (`YuNet`) and 128-dimensional embedding generation (`SFace`) runs locally on your CPU via OpenCV DNN. No frames ever leave your laptop.
-- **Auto-Lockdown on Breach**: Optional active defense locks your Linux workstation (`loginctl lock-session`) immediately upon detecting an unauthorized onlooker.
-- **Native Desktop Notifications**: Dispatches high-urgency Linux system notifications (`notify-send`) on authorized recognition and security breaches.
-- **Microsecond Audio Response**: Pre-cached neural audio files guarantee instantaneous vocal response the exact millisecond a face is recognized.
-- **Intelligent Debounce Cooldowns**: Dynamic timers prevent the speech engine from overlapping or spamming greetings while you work at your laptop.
-- **Electron Native Workstation**: Run as a dedicated desktop application with system tray minimization and quick action shortcuts.
-- **Multi-Angle Facial Enrollment**: Enroll multiple poses (frontal, slight tilt left, slight tilt right) with 1 click to ensure rock-solid recognition in any room lighting.
-- **Forensic Intruder Snaps**: High-resolution snapshots of unauthorized onlookers are saved to disk with similarity confidence percentages for post-incident review.
+- **Biometric Liveness & Anti-Photo Spoofing**: Analyzes skin texture variance (Laplacian gradients) and physiological micro-tremor over rolling frames to distinguish living humans from static paper/phone photos.
+- **DEFCON Threat Level Radar**: Real-time multi-stage DEFCON readiness gauge ranging from `DEFCON 5 [CLEAR]` to `DEFCON 1 [BREACH IN PROGRESS]`.
+- **Peeping Tom & Shoulder-Surfing Alert**: Identifies when someone approaches behind you to look over your shoulder while you work.
+- **Walk-Away Presence Auto-Lock**: Automatically locks down the workstation (`loginctl lock-session`) when you step away from the laptop.
+- **Tactical Sound Effects Engine**: Synthesizes custom cyber audio chimes, intrusion claxons, and sonar radar pings prior to vocal warnings.
+- **Incident Audit Dossier Export**: 1-click downloadable forensic incident ledger (`.json`) containing timestamps, threat verdicts, and snapshot links.
+- **Biometric Waveform Oscilloscope**: Real-time canvas radar displaying biometric signal pulses and landmark telemetry.
+- **Discord & Webhook Push Notifications**: Dispatches intruder photos and breach timestamps directly to your phone.
+- **Electron Native Workstation**: Dedicated desktop application with system tray minimization and quick action shortcuts.
+- **Forensic Intruder Snaps**: High-resolution snapshots of unauthorized onlookers are saved to disk with similarity confidence percentages.
 
 ---
 

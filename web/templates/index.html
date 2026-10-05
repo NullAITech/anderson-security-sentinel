@@ -28,9 +28,9 @@
         <span class="label">FPS</span>
         <span class="value" id="fpsCounter">--</span>
       </div>
-      <div class="metric-pill">
-        <span class="label">TEMPLATES</span>
-        <span class="value" id="enrolledCount">0</span>
+      <div class="metric-pill defcon" id="defconPill">
+        <span class="label">DEFCON</span>
+        <span class="value" id="defconVal">5 [CLEAR]</span>
       </div>
       <div class="badge-status armed" id="systemStateBadge">ARMED</div>
     </div>
@@ -80,6 +80,15 @@
             <button class="btn-arm armed" id="btnToggleArm">ARMED</button>
           </div>
         </div>
+
+        <!-- Biometric Signal Waveform Bar -->
+        <div class="waveform-container">
+          <div class="waveform-header">
+            <span class="waveform-label">BIOMETRIC SIGNAL TELEMETRY // LIVENESS RADAR</span>
+            <span class="waveform-metric" id="waveformMetric">SIGNAL: NOMINAL</span>
+          </div>
+          <canvas id="waveformCanvas" width="800" height="36"></canvas>
+        </div>
       </div>
 
       <!-- Quick Audio Verification Deck -->
@@ -117,7 +126,10 @@
           <div class="header-tag">
             <span class="dot"></span> SECURITY TELEMETRY FEED
           </div>
-          <span class="log-count" id="logCount">0 EVENTS</span>
+          <div class="hud-controls">
+            <button class="btn-xs" id="btnExportAudit">EXPORT DOSSIER</button>
+            <span class="log-count" id="logCount">0 EVENTS</span>
+          </div>
         </div>
         <div class="console-box" id="consoleBox">
           <!-- Real-time logs appear here -->
@@ -195,6 +207,13 @@
             <label class="toggle-label-wrap">
               <input type="checkbox" id="desktopNotify" class="cyber-checkbox" checked>
               <span>Native Desktop Notifications (notify-send)</span>
+            </label>
+          </div>
+
+          <div class="control-row">
+            <label class="toggle-label-wrap">
+              <input type="checkbox" id="playSoundEffects" class="cyber-checkbox" checked>
+              <span>Tactical SFX (Matrix Chimes, Claxon & Sonar)</span>
             </label>
           </div>
 

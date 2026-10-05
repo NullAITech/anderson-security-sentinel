@@ -122,11 +122,28 @@ class SettingsUpdate(BaseModel):
     auto_lockdown_on_breach: bool | None = None
     desktop_notifications: bool | None = None
     shoulder_surfer_alert: bool | None = None
+    play_sound_effects: bool | None = None
 
 @app.post("/api/lockdown")
 async def trigger_lockdown():
     sentinel._lock_system_screen()
     return {"success": True, "message": "Lockdown executed"}
+
+@app.get("/api/export_audit")
+async def export_audit():
+    dossier = {
+        "sentinel_version": "2.5.0",
+        "export_time": time.ctime(),
+        "total_events": len(sentinel.events),
+        "events": sentinel.events,
+        "enrolled_templates": len(sentinel.detector.enrolled_embeddings),
+        "status": sentinel.security_status,
+        "settings": sentinel.settings
+    }
+    return JSONResponse(
+        content=dossier,
+        headers={"Content-Disposition": f"attachment; filename=sentinel_audit_{int(time.time())}.json"}
+    )
 
 @app.get("/api/settings")
 async def get_settings():

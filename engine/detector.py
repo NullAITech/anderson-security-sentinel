@@ -5,6 +5,7 @@ import numpy as np
 from pathlib import Path
 
 from .config import YUNET_MODEL_PATH, SFACE_MODEL_PATH, ENROLLED_FACES_PATH
+from .liveness import LivenessAnalyzer
 
 class FaceSecurityEngine:
     def __init__(self, score_threshold=0.6, nms_threshold=0.3):
@@ -12,6 +13,7 @@ class FaceSecurityEngine:
         self.nms_threshold = nms_threshold
         self.input_size = (640, 480)
         self.lock = threading.Lock()
+        self.liveness = LivenessAnalyzer()
 
         self._ensure_models_exist()
 
@@ -155,13 +157,18 @@ class FaceSecurityEngine:
                     max_sim = 0.0
                     is_anderson = False
 
+                live_score, is_organic, live_details = self.liveness.analyze(frame, [x, y, bw, bh], landmarks)
+
                 results.append({
                     "box": [x, y, bw, bh],
                     "landmarks": landmarks,
                     "is_anderson": is_anderson,
                     "has_templates": has_templates,
                     "similarity": max(0.0, max_sim),
-                    "confidence": score
+                    "confidence": score,
+                    "liveness": live_score,
+                    "is_organic": is_organic,
+                    "liveness_details": live_details
                 })
 
             return results
@@ -181,19 +188,48 @@ class FaceSecurityEngine:
         cv2.line(annotated, (w - 20, h - 20), (w - 50, h - 20), (0, 255, 120), 2)
         cv2.line(annotated, (w - 20, h - 20), (w - 20, h - 50), (0, 255, 120), 2)
 
+        has_anderson = any(r["is_anderson"] for r in results)
+        has_stranger = any(r["has_templates"] and not r["is_anderson"] for r in results)
+
+        # Determine DEFCON Threat Level
+        if not armed:
+            defcon_lvl = 5
+            defcon_text = "DEFCON 5 // STANDBY"
+            defcon_color = (150, 150, 150)
+        elif not results:
+            defcon_lvl = 5
+            defcon_text = "DEFCON 5 // PERIMETER CLEAR"
+            defcon_color = (0, 255, 120)
+        elif has_anderson and has_stranger:
+            defcon_lvl = 2
+            defcon_text = "DEFCON 2 // SHOULDER SURF"
+            defcon_color = (0, 140, 255)
+        elif has_anderson:
+            defcon_lvl = 4
+            defcon_text = "DEFCON 4 // OPERATOR VERIFIED"
+            defcon_color = (0, 255, 100)
+        else:
+            defcon_lvl = 1
+            defcon_text = "DEFCON 1 // BREACH IN PROGRESS"
+            defcon_color = (0, 0, 255)
+
         # Header Status Banner
         status_text = "ARMED // ACTIVE SECURITY" if armed else "DISARMED // STANDBY"
         status_color = (0, 255, 100) if armed else (180, 180, 180)
         cv2.putText(annotated, f"ANDERSON SENTINEL // {status_text}", (30, 40),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, status_color, 2, cv2.LINE_AA)
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.55, status_color, 2, cv2.LINE_AA)
 
-        has_anderson = any(r["is_anderson"] for r in results)
+        # DEFCON Badge
+        cv2.putText(annotated, defcon_text, (w - 280, 40),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, defcon_color, 2, cv2.LINE_AA)
 
         for res in results:
             x, y, bw, bh = res["box"]
             is_anderson = res["is_anderson"]
             has_templates = res["has_templates"]
             sim = res["similarity"]
+            liveness = res.get("liveness", 0.95)
+            is_organic = res.get("is_organic", True)
 
             if not has_templates:
                 color = (0, 200, 255) # Yellow/Orange: Needs enrollment
@@ -237,5 +273,11 @@ class FaceSecurityEngine:
             cv2.rectangle(annotated, (x, lbl_y - th - 6), (x + tw + 10, lbl_y + 4), color, 1)
             cv2.putText(annotated, label, (x + 5, lbl_y - 2),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 2, cv2.LINE_AA)
+
+            # Draw Liveness Metric sub-badge
+            live_txt = f"LIVENESS {int(liveness*100)}% [{'ORGANIC' if is_organic else 'SPOOF?'}]"
+            live_col = (0, 229, 255) if is_organic else (255, 0, 255)
+            cv2.putText(annotated, live_txt, (x + 2, y + bh + 16),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.4, live_col, 1, cv2.LINE_AA)
 
         return annotated

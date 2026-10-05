@@ -212,15 +212,31 @@ btnRefreshSnaps.addEventListener('click', loadIntruders);
 const autoLockdown = document.getElementById('autoLockdown');
 const desktopNotify = document.getElementById('desktopNotify');
 const shoulderSurferAlert = document.getElementById('shoulderSurferAlert');
+const playSoundEffects = document.getElementById('playSoundEffects');
 const walkAwayLock = document.getElementById('walkAwayLock');
 const walkAwayCdVal = document.getElementById('walkAwayCdVal');
 const webhookUrl = document.getElementById('webhookUrl');
+const btnExportAudit = document.getElementById('btnExportAudit');
+const defconVal = document.getElementById('defconVal');
+const defconPill = document.getElementById('defconPill');
+
+if (btnExportAudit) {
+  btnExportAudit.addEventListener('click', () => {
+    window.location.href = '/api/export_audit';
+  });
+}
 
 if (walkAwayLock) {
   walkAwayLock.addEventListener('input', (e) => {
     const v = parseInt(e.target.value);
     walkAwayCdVal.textContent = v === 0 ? 'Off' : `${v}s`;
   });
+}
+
+function updateDefcon(level, label, colorClass) {
+  if (!defconVal || !defconPill) return;
+  defconVal.textContent = `${level} [${label}]`;
+  defconPill.className = `metric-pill defcon ${colorClass}`;
 }
 
 async function loadSettings() {
@@ -243,6 +259,7 @@ async function loadSettings() {
     if (autoLockdown) autoLockdown.checked = !!cfg.auto_lockdown_on_breach;
     if (desktopNotify) desktopNotify.checked = cfg.desktop_notifications !== false;
     if (shoulderSurferAlert) shoulderSurferAlert.checked = cfg.shoulder_surfer_alert !== false;
+    if (playSoundEffects) playSoundEffects.checked = cfg.play_sound_effects !== false;
     if (walkAwayLock) {
       const v = cfg.walk_away_lock_sec || 0;
       walkAwayLock.value = v;
@@ -264,6 +281,7 @@ btnSaveSettings.addEventListener('click', async () => {
     auto_lockdown_on_breach: autoLockdown ? autoLockdown.checked : false,
     desktop_notifications: desktopNotify ? desktopNotify.checked : true,
     shoulder_surfer_alert: shoulderSurferAlert ? shoulderSurferAlert.checked : true,
+    play_sound_effects: playSoundEffects ? playSoundEffects.checked : true,
     walk_away_lock_sec: walkAwayLock ? parseFloat(walkAwayLock.value) : 0,
     webhook_url: webhookUrl ? webhookUrl.value.trim() : ''
   };
@@ -292,3 +310,34 @@ connectWebSocket();
 loadSettings();
 loadIntruders();
 setInterval(pollMetrics, 3000);
+
+// Biometric Oscilloscope Waveform Visualizer
+function initWaveformVisualizer() {
+  const canvas = document.getElementById('waveformCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let phase = 0;
+
+  function renderWaveform() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#00ff88';
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = 'rgba(0, 255, 136, 0.6)';
+
+    ctx.beginPath();
+    const midY = canvas.height / 2;
+    for (let x = 0; x < canvas.width; x++) {
+      const freq = 0.035;
+      const noise = Math.sin(x * 0.1 + phase) * 1.5;
+      const y = midY + Math.sin(x * freq + phase) * 7 + Math.cos(x * 0.018 - phase) * 4 + noise;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    phase += 0.08;
+    requestAnimationFrame(renderWaveform);
+  }
+  requestAnimationFrame(renderWaveform);
+}
+initWaveformVisualizer();

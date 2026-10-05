@@ -143,6 +143,22 @@ body {
   font-weight: 700;
 }
 
+.metric-pill.defcon {
+  border-color: rgba(0, 229, 255, 0.3);
+}
+
+.metric-pill.defcon .value {
+  color: var(--matrix-green);
+}
+
+.metric-pill.defcon.warn .value {
+  color: #f59e0b;
+}
+
+.metric-pill.defcon.alert .value {
+  color: var(--alert-red);
+}
+
 .badge-status {
   padding: 6px 16px;
   border-radius: 6px;
@@ -401,6 +417,36 @@ body {
   font-size: 0.65rem;
   font-family: var(--font-mono);
   cursor: pointer;
+}
+
+/* Biometric Waveform */
+.waveform-container {
+  margin-top: 14px;
+  background: rgba(2, 4, 6, 0.7);
+  border: 1px solid rgba(0, 255, 136, 0.2);
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+
+.waveform-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.waveform-metric {
+  color: var(--matrix-green);
+  font-weight: 700;
+}
+
+#waveformCanvas {
+  width: 100%;
+  height: 28px;
+  display: block;
 }
 
 /* Audio Deck */

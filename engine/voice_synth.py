@@ -84,6 +84,18 @@ class VoiceSynthesizer:
                     if f.exists() and f.stat().st_size > 500:
                         audio_file = str(f)
 
+                if self.settings.get("play_sound_effects", True):
+                    sfx_file = None
+                    if alert_type == "welcome":
+                        sfx_file = AUDIO_DIR / "access_granted.wav"
+                    elif alert_type == "intruder":
+                        sfx_file = AUDIO_DIR / "breach_claxon.wav"
+                    elif alert_type == "shoulder":
+                        sfx_file = AUDIO_DIR / "sonar_ping.wav"
+
+                    if sfx_file and sfx_file.exists():
+                        self._play_file(str(sfx_file))
+
                 if audio_file and engine != "espeak":
                     # Play cached neural audio
                     self._play_file(audio_file)
