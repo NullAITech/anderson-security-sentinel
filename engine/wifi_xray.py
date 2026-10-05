@@ -27,6 +27,13 @@ except ImportError:
         MicroDopplerRespirationExtractor
     )
 
+try:
+    from engine.surveillance_scanner import SurveillanceScanner, CAMERA_SSID_REGEX
+    from engine.building_perimeter import BuildingPerimeterEstimator
+except ImportError:
+    from surveillance_scanner import SurveillanceScanner, CAMERA_SSID_REGEX
+    from building_perimeter import BuildingPerimeterEstimator
+
 class WifiXrayEngine:
     def __init__(self, scan_interval=3.0, path_loss_exponent=2.6, ref_rssi_1m=-40.0):
         self.scan_interval = scan_interval
@@ -47,9 +54,15 @@ class WifiXrayEngine:
         self.tracker = KalmanHumanTracker(dt=scan_interval)
         self.respiration = MicroDopplerRespirationExtractor()
         
+        # Surveillance Camera & Building Perimeter Engines
+        self.camera_scanner = SurveillanceScanner()
+        self.building_estimator = BuildingPerimeterEstimator()
+        
         self.tomography_grid = []
         self.tracked_target = {}
         self.respiration_data = {}
+        self.detected_cameras = []
+        self.building_perimeter = {}
         
         # Current RF topology
         self.nodes = {} # bssid -> dict
@@ -253,6 +266,10 @@ class WifiXrayEngine:
 
             total_disturbance_variance += variance
 
+            # Resolve hardware vendor & camera classification
+            vendor, is_cam_oui = self.camera_scanner.resolve_vendor(bssid)
+            is_cam = is_cam_oui or bool(CAMERA_SSID_REGEX.search(item["ssid"]))
+
             updated_nodes[bssid] = {
                 "bssid": bssid,
                 "ssid": item["ssid"],
@@ -269,12 +286,20 @@ class WifiXrayEngine:
                 "zone": zone,
                 "zone_label": zone_label,
                 "security": item["security"],
+                "vendor": vendor,
+                "is_camera": is_cam,
                 "variance": round(variance, 2),
                 "std_dev": round(std_dev, 2),
                 "jitter": round(jitter, 1),
                 "is_disturbed": is_node_disturbed,
                 "last_seen": now
             }
+
+        # 1. Discover all ambient & IoT surveillance cameras
+        cameras_list = self.camera_scanner.scan_rf_beacons_for_cameras(list(updated_nodes.values()))
+
+        # 2. Reconstruct Architectural Building Footprint & Structural Partitions
+        building_perimeter = self.building_estimator.estimate_building_footprint(list(updated_nodes.values()))
 
         # Estimate Room Boundaries from immediate/adjacent nodes
         inner_nodes = [n for n in updated_nodes.values() if n["distance_m"] <= 8.5]
@@ -343,6 +368,8 @@ class WifiXrayEngine:
             self.tomography_grid = grid_serializable
             self.tracked_target = target_snapshot
             self.respiration_data = respiration_analysis
+            self.detected_cameras = cameras_list
+            self.building_perimeter = building_perimeter
 
         payload = self.get_state_snapshot()
         self._notify("wifi_xray_update", payload)
@@ -389,6 +416,9 @@ class WifiXrayEngine:
                 "disturbance_active": self.disturbance_active,
                 "disturbance_zone": self.last_disturbance_zone,
                 "room_bounds": self.room_bounds,
+                "building_perimeter": self.building_perimeter,
+                "cameras": self.detected_cameras,
+                "camera_count": len(self.detected_cameras),
                 "nodes": nodes_list,
                 "tomography_grid": self.tomography_grid,
                 "tomography_meta": {

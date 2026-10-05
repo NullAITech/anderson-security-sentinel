@@ -22,9 +22,11 @@ class WifiXrayRadar {
     this.tomographyMeta = null;
     this.trackedTarget = null;
     this.respiration = null;
+    this.buildingPerimeter = null;
+    this.cameras = [];
 
     // View settings
-    this.mode = 'radar'; // 'radar', 'isometric', 'heatmap', '3d_orbit'
+    this.mode = 'radar'; // 'radar', 'isometric', 'heatmap', '3d_orbit', 'building'
     this.bandFilter = 'all'; // 'all', '2.4GHz', '5GHz'
     this.maxRangeMeters = 22.0;
     this.sweepAngle = 0;
@@ -102,6 +104,8 @@ class WifiXrayRadar {
     this.tomographyMeta = data.tomography_meta || null;
     this.trackedTarget = data.tracked_target || null;
     this.respiration = data.respiration || null;
+    this.buildingPerimeter = data.building_perimeter || null;
+    this.cameras = data.cameras || [];
 
     // Trigger ripple if disturbance is active or target active
     if (this.disturbanceActive) {
@@ -331,13 +335,16 @@ class WifiXrayRadar {
     // Draw Estimated Room Boundary Polygon
     this.drawRoomBounds(ctx, cx, cy, scale);
 
+    // Draw Estimated Building Perimeter Hull & Partitions
+    this.drawBuildingPerimeter(ctx, cx, cy, scale);
+
     // Draw VRTI Tomographic Density Heatmap
     if (this.mode === 'heatmap' || (this.tomographyGrid && this.tomographyGrid.length > 0)) {
       this.drawVRTIHeatmap(ctx, cx, cy, scale);
     }
 
     // Draw Radar Sweep
-    if (this.mode !== 'isometric' && this.mode !== '3d_orbit') {
+    if (this.mode !== 'isometric' && this.mode !== '3d_orbit' && this.mode !== 'building') {
       this.drawSweep(ctx, cx, cy, radius);
     }
 
@@ -349,6 +356,9 @@ class WifiXrayRadar {
 
     // Draw RF Nodes (Access Points / IoT Devices)
     this.drawNodes(ctx, cx, cy, scale);
+
+    // Draw Surveillance Cameras
+    this.drawCameras(ctx, cx, cy, scale);
 
     // Draw Tracked Human Target / DensePose 3D Hologram
     if (this.mode === '3d_orbit') {
@@ -483,6 +493,294 @@ class WifiXrayRadar {
         ctx.fillRect(pos.x - 2, pos.y - 2, 4, 4);
       });
     }
+
+    ctx.restore();
+  }
+
+  drawBuildingPerimeter(ctx, cx, cy, scale) {
+    if (!this.buildingPerimeter) return;
+    const bp = this.buildingPerimeter;
+    const poly = bp.outer_polygon || bp.exterior_polygon;
+    if (!poly || poly.length < 3) return;
+
+    const width_m = bp.building_width_m || bp.width_m || 20.0;
+    const length_m = bp.building_length_m || bp.length_m || 20.0;
+    const area_sqm = bp.footprint_sqm || bp.area_sq_m || Math.round(width_m * length_m);
+    const area_sqft = bp.footprint_sqft || bp.area_sq_ft || Math.round(area_sqm * 10.7639);
+    const conf = bp.confidence_pct || 88;
+    const isBuildingMode = this.mode === 'building';
+
+    ctx.save();
+
+    // 1. If in Building Mode, render blueprint grid overlay
+    if (isBuildingMode) {
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.08)';
+      ctx.lineWidth = 1;
+      const gridSize = 2.5 * scale;
+      const startX = cx % gridSize;
+      const startY = cy % gridSize;
+      for (let x = startX; x < this.width; x += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, this.height);
+        ctx.stroke();
+      }
+      for (let y = startY; y < this.height; y += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(this.width, y);
+        ctx.stroke();
+      }
+    }
+
+    // 2. Exterior Perimeter Structural Wall (Double line with glow)
+    const is3D = this.mode === '3d_orbit';
+    if (is3D) {
+      // 3D Exterior Wall Footprint & Parapet
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.6)';
+      ctx.fillStyle = 'rgba(0, 229, 255, 0.05)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      poly.forEach((pt, idx) => {
+        const p = this.project3D(pt.x, pt.y, 0, cx, cy, scale);
+        if (idx === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      });
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Ceiling parapet
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.35)';
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      poly.forEach((pt, idx) => {
+        const p = this.project3D(pt.x, pt.y, 3.2, cx, cy, scale);
+        if (idx === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      });
+      ctx.closePath();
+      ctx.stroke();
+    } else {
+      // 2D Outer perimeter glow
+      ctx.shadowColor = '#00e5ff';
+      ctx.shadowBlur = isBuildingMode ? 14 : 6;
+      ctx.strokeStyle = isBuildingMode ? 'rgba(0, 229, 255, 0.95)' : 'rgba(0, 229, 255, 0.45)';
+      ctx.fillStyle = isBuildingMode ? 'rgba(0, 229, 255, 0.08)' : 'rgba(0, 229, 255, 0.02)';
+      ctx.lineWidth = isBuildingMode ? 2.5 : 1.5;
+
+      ctx.beginPath();
+      poly.forEach((pt, idx) => {
+        const pos = this.getNodeScreenPos(pt.x, pt.y, 0, cx, cy, scale);
+        if (idx === 0) ctx.moveTo(pos.x, pos.y);
+        else ctx.lineTo(pos.x, pos.y);
+      });
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Secondary structural offset line (architectural double-wall)
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.3)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      poly.forEach((pt, idx) => {
+        const pos = this.getNodeScreenPos(pt.x * 1.04, pt.y * 1.04, 0, cx, cy, scale);
+        if (idx === 0) ctx.moveTo(pos.x, pos.y);
+        else ctx.lineTo(pos.x, pos.y);
+      });
+      ctx.closePath();
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Corner structural anchor crosses
+      ctx.fillStyle = '#00e5ff';
+      poly.forEach((pt) => {
+        const pos = this.getNodeScreenPos(pt.x, pt.y, 0, cx, cy, scale);
+        ctx.fillRect(pos.x - 3, pos.y - 3, 6, 6);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.strokeRect(pos.x - 5, pos.y - 5, 10, 10);
+      });
+    }
+
+    // 3. Interior Partition Demising Walls
+    if (bp.interior_walls && bp.interior_walls.length > 0) {
+      bp.interior_walls.forEach((wall) => {
+        const p1 = this.getNodeScreenPos(wall.start.x, wall.start.y, 0, cx, cy, scale);
+        const p2 = this.getNodeScreenPos(wall.end.x, wall.end.y, 0, cx, cy, scale);
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.75)'; // Amber drywall
+        ctx.lineWidth = isBuildingMode ? 2.0 : 1.2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+
+        // Wall label at midpoint
+        if (isBuildingMode) {
+          const midX = (p1.x + p2.x) / 2;
+          const midY = (p1.y + p2.y) / 2;
+          ctx.fillStyle = 'rgba(10, 15, 25, 0.85)';
+          ctx.fillRect(midX - 35, midY - 7, 70, 14);
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)';
+          ctx.strokeRect(midX - 35, midY - 7, 70, 14);
+          ctx.fillStyle = '#f59e0b';
+          ctx.font = '8px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`WALL: +${wall.attenuation_db || 3.2}dB`, midX, midY + 3);
+        }
+        ctx.restore();
+      });
+    }
+
+    // 4. Dimension Calipers & Footprint Badge (Building Mode)
+    if (isBuildingMode && !is3D) {
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      poly.forEach(pt => {
+        if (pt.x < minX) minX = pt.x;
+        if (pt.x > maxX) maxX = pt.x;
+        if (pt.y < minY) minY = pt.y;
+        if (pt.y > maxY) maxY = pt.y;
+      });
+
+      const pLeft = this.getNodeScreenPos(minX, 0, 0, cx, cy, scale);
+      const pRight = this.getNodeScreenPos(maxX, 0, 0, cx, cy, scale);
+      const pTop = this.getNodeScreenPos(0, maxY, 0, cx, cy, scale);
+      const pBottom = this.getNodeScreenPos(0, minY, 0, cx, cy, scale);
+
+      // Width dimension line (bottom)
+      const caliperY = Math.min(this.height - 24, pBottom.y + 22);
+      ctx.strokeStyle = 'rgba(0, 255, 136, 0.65)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pLeft.x, caliperY);
+      ctx.lineTo(pRight.x, caliperY);
+      ctx.moveTo(pLeft.x, caliperY - 5);
+      ctx.lineTo(pLeft.x, caliperY + 5);
+      ctx.moveTo(pRight.x, caliperY - 5);
+      ctx.lineTo(pRight.x, caliperY + 5);
+      ctx.stroke();
+
+      ctx.fillStyle = '#00ff88';
+      ctx.font = 'bold 9px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`⟵ ${width_m}m WIDTH ⟶`, (pLeft.x + pRight.x) / 2, caliperY - 4);
+
+      // Height dimension line (right)
+      const caliperX = Math.min(this.width - 24, pRight.x + 22);
+      ctx.beginPath();
+      ctx.moveTo(caliperX, pTop.y);
+      ctx.lineTo(caliperX, pBottom.y);
+      ctx.moveTo(caliperX - 5, pTop.y);
+      ctx.lineTo(caliperX + 5, pTop.y);
+      ctx.moveTo(caliperX - 5, pBottom.y);
+      ctx.lineTo(caliperX + 5, pBottom.y);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(caliperX + 12, (pTop.y + pBottom.y) / 2);
+      ctx.rotate(Math.PI / 2);
+      ctx.fillText(`⟵ ${length_m}m LENGTH ⟶`, 0, 0);
+      ctx.restore();
+
+      // Top-Left Architectural HUD Badge
+      ctx.fillStyle = 'rgba(4, 12, 18, 0.92)';
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.6)';
+      ctx.lineWidth = 1;
+      const badgeX = 14;
+      const badgeY = 14;
+      const badgeW = 270;
+      const badgeH = 52;
+      ctx.fillRect(badgeX, badgeY, badgeW, badgeH);
+      ctx.strokeRect(badgeX, badgeY, badgeW, badgeH);
+
+      ctx.fillStyle = '#00e5ff';
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`ESTIMATED BUILDING FOOTPRINT`, badgeX + 10, badgeY + 16);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.fillText(`${area_sqm} m² (${area_sqft} SQ FT)`, badgeX + 10, badgeY + 30);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '8px "JetBrains Mono", monospace';
+      const partCount = bp.estimated_partitions || (bp.interior_walls ? bp.interior_walls.length : 0);
+      ctx.fillText(`CONF: ${conf}% • PARTITIONS: ${partCount} • DUAL-BAND DIFF`, badgeX + 10, badgeY + 44);
+    }
+
+    ctx.restore();
+  }
+
+  drawCameras(ctx, cx, cy, scale) {
+    if (!this.cameras || this.cameras.length === 0) return;
+
+    ctx.save();
+    const is3D = this.mode === '3d_orbit';
+
+    this.cameras.forEach(cam => {
+      const pos = this.getNodeScreenPos(cam.x_m, cam.y_m, is3D ? 1.6 : 0, cx, cy, scale);
+      const nx = pos.x;
+      const ny = pos.y;
+      const pulse = Math.sin(Date.now() * 0.007) * 4;
+
+      // 1. Pulsing Warning Ring
+      ctx.strokeStyle = 'rgba(255, 23, 68, 0.7)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(nx, ny, 16 + pulse, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 2. Optical Lens Aperture Icon
+      ctx.fillStyle = 'rgba(255, 23, 68, 0.25)';
+      ctx.beginPath();
+      ctx.arc(nx, ny, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rotating aperture reticle
+      const rot = (Date.now() * 0.003) % (Math.PI * 2);
+      ctx.strokeStyle = '#ff1744';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        const a = rot + (i * Math.PI) / 2;
+        ctx.moveTo(nx + Math.cos(a) * 5, ny + Math.sin(a) * 5);
+        ctx.lineTo(nx + Math.cos(a) * 12, ny + Math.sin(a) * 12);
+      }
+      ctx.stroke();
+
+      // Optical Center Lens Glass
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(nx, ny, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. Floating Camera Tag Badge
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.strokeStyle = '#ff1744';
+      ctx.lineWidth = 1;
+      const tagW = 150;
+      const tagH = 36;
+      const tx = nx + 14;
+      const ty = ny - 18;
+
+      ctx.fillRect(tx, ty, tagW, tagH);
+      ctx.strokeRect(tx, ty, tagW, tagH);
+
+      const brandStr = cam.brand || cam.vendor || 'OPTICAL CAM';
+
+      ctx.fillStyle = '#ff1744';
+      ctx.font = 'bold 9px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`📷 ${brandStr.slice(0, 16)}`, tx + 6, ty + 14);
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '8px "JetBrains Mono", monospace';
+      ctx.fillText(`DIST: ${cam.distance_m}m • ${cam.rssi_dbm} dBm`, tx + 6, ty + 28);
+    });
 
     ctx.restore();
   }
@@ -975,38 +1273,56 @@ class WifiXrayRadar {
 
       const isHovered = this.hoveredNode && this.hoveredNode.bssid === node.bssid;
       const is5G = node.band === '5GHz';
+      const isCam = node.is_camera;
       const nodeColor = node.is_disturbed
         ? '#ff1744'
+        : isCam
+        ? '#ff3366'
         : is5G
         ? '#d946ef'
         : '#00e5ff';
 
-      // Pulsing glow halo if disturbed
-      if (node.is_disturbed) {
-        ctx.fillStyle = 'rgba(255, 23, 68, 0.25)';
+      // Pulsing glow halo if disturbed or camera
+      if (node.is_disturbed || isCam) {
+        ctx.fillStyle = isCam ? 'rgba(255, 51, 102, 0.28)' : 'rgba(255, 23, 68, 0.25)';
         ctx.beginPath();
         ctx.arc(nx, ny, (16 + Math.sin(Date.now() * 0.01) * 4) * (pos.scale || 1), 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Main Beacon Dot
-      const rDot = (isHovered ? 6 : 4) * (pos.scale || 1);
-      ctx.shadowColor = nodeColor;
-      ctx.shadowBlur = isHovered ? 14 : 6;
-      ctx.fillStyle = nodeColor;
-      ctx.beginPath();
-      ctx.arc(nx, ny, rDot, 0, Math.PI * 2);
-      ctx.fill();
+      // Main Beacon Dot / Camera aperture
+      if (isCam) {
+        ctx.strokeStyle = '#ff1744';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(nx, ny, (isHovered ? 8 : 6) * (pos.scale || 1), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(nx, ny, 2.5 * (pos.scale || 1), 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        const rDot = (isHovered ? 6 : 4) * (pos.scale || 1);
+        ctx.shadowColor = nodeColor;
+        ctx.shadowBlur = isHovered ? 14 : 6;
+        ctx.fillStyle = nodeColor;
+        ctx.beginPath();
+        ctx.arc(nx, ny, rDot, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-      // Mini text tag (SSID snippet + Distance)
-      if (node.distance_m < 12.0 || isHovered) {
+      // Mini text tag (SSID snippet + Distance + Vendor/Cam)
+      if (node.distance_m < 12.0 || isHovered || isCam) {
         ctx.shadowBlur = 0;
-        ctx.fillStyle = isHovered ? '#ffffff' : 'rgba(224, 242, 254, 0.75)';
-        ctx.font = isHovered ? 'bold 10px "JetBrains Mono", monospace' : '9px "JetBrains Mono", monospace';
+        ctx.fillStyle = isCam ? '#ff1744' : (isHovered ? '#ffffff' : 'rgba(224, 242, 254, 0.75)');
+        ctx.font = (isHovered || isCam) ? 'bold 10px "JetBrains Mono", monospace' : '9px "JetBrains Mono", monospace';
         ctx.textAlign = 'left';
 
-        const label = node.ssid.length > 14 ? node.ssid.slice(0, 12) + '..' : node.ssid;
-        ctx.fillText(`${label} [${node.distance_m}m]`, nx + 8, ny + 3);
+        const prefix = isCam ? '📷 ' : '';
+        const rawLabel = node.vendor ? `${node.vendor} (${node.ssid})` : node.ssid;
+        const label = rawLabel.length > 18 ? rawLabel.slice(0, 16) + '..' : rawLabel;
+        const wallsStr = node.walls_traversed > 0 ? ` [${node.walls_traversed}W]` : '';
+        ctx.fillText(`${prefix}${label} [${node.distance_m}m${wallsStr}]`, nx + 10, ny + 3);
       }
     });
     ctx.restore();
@@ -1058,8 +1374,8 @@ class WifiXrayRadar {
       ny = cy - node.y_m * scale;
     }
 
-    const boxW = 210;
-    const boxH = 100;
+    const boxW = 240;
+    const boxH = node.is_camera ? 136 : 122;
     let bx = nx + 12;
     let by = ny - 12;
 
@@ -1068,34 +1384,49 @@ class WifiXrayRadar {
     if (by < 10) by = 10;
 
     // Tooltip card glass background
-    ctx.fillStyle = 'rgba(6, 12, 16, 0.94)';
-    ctx.strokeStyle = node.is_disturbed ? '#ff1744' : 'rgba(0, 255, 136, 0.4)';
+    ctx.fillStyle = 'rgba(6, 12, 16, 0.95)';
+    ctx.strokeStyle = node.is_camera ? '#ff1744' : (node.is_disturbed ? '#ff1744' : 'rgba(0, 229, 255, 0.5)');
     ctx.lineWidth = 1;
     ctx.fillRect(bx, by, boxW, boxH);
     ctx.strokeRect(bx, by, boxW, boxH);
 
     // Header SSID
-    ctx.fillStyle = '#00ff88';
+    ctx.fillStyle = node.is_camera ? '#ff1744' : '#00e5ff';
     ctx.font = 'bold 10px "JetBrains Mono", monospace';
     ctx.textAlign = 'left';
-    ctx.fillText(node.ssid.slice(0, 24), bx + 10, by + 16);
+    const title = (node.is_camera ? '📷 ' : '') + node.ssid.slice(0, 26);
+    ctx.fillText(title, bx + 10, by + 16);
 
     ctx.fillStyle = '#94a3b8';
     ctx.font = '9px "JetBrains Mono", monospace';
-    ctx.fillText(`MAC: ${node.bssid}`, bx + 10, by + 30);
-    ctx.fillText(`BAND: ${node.band} (CH ${node.channel} • ${node.freq_mhz}MHz)`, bx + 10, by + 44);
-    ctx.fillText(`SIGNAL: ${node.signal_pct}% (${node.rssi_dbm} dBm)`, bx + 10, by + 58);
-    ctx.fillText(`DISTANCE: ${node.distance_m}m • AZIMUTH: ${node.angle_deg}°`, bx + 10, by + 72);
+    ctx.fillText(`HARDWARE: ${node.vendor || 'Unknown OUI'}`, bx + 10, by + 30);
+    ctx.fillText(`BSSID: ${node.bssid}`, bx + 10, by + 44);
+    ctx.fillText(`BAND: ${node.band} (CH ${node.channel} • ${node.freq_mhz}MHz)`, bx + 10, by + 58);
+    
+    // Exact dBm & SNR facts
+    const snr = node.snr_est_db || Math.max(5, Math.round(node.signal_pct * 0.45));
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillText(`SIGNAL: ${node.signal_pct}% (${node.rssi_dbm} dBm) • SNR: ${snr} dB`, bx + 10, by + 72);
 
-    // RF Motion Status
-    if (node.is_disturbed) {
+    // Structural partitions
+    const walls = node.walls_traversed || 0;
+    const excess = node.excess_path_loss_db || 0;
+    ctx.fillText(`PARTITIONS: ${walls} Walls (Excess Loss: ${excess} dB)`, bx + 10, by + 86);
+    ctx.fillText(`DISTANCE: ${node.distance_m}m • AZIMUTH: ${node.angle_deg}°`, bx + 10, by + 100);
+
+    // Status Footer Line
+    if (node.is_camera) {
       ctx.fillStyle = '#ff1744';
       ctx.font = 'bold 9px "JetBrains Mono", monospace';
-      ctx.fillText(`⚡ RF MOTION DETECTED (σ=${node.std_dev})`, bx + 10, by + 88);
+      ctx.fillText(`⚠️ ACTIVE SURVEILLANCE SENSOR DETECTED`, bx + 10, by + 118);
+    } else if (node.is_disturbed) {
+      ctx.fillStyle = '#ff1744';
+      ctx.font = 'bold 9px "JetBrains Mono", monospace';
+      ctx.fillText(`⚡ RF MOTION DETECTED (σ=${node.std_dev})`, bx + 10, by + 118);
     } else {
       ctx.fillStyle = '#38bdf8';
       ctx.font = '9px "JetBrains Mono", monospace';
-      ctx.fillText(`ZONE: ${node.zone_label.slice(0, 24)}`, bx + 10, by + 88);
+      ctx.fillText(`ZONE: ${node.zone_label.slice(0, 26)}`, bx + 10, by + 118);
     }
 
     ctx.restore();

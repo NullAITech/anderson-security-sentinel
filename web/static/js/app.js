@@ -57,6 +57,7 @@ function setActiveButton(group, activeBtn) {
 }
 
 const btnRadar3D = document.getElementById('btnRadar3D');
+const btnRadarBuilding = document.getElementById('btnRadarBuilding');
 const btnOpticsNormal = document.getElementById('btnOpticsNormal');
 const btnOpticsThermal = document.getElementById('btnOpticsThermal');
 const btnOpticsPredator = document.getElementById('btnOpticsPredator');
@@ -65,7 +66,7 @@ const bleGuardVal = document.getElementById('bleGuardVal');
 const bleStatusBadge = document.getElementById('bleStatusBadge');
 const btnRecalibrateUsb = document.getElementById('btnRecalibrateUsb');
 
-const radarButtons = [btnRadarTopDown, btnRadarIso, btnRadar3D, btnRadarHeatmap];
+const radarButtons = [btnRadarTopDown, btnRadarIso, btnRadar3D, btnRadarBuilding, btnRadarHeatmap];
 const opticsButtons = [btnOpticsNormal, btnOpticsThermal, btnOpticsPredator];
 
 if (btnRadarTopDown) {
@@ -86,11 +87,177 @@ if (btnRadar3D) {
     if (wifiRadar) wifiRadar.setMode('3d_orbit');
   });
 }
+if (btnRadarBuilding) {
+  btnRadarBuilding.addEventListener('click', () => {
+    setActiveButton(radarButtons, btnRadarBuilding);
+    if (wifiRadar) wifiRadar.setMode('building');
+  });
+}
 if (btnRadarHeatmap) {
   btnRadarHeatmap.addEventListener('click', () => {
     setActiveButton(radarButtons, btnRadarHeatmap);
     if (wifiRadar) wifiRadar.setMode('heatmap');
   });
+}
+
+// Inspector Deck Tab Switcher
+const btnTabCameras = document.getElementById('btnTabCameras');
+const btnTabBuilding = document.getElementById('btnTabBuilding');
+const btnTabRfFacts = document.getElementById('btnTabRfFacts');
+const panelCameras = document.getElementById('panelCameras');
+const panelBuilding = document.getElementById('panelBuilding');
+const panelRfFacts = document.getElementById('panelRfFacts');
+const inspectorTabs = [btnTabCameras, btnTabBuilding, btnTabRfFacts];
+const inspectorPanels = [panelCameras, panelBuilding, panelRfFacts];
+
+function setInspectorTab(activeBtn, activePanel) {
+  inspectorTabs.forEach(b => b && b.classList.remove('active'));
+  inspectorPanels.forEach(p => {
+    if (p) p.style.display = 'none';
+  });
+  if (activeBtn) activeBtn.classList.add('active');
+  if (activePanel) activePanel.style.display = 'block';
+}
+
+if (btnTabCameras) btnTabCameras.addEventListener('click', () => setInspectorTab(btnTabCameras, panelCameras));
+if (btnTabBuilding) btnTabBuilding.addEventListener('click', () => setInspectorTab(btnTabBuilding, panelBuilding));
+if (btnTabRfFacts) btnTabRfFacts.addEventListener('click', () => setInspectorTab(btnTabRfFacts, panelRfFacts));
+
+const rfFactsSearch = document.getElementById('rfFactsSearch');
+if (rfFactsSearch) {
+  rfFactsSearch.addEventListener('input', () => renderRfFactsTable());
+}
+
+let currentWifiData = null;
+
+function updateWifiTelemetry(data) {
+  if (!data) return;
+  currentWifiData = data;
+  if (wifiRadar) {
+    wifiRadar.updateData(data);
+  }
+
+  // 1. Update Camera Deck & Badge
+  const cameras = data.cameras || [];
+  const camCountVal = document.getElementById('camCountVal');
+  const camTabCount = document.getElementById('camTabCount');
+  const camSummaryCount = document.getElementById('camSummaryCount');
+  const camNearestVal = document.getElementById('camNearestVal');
+  const camThreatLevel = document.getElementById('camThreatLevel');
+  const camerasListGrid = document.getElementById('camerasListGrid');
+
+  if (camCountVal) camCountVal.textContent = cameras.length;
+  if (camTabCount) camTabCount.textContent = cameras.length;
+  if (camSummaryCount) camSummaryCount.textContent = `${cameras.length} DETECTED`;
+
+  if (cameras.length > 0) {
+    const sorted = [...cameras].sort((a, b) => a.distance_m - b.distance_m);
+    const nearest = sorted[0];
+    if (camNearestVal) camNearestVal.textContent = `${nearest.vendor || nearest.brand} (${nearest.distance_m}m)`;
+    if (camThreatLevel) {
+      camThreatLevel.textContent = 'ELEVATED [OPTICAL SENSOR IN RANGE]';
+      camThreatLevel.className = 'cam-stat-val text-red';
+    }
+
+    if (camerasListGrid) {
+      camerasListGrid.innerHTML = sorted.map(c => `
+        <div class="cam-device-card">
+          <div class="cam-card-header">
+            <span class="cam-brand-badge">📷 ${c.vendor || c.brand}</span>
+            <span class="cam-threat-badge ${c.threat_level || 'elevated'}">${c.threat_level || 'ELEVATED'}</span>
+          </div>
+          <div class="cam-ssid">${c.ssid}</div>
+          <div class="cam-metrics-row">
+            <span>BSSID: ${c.bssid}</span>
+            <span class="highlight">${c.distance_m}m (${c.rssi_dbm} dBm)</span>
+          </div>
+          <div class="cam-metrics-row">
+            <span>CH ${c.channel} • ${c.band}</span>
+            <span>CONF: ${c.confidence}%</span>
+          </div>
+        </div>
+      `).join('');
+    }
+  } else {
+    if (camNearestVal) camNearestVal.textContent = 'NONE';
+    if (camThreatLevel) {
+      camThreatLevel.textContent = 'LOW [CLEAR]';
+      camThreatLevel.className = 'cam-stat-val';
+    }
+    if (camerasListGrid) {
+      camerasListGrid.innerHTML = '<div class="empty-state">No surveillance cameras or optical devices detected in ambient RF spectrum.</div>';
+    }
+  }
+
+  // 2. Update Building Perimeter Deck
+  const bp = data.building_perimeter;
+  if (bp) {
+    const bldgFootprintArea = document.getElementById('bldgFootprintArea');
+    const bldgDimensions = document.getElementById('bldgDimensions');
+    const bldgWallCount = document.getElementById('bldgWallCount');
+    const bldgConfidence = document.getElementById('bldgConfidence');
+
+    const width_m = bp.building_width_m || bp.width_m || 20.0;
+    const length_m = bp.building_length_m || bp.length_m || 20.0;
+    const area_sqm = bp.footprint_sqm || bp.area_sq_m || Math.round(width_m * length_m);
+    const area_sqft = bp.footprint_sqft || bp.area_sq_ft || Math.round(area_sqm * 10.7639);
+    const pCount = bp.estimated_partitions || (bp.interior_walls ? bp.interior_walls.length : 0);
+    const conf = bp.confidence_pct || 88;
+
+    if (bldgFootprintArea) bldgFootprintArea.textContent = `${area_sqm} m² (${area_sqft} SQ FT)`;
+    if (bldgDimensions) bldgDimensions.textContent = `${width_m}m × ${length_m}m`;
+    if (bldgWallCount) bldgWallCount.textContent = `${pCount} DEMISING WALLS`;
+    if (bldgConfidence) bldgConfidence.textContent = `${conf}% CONFIDENCE`;
+  }
+
+  // 3. Render RF Facts Table
+  renderRfFactsTable();
+}
+
+function renderRfFactsTable() {
+  if (!currentWifiData || !currentWifiData.nodes) return;
+  const tbody = document.getElementById('rfFactsTableBody');
+  const countEl = document.getElementById('rfTableCount');
+  const searchInput = document.getElementById('rfFactsSearch');
+  if (!tbody) return;
+
+  const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+  const filtered = currentWifiData.nodes.filter(n => {
+    if (!query) return true;
+    return (n.ssid && n.ssid.toLowerCase().includes(query)) ||
+           (n.vendor && n.vendor.toLowerCase().includes(query)) ||
+           (n.bssid && n.bssid.toLowerCase().includes(query));
+  });
+
+  if (countEl) countEl.textContent = `${filtered.length} OF ${currentWifiData.nodes.length} NODES`;
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" class="text-center">No nodes match filter criteria.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(n => {
+    const isCam = n.is_camera;
+    const rowClass = isCam ? 'camera-row' : '';
+    const tagBadge = isCam ? '<span class="badge-tag-cam">CAMERA</span>' : (n.is_disturbed ? '<span class="badge-tag-cam">MOTION</span>' : '<span class="badge-tag-ap">AP</span>');
+    const snr = n.snr_est_db || Math.max(5, Math.round(n.signal_pct * 0.45));
+    const excess = n.excess_path_loss_db || 0;
+    const walls = n.walls_traversed || 0;
+
+    return `
+      <tr class="${rowClass}">
+        <td><strong>${n.ssid}</strong></td>
+        <td><span class="vendor-badge">${n.vendor || 'Unknown OUI'}</span></td>
+        <td><code>${n.bssid}</code></td>
+        <td>${n.rssi_dbm} dBm (${n.signal_pct}%)</td>
+        <td>${snr} dB</td>
+        <td>${n.band} / CH ${n.channel}</td>
+        <td>${walls} (${excess} dB)</td>
+        <td>${n.distance_m}m</td>
+        <td>${tagBadge}</td>
+      </tr>
+    `;
+  }).join('');
 }
 
 function setOpticsMode(mode, targetBtn) {
@@ -198,8 +365,8 @@ function connectWebSocket() {
           consoleBox.innerHTML = '';
           msg.data.events.forEach(appendLog);
         }
-        if (msg.data.wifi_xray && wifiRadar) {
-          wifiRadar.updateData(msg.data.wifi_xray);
+        if (msg.data.wifi_xray) {
+          updateWifiTelemetry(msg.data.wifi_xray);
         }
         if (msg.data.usb_status && usbGuardVal) {
           usbGuardVal.textContent = `${msg.data.usb_status.trusted_count} TRUSTED NODES [DEFCON 5 SECURE]`;
@@ -224,7 +391,7 @@ function connectWebSocket() {
       } else if (msg.type === 'alert') {
         handleSecurityAlert(msg.data);
       } else if (msg.type === 'wifi_xray') {
-        if (wifiRadar) wifiRadar.updateData(msg.data);
+        updateWifiTelemetry(msg.data);
       } else if (msg.type === 'rf_disturbance') {
         if (wifiRadar && msg.data.node) {
           wifiRadar.addRipple(msg.data.node.x_m, msg.data.node.y_m, '#ff1744');
@@ -497,8 +664,8 @@ async function loadInitialWifiXray() {
   try {
     const res = await fetch('/api/wifi_xray');
     const data = await res.json();
-    if (wifiRadar && data && data.nodes) {
-      wifiRadar.updateData(data);
+    if (data && data.nodes) {
+      updateWifiTelemetry(data);
     }
   } catch (e) {
     console.warn('Initial WiFi X-Ray load:', e);

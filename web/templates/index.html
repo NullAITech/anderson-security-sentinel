@@ -106,12 +106,14 @@
         <div class="card-header">
           <div class="header-tag">
             <span class="dot cyan"></span> WIFI X-RAY SPATIAL RADAR // THROUGH-WALL RF TOMOGRAPHY
+            <span class="badge-camera-tag" id="camTagBadge"><span class="cam-dot"></span> <span id="camCountVal">0</span> CAMS DETECTED</span>
           </div>
           <div class="hud-controls flex-gap">
             <div class="view-mode-buttons">
               <button class="btn-xs active" id="btnRadarTopDown">RADAR</button>
               <button class="btn-xs" id="btnRadarIso">2.5D ISO</button>
               <button class="btn-xs" id="btnRadar3D">3D ORBIT</button>
+              <button class="btn-xs" id="btnRadarBuilding">BUILDING</button>
               <button class="btn-xs" id="btnRadarHeatmap">HEATMAP</button>
             </div>
             <div class="band-filter-buttons">
@@ -180,6 +182,103 @@
           <div class="rf-metric highlight-violet">
             <span class="rf-label">TOMOGRAPHY ENGINE</span>
             <span class="rf-val" id="rfTomographyVoxels">VRTI 625 VOXELS</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real RF Facts & Surveillance Spectrum Inspector Deck -->
+      <div class="glass-card rf-inspector-card">
+        <div class="card-header">
+          <div class="header-tag">
+            <span class="dot green"></span> RF SPECTRUM & SURVEILLANCE TELEMETRY DECK
+          </div>
+          <div class="hud-controls flex-gap">
+            <div class="inspector-tabs">
+              <button class="btn-xs active" id="btnTabCameras">📷 SURVEILLANCE CAMERAS (<span id="camTabCount">0</span>)</button>
+              <button class="btn-xs" id="btnTabBuilding">🏛️ BUILDING ARCHITECTURE</button>
+              <button class="btn-xs" id="btnTabRfFacts">📡 REAL RF FACTS & SPECTRUM</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 1: Surveillance Cameras -->
+        <div class="inspector-panel active" id="panelCameras">
+          <div class="cameras-summary-bar">
+            <div class="cam-stat">
+              <span class="cam-stat-label">CAMERAS IN AMBIENT RF</span>
+              <span class="cam-stat-val text-red" id="camSummaryCount">0 DETECTED</span>
+            </div>
+            <div class="cam-stat">
+              <span class="cam-stat-label">NEAREST OPTICAL SENSOR</span>
+              <span class="cam-stat-val text-amber" id="camNearestVal">NONE</span>
+            </div>
+            <div class="cam-stat">
+              <span class="cam-stat-label">SURVEILLANCE THREAT LEVEL</span>
+              <span class="cam-stat-val" id="camThreatLevel">LOW [CLEAR]</span>
+            </div>
+          </div>
+          <div class="cameras-list-grid" id="camerasListGrid">
+            <div class="empty-state">No surveillance cameras or optical devices detected in ambient RF spectrum.</div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Building Architecture & Floorplan Dimensions -->
+        <div class="inspector-panel" id="panelBuilding" style="display: none;">
+          <div class="building-hero-grid">
+            <div class="bldg-stat-card">
+              <span class="bldg-label">ESTIMATED FOOTPRINT</span>
+              <span class="bldg-val cyan" id="bldgFootprintArea">-- m² (-- SQ FT)</span>
+              <small class="bldg-sub">Dual-band differential microwave convex hull</small>
+            </div>
+            <div class="bldg-stat-card">
+              <span class="bldg-label">EXTERIOR DIMENSIONS</span>
+              <span class="bldg-val green" id="bldgDimensions">--m × --m</span>
+              <small class="bldg-sub">Calculated outer perimeter envelope</small>
+            </div>
+            <div class="bldg-stat-card">
+              <span class="bldg-label">INTERIOR PARTITION WALLS</span>
+              <span class="bldg-val amber" id="bldgWallCount">-- DEMISING WALLS</span>
+              <small class="bldg-sub">Excess 2.4/5GHz differential attenuation</small>
+            </div>
+            <div class="bldg-stat-card">
+              <span class="bldg-label">STRUCTURAL CONFIDENCE</span>
+              <span class="bldg-val violet" id="bldgConfidence">--%</span>
+              <small class="bldg-sub">Based on multi-node spatial triangulation</small>
+            </div>
+          </div>
+          <div class="bldg-details-bar">
+            <div class="bldg-physics-note">
+              <strong>MICROWAVE ATTENUATION PHYSICS:</strong> 
+              <span>Excess Wall Loss = (RSSI<sub>2.4GHz</sub> - RSSI<sub>5GHz</sub>) - 7.6 dB. Drywall partitions estimated at ~3.2 dB per wall, reinforced concrete at ~8.5 dB.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 3: Real RF Facts & Spectrum Table -->
+        <div class="inspector-panel" id="panelRfFacts" style="display: none;">
+          <div class="rf-facts-filter-bar">
+            <input type="text" class="cyber-input rf-search" id="rfFactsSearch" placeholder="Filter by SSID, Hardware Vendor, or BSSID...">
+            <span class="rf-table-count" id="rfTableCount">0 NODES</span>
+          </div>
+          <div class="rf-facts-table-wrap">
+            <table class="rf-facts-table">
+              <thead>
+                <tr>
+                  <th>SSID</th>
+                  <th>VENDOR / HARDWARE</th>
+                  <th>BSSID</th>
+                  <th>SIGNAL (dBm)</th>
+                  <th>SNR</th>
+                  <th>BAND / CH</th>
+                  <th>WALLS</th>
+                  <th>DISTANCE</th>
+                  <th>STATUS</th>
+                </tr>
+              </thead>
+              <tbody id="rfFactsTableBody">
+                <tr><td colspan="9" class="text-center">Collecting RF telemetry...</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>

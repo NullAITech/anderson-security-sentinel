@@ -41,6 +41,9 @@
 - [Visual Interface Tour](#-visual-interface-tour)
 - [System Architecture](#-system-architecture)
 - [WiFi X-Ray Vision & RF Tomography](#-wifi-x-ray-vision--rf-tomography)
+  - [Architectural Building Perimeter & Partition Demising Walls](#6-architectural-building-perimeter--partition-demising-walls)
+  - [Surveillance Camera Scanner & Counter-Surveillance](#7-ambient-surveillance-camera-scanner--optical-device-radar)
+  - [Real RF Facts & 802.11 Spectrum Telemetry Deck](#8-real-rf-facts--80211-spectrum-telemetry-deck)
 - [Hardware Security & Counter-Surveillance](#-hardware-security--counter-surveillance)
   - [USB Rubber Ducky Tripwire Guard](#1-usb-rubber-ducky-hardware-tripwire)
   - [BLE Proximity & Rogue Beacon Radar](#2-ble-counter-surveillance--operator-proximity)
@@ -95,40 +98,29 @@ The instant an unauthorized face enters the camera field of view, the system tri
 
 ---
 
-### 📡 3. WiFi X-Ray Spatial Radar // Through-Wall RF Tomography & 3D Holographic Orbit
-Ambient 802.11 b/g/n/ac/ax signals are sampled across 2.4 GHz and 5 GHz bands to compute indoor distances, project dynamic architectural room boundary polygons, and detect physical through-wall motion via Doppler/RSSI variance perturbation. Switchable into interactive 3D Holographic Orbit view with real-time mouse pitch/yaw rotation:
+### 🏛️ 3. Building Perimeter & Architectural Hull Mode
+Reconstructs the exterior structural boundary polygon of the facility using dual-band differential microwave attenuation. Renders double-stroke exterior perimeter walls, dimension calipers (`15.9m × 25.9m`), calculated building footprint (`411.8 m² / 4,433 SQ FT`), and interior demising partitions:
 
 <div align="center">
-  <img src="assets/screenshots/03_wifi_xray_spatial_radar.png" alt="WiFi X-Ray Spatial Radar and RF Tomography HUD" width="95%" style="border-radius: 8px; border: 1px solid rgba(0, 229, 255, 0.4); margin-bottom: 20px;" />
+  <img src="assets/screenshots/05_building_perimeter_radar.png" alt="Building Perimeter & Architectural Footprint Radar" width="95%" style="border-radius: 8px; border: 1px solid rgba(0, 229, 255, 0.4); margin-bottom: 20px;" />
 </div>
 
 ---
 
-### 🔥 4. Multi-Spectrum Tactical Optics // Thermal FLIR Vision
+### 📡 4. RF Spectrum Facts & Surveillance Inspector Deck
+Interactive real-time inspection table exposing hardware OUI vendor lookups, exact physical RSSI (dBm), SNR (dB), 802.11 band/channel, traversed wall counts, and optical surveillance camera detection:
+
+<div align="center">
+  <img src="assets/screenshots/06_rf_facts_inspector.png" alt="Real RF Facts and Surveillance Camera Inspector" width="95%" style="border-radius: 8px; border: 1px solid rgba(0, 255, 136, 0.4); margin-bottom: 20px;" />
+</div>
+
+---
+
+### 🔥 5. Multi-Spectrum Tactical Optics // Thermal FLIR Vision
 Real-time Contrast Limited Adaptive Histogram Equalization (CLAHE) coupled with OpenCV `COLORMAP_INFERNO` and green-phosphor night vision shaders transforms the standard webcam feed into a high-contrast thermal FLIR optics sensor:
 
 <div align="center">
   <img src="assets/screenshots/04_thermal_flir_vision.png" alt="Thermal FLIR Tactical Vision Mode" width="95%" style="border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.4); margin-bottom: 20px;" />
-</div>
-
----
-
-### 📱 5. Mobile Responsive Design & Social Card
-Full glassmorphic ergonomics engineered for all screen resolutions—from mobile smartphones to ultra-wide desktop monitors:
-
-<div align="center">
-<table>
-  <tr>
-    <td width="40%" align="center">
-      <b>Mobile Responsive View (375px–430px)</b><br/><br/>
-      <img src="assets/screenshots/05_mobile_responsive_view.png" alt="Mobile Responsive HUD" width="90%" style="border-radius: 12px; border: 1px solid rgba(0, 255, 136, 0.2);" />
-    </td>
-    <td width="60%" align="center">
-      <b>OpenGraph / Social Media Card</b><br/><br/>
-      <img src="assets/screenshots/06_opengraph_preview.png" alt="OpenGraph Card" width="95%" style="border-radius: 8px; border: 1px solid rgba(0, 229, 255, 0.3);" />
-    </td>
-  </tr>
-</table>
 </div>
 
 ---
@@ -268,6 +260,25 @@ Human breathing induces minute chest-cavity expansions ($\approx 0.5 - 1.2\text{
 Inspired by CMU's *DensePose From WiFi*, entering **`[3D ORBIT]`** mode projects:
 - An interactive Cartesian coordinate volume with mouse pitch/yaw rotation and wheel zoom.
 - An **articulated 3D wireframe human mannequin** standing/walking at the tracked coordinates $(X, Y, Z)$ with real-time breathing chest oscillation, wireframe containment cage, and floating tactical target badge.
+
+### 6. Architectural Building Perimeter & Partition Demising Walls
+By clicking **`[BUILDING]`** mode on the HUD, Sentinel transitions into an architectural blueprint view:
+- **Dual-Band Differential Microwave Attenuation**: High-frequency 5 GHz microwave signals attenuate significantly faster when passing through physical matter than 2.4 GHz waves. In free space, the geometric difference between 2.4 GHz and 5.8 GHz is exactly $7.6\text{ dB}$:
+$$\text{Excess Wall Loss} = (\text{RSSI}_{2.4\text{GHz}} - \text{RSSI}_{5\text{GHz}}) - 7.6\text{ dB}$$
+- **Partition Wall Estimation**: Any positive excess attenuation indicates physical partition walls traversed along the transmission path ($\approx 3.2\text{ dB}$ per standard commercial drywall partition, $\approx 8.5\text{ dB}$ for reinforced concrete columns).
+- **Exterior Structural Convex Hull**: Reconstructs the outer perimeter boundary of the building by computing the 2D bounding hull of all verified ambient beacons, rendering architectural double-stroke glowing exterior walls, corner anchor brackets, caliper dimension lines (`WIDTH` and `LENGTH`), and total building square footage ($m^2$ and $\text{SQ FT}$).
+
+### 7. Ambient Surveillance Camera Scanner & Optical Device Radar
+Sentinel includes a specialized counter-surveillance engine (`SurveillanceScanner`) that sweeps the local RF spectrum and ARP tables for active cameras, optical lenses, and hidden surveillance nodes:
+- **Surveillance Vendor OUI Fingerprinting**: Detects camera hardware signatures from **Hikvision, Dahua, Ring, Wyze, Arlo, Nest, Reolink, Eufy, Amcrest, Axis, Tapo, Blink, Tuya, ESP32-CAM, GoPro, DJI**, and HP Direct Optical Devices.
+- **Optical Lens Aperture Reticle**: Automatically highlights detected optical devices on the HUD with red glowing warning rings, rotating aperture reticles, and live distance/dBm tags.
+- **Proximity Threat Meter**: Flags cameras located within immediate proximity ($< 4.5\text{m}$) as elevated counter-surveillance threats.
+
+### 8. Real RF Facts & 802.11 Spectrum Telemetry Deck
+Beneath the primary radar HUD sits the **RF Spectrum & Surveillance Telemetry Deck**, featuring three dedicated tabs:
+1. **`[📷 SURVEILLANCE CAMERAS]`**: Real-time list of all optical hardware in range, proximity threat levels, and BSSIDs.
+2. **`[🏛️ BUILDING ARCHITECTURE]`**: Live structural metrics displaying calculated square footage, exterior calipers, demising wall count, and physical microwave attenuation formulas.
+3. **`[📡 REAL RF FACTS & SPECTRUM]`**: Comprehensive responsive table of all 38+ live ambient nodes with real-time text filtering, hardware vendor OUI lookups, exact physical RSSI ($\text{dBm}$), SNR ($\text{dB}$), channel frequency, and traversed drywall partitions.
 
 ---
 

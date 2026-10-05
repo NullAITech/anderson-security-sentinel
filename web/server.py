@@ -173,6 +173,14 @@ async def trigger_wifi_xray_scan():
     sentinel.wifi_xray.trigger_scan_now()
     return {"success": True, "message": "WiFi X-Ray scan initiated"}
 
+@app.get("/api/cameras")
+async def get_detected_cameras():
+    return sentinel.wifi_xray.camera_scanner.get_summary()
+
+@app.get("/api/building_perimeter")
+async def get_building_perimeter():
+    return sentinel.wifi_xray.building_perimeter
+
 @app.post("/api/lockdown")
 async def trigger_lockdown():
     sentinel._lock_system_screen()
