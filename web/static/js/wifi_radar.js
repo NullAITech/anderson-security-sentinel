@@ -1376,8 +1376,8 @@ class WifiXrayRadar {
       ny = cy - node.y_m * scale;
     }
 
-    const boxW = 240;
-    const boxH = node.is_camera ? 136 : 122;
+    const boxW = 270;
+    const boxH = node.is_camera ? 156 : 144;
     let bx = nx + 12;
     let by = ny - 12;
 
@@ -1396,7 +1396,7 @@ class WifiXrayRadar {
     ctx.fillStyle = node.is_camera ? '#ff1744' : '#00e5ff';
     ctx.font = 'bold 10px "JetBrains Mono", monospace';
     ctx.textAlign = 'left';
-    const title = (node.is_camera ? '📷 ' : '') + this.getDisplaySsid(node).slice(0, 26);
+    const title = (node.is_camera ? '📷 ' : '') + this.getDisplaySsid(node).slice(0, 28);
     ctx.fillText(title, bx + 10, by + 16);
 
     ctx.fillStyle = '#94a3b8';
@@ -1410,25 +1410,34 @@ class WifiXrayRadar {
     ctx.fillStyle = '#e2e8f0';
     ctx.fillText(`SIGNAL: ${node.signal_pct}% (${node.rssi_dbm} dBm) • SNR: ${snr} dB`, bx + 10, by + 72);
 
-    // Structural partitions
-    const walls = node.walls_traversed || 0;
-    const excess = node.excess_path_loss_db || 0;
-    ctx.fillText(`PARTITIONS: ${walls} Walls (Excess Loss: ${excess} dB)`, bx + 10, by + 86);
-    ctx.fillText(`DISTANCE: ${node.distance_m}m • AZIMUTH: ${node.angle_deg}°`, bx + 10, by + 100);
+    // Multi-Antenna Array Metrics
+    const ant = node.rssi_per_antenna || {};
+    const lRssi = ant.wlan1 !== undefined ? ant.wlan1 : '--';
+    const cRssi = ant.wlan0 !== undefined ? ant.wlan0 : '--';
+    const rRssi = ant.wlan2 !== undefined ? ant.wlan2 : '--';
+    ctx.fillStyle = '#00ff88';
+    ctx.fillText(`ARRAY (L/C/R): ${lRssi} / ${cRssi} / ${rRssi} dBm`, bx + 10, by + 86);
+
+    // Structural partitions & Delta Loss
+    ctx.fillStyle = '#cbd5e1';
+    const matStr = node.wall_material ? ` (${node.wall_material})` : '';
+    const dLoss = node.delta_loss_db !== undefined && node.delta_loss_db !== null ? `ΔLoss:${node.delta_loss_db}dB` : `Walls:${node.walls_penetrated ?? 0}`;
+    ctx.fillText(`WALL ATTENUATION: ${dLoss}${matStr}`, bx + 10, by + 100);
+    ctx.fillText(`BEARING: ${node.angle_deg}° (${node.aoa_method || 'AOA'}) • DIST: ${node.distance_m}m`, bx + 10, by + 114);
 
     // Status Footer Line
     if (node.is_camera) {
       ctx.fillStyle = '#ff1744';
       ctx.font = 'bold 9px "JetBrains Mono", monospace';
-      ctx.fillText(`⚠️ ACTIVE SURVEILLANCE SENSOR DETECTED`, bx + 10, by + 118);
+      ctx.fillText(`⚠️ ACTIVE SURVEILLANCE SENSOR DETECTED`, bx + 10, by + 132);
     } else if (node.is_disturbed) {
       ctx.fillStyle = '#ff1744';
       ctx.font = 'bold 9px "JetBrains Mono", monospace';
-      ctx.fillText(`⚡ RF MOTION DETECTED (σ=${node.std_dev})`, bx + 10, by + 118);
+      ctx.fillText(`⚡ RF MOTION DETECTED (σ=${node.std_dev})`, bx + 10, by + 132);
     } else {
       ctx.fillStyle = '#38bdf8';
       ctx.font = '9px "JetBrains Mono", monospace';
-      ctx.fillText(`ZONE: ${node.zone_label.slice(0, 26)}`, bx + 10, by + 118);
+      ctx.fillText(`ZONE: ${node.zone_label.slice(0, 26)} [${node.zone_confidence || 'HIGH'}]`, bx + 10, by + 132);
     }
 
     ctx.restore();

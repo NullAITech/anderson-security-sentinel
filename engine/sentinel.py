@@ -322,6 +322,23 @@ class AndersonSentinel:
             results = self.detector.detect_and_recognize(raw_frame, threshold=threshold)
             now = time.time()
 
+            # Optical-to-RF ground-truth sensor fusion
+            if results and hasattr(self, "wifi_xray") and self.wifi_xray.running:
+                try:
+                    primary = results[0]
+                    bbox = primary.get("bbox")
+                    if bbox and len(bbox) == 4:
+                        bx, by, bw, bh = bbox
+                        fh, fw = raw_frame.shape[:2]
+                        focal_length = fw * 0.92
+                        real_face_width_m = 0.16
+                        z_m = (focal_length * real_face_width_m) / max(1, bw)
+                        x_m = ((bx + bw / 2.0) - (fw / 2.0)) * (z_m / focal_length)
+                        y_m = ((by + bh / 2.0) - (fh / 2.0)) * (z_m / focal_length)
+                        self.wifi_xray.calibrate_optical_ground_truth(round(x_m, 2), round(y_m, 2), round(z_m, 2))
+                except Exception:
+                    pass
+
             hud_frame = self.detector.draw_hud(raw_frame, results, armed=armed, vision_mode=self.vision_mode)
 
             with self.lock:
