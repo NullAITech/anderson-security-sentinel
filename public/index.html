@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anderson Sentinel // Autonomous Laptop Perimeter & Biometric Defense</title>
+  <meta name="description" content="Autonomous biometric laptop perimeter defense daemon with real-time facial recognition, WiFi X-Ray RF tomography, USB Rubber Ducky tripwire guard, and thermal FLIR optics. 100% in-browser utility.">
+  <link rel="canonical" href="https://anderson-security-sentinel.netlify.app/">
+
+  <!-- OpenGraph & Twitter Cards -->
+  <meta property="og:title" content="Anderson Sentinel // Autonomous Laptop Defense Daemon">
+  <meta property="og:description" content="Autonomous biometric laptop perimeter defense daemon with real-time facial recognition, WiFi X-Ray RF tomography, and thermal FLIR optics.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://anderson-security-sentinel.netlify.app/">
+  <meta property="og:image" content="https://anderson-security-sentinel.netlify.app/favicon.ico">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@1nc0gn30">
+  <meta name="twitter:creator" content="@1nc0gn30">
+  <meta name="twitter:title" content="Anderson Sentinel // Autonomous Laptop Defense Daemon">
+  <meta name="twitter:description" content="Autonomous biometric laptop perimeter defense with live WiFi X-Ray RF tomography and FLIR thermal optics.">
+  <meta name="twitter:image" content="https://anderson-security-sentinel.netlify.app/favicon.ico">
+
+  <!-- Typography & Styling -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+
+  <!-- AEO & SEO Schema.org Graph -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Anderson Security Sentinel",
+        "url": "https://anderson-security-sentinel.netlify.app/",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Linux, macOS, Windows (Browser Runtime)",
+        "description": "Autonomous biometric laptop perimeter defense daemon with real-time facial recognition, WiFi X-Ray RF tomography, USB Rubber Ducky tripwire guard, and thermal FLIR optics.",
+        "offers": {
+          "@type": "Offer",
+          "price": "19.00",
+          "priceCurrency": "USD",
+          "priceValidUntil": "2027-12-31",
+          "availability": "https://schema.org/InStock",
+          "seller": {
+            "@type": "Organization",
+            "name": "Neal Frazier Tech",
+            "url": "https://nealfrazier.tech"
+          }
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Neal Frazier",
+          "alternateName": "1nc0gn30",
+          "url": "https://github.com/1nc0gn30"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does Anderson Sentinel work directly in the browser?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Anderson Sentinel utilizes client-side WebRTC, HTML5 Canvas 2D image processing, and synthetic aperture radar algorithms to analyze video feeds, render thermal FLIR palettes, and simulate through-wall RF tomography without external cloud dependencies."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Anderson Sentinel leak webcam or network data?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Zero cloud egress. All biometric facial calculations, video processing, and RF radar renders occur strictly client-side on your local hardware."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What payment rails are accepted for the Pro license?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "We accept major credit cards, Apple Pay, and Google Pay via Stripe ($19 founding lifetime) and cryptocurrency via Solana DePay."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    /* Sales Funnel Banner */
+    .sales-funnel-banner {
+      background: linear-gradient(90deg, rgba(0, 255, 136, 0.15) 0%, rgba(0, 229, 255, 0.15) 50%, rgba(153, 69, 255, 0.15) 100%);
+      border-bottom: 1px solid rgba(0, 255, 136, 0.35);
+      backdrop-filter: blur(12px);
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+    .sales-funnel-banner .pricing {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #e0f2fe;
+    }
+    .sales-funnel-banner .strike {
+      text-decoration: line-through;
+      color: #64748b;
+    }
+    .sales-funnel-banner .badge-urgency {
+      background: rgba(255, 23, 68, 0.2);
+      border: 1px solid #ff1744;
+      color: #ff1744;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.7rem;
+    }
+    .sales-actions {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn-buy-stripe {
+      background: #635bff;
+      color: #ffffff;
+      padding: 0.35rem 0.85rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-weight: 700;
+      border: 1px solid #7a73ff;
+      transition: all 0.2s;
+    }
+    .btn-buy-stripe:hover { background: #5147e5; }
+    .btn-buy-solana {
+      background: #9945ff;
+      color: #ffffff;
+      padding: 0.35rem 0.85rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-weight: 700;
+      border: 1px solid #b373ff;
+      transition: all 0.2s;
+    }
+    .btn-buy-solana:hover { background: #8222fa; }
+    .btn-unlock-link {
+      background: transparent;
+      color: #00ff88;
+      border: 1px dashed rgba(0, 255, 136, 0.5);
+      padding: 0.35rem 0.65rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+
+    /* Paywall Output Card */
+    .paywall-output-card {
+      position: relative;
+      overflow: hidden;
+      margin-top: 1.5rem;
+    }
+    .paywall-lock-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(5, 8, 12, 0.82);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 1.5rem;
+      text-align: center;
+    }
+    .pro-active {
+      background: rgba(0, 255, 136, 0.2) !important;
+      border-color: #00ff88 !important;
+      color: #00ff88 !important;
+    }
+    .pro-locked {
+      background: rgba(245, 158, 11, 0.2) !important;
+      border-color: #f59e0b !important;
+      color: #f59e0b !important;
+    }
+
+    /* Modal */
+    .pro-modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+    }
+    .pro-modal-card {
+      background: #090e14;
+      border: 1px solid #00ff88;
+      box-shadow: 0 0 35px rgba(0, 255, 136, 0.3);
+      border-radius: 12px;
+      max-width: 540px;
+      width: 100%;
+      padding: 2rem;
+      position: relative;
+      font-family: var(--font-sans);
+    }
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: transparent;
+      border: none;
+      color: #64748b;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .footer-attribution {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #64748b;
+    }
+    .footer-attribution a {
+      color: #00ff88;
+      text-decoration: none;
+    }
+    .footer-attribution a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="matrix-grid-bg"></div>
+  <div class="scanlines"></div>
+
+  <!-- High-Converting Founding Member Sales Banner -->
+  <aside class="sales-funnel-banner" id="salesBanner" aria-label="Founding Member Pro Upgrade">
+    <div class="pricing">
+      <span class="badge-urgency">FOUNDING MEMBER COHORT</span>
+      <span><strong>ANDERSON SENTINEL PRO</strong> // Lifetime License:</span>
+      <span class="strike">$79.00</span>
+      <span style="color:#00ff88; font-weight:800; font-size:0.95rem;">$19.00 USD</span>
+      <span style="color:#94a3b8;">· Instant Key Activation</span>
+    </div>
+    <div class="sales-actions">
+      <a href="https://buy.stripe.com/7sI7sA8hM2X8eFG8ww" target="_blank" rel="noopener" class="btn-buy-stripe">Credit Card / Apple Pay ($19)</a>
+      <a href="https://depay.com/pay?integration=428790dd-7ad1-407c-8ecf-c048c77a4cb8&receiver=GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" target="_blank" rel="noopener" class="btn-buy-solana">Pay with Solana ($19)</a>
+      <button type="button" class="btn-unlock-link trigger-paywall">Have License Key?</button>
+    </div>
+  </aside>
+
+  <!-- Cyberpunk Header -->
+  <header class="cyber-header">
+    <div class="brand">
+      <div class="status-pulse active" id="headerPulse"></div>
+      <div class="brand-text">
+        <h1>ANDERSON <span>SENTINEL</span></h1>
+        <p class="subtitle">v2.4 // AUTONOMOUS BIOMETRIC LAPTOP PERIMETER & DEFENSE</p>
+      </div>
+    </div>
+
+    <div class="header-status-group">
+      <div class="metric-pill">
+        <span class="label">FPS</span>
+        <span class="value" id="fpsCounter">60 FPS</span>
+      </div>
+      <div class="metric-pill">
+        <span class="label">ENROLLED</span>
+        <span class="value" id="enrolledCount">0</span>
+      </div>
+      <div class="metric-pill defcon" id="defconPill">
+        <span class="label">DEFCON</span>
+        <span class="value" id="defconVal">5 [CLEAR]</span>
+      </div>
+      <div class="badge-status armed" id="systemStateBadge">ARMED</div>
+      <div class="badge-status pro-locked" id="licenseBadge">$19 FOUNDING</div>
+    </div>
+  </header>
+
+  <main class="dashboard-grid" style="max-width: 1440px; margin: 0 auto; padding: 1.5rem;">
+    <!-- Live Video Stream & HUD -->
+    <section class="feed-section">
+      <div class="glass-card video-card">
+        <div class="card-header">
+          <div class="header-tag">
+            <span class="dot live"></span> LIVE CAMERA OPTICS // DEV/VIDEO0
+          </div>
+          <div class="hud-controls flex-gap">
+            <div class="optics-mode-buttons">
+              <button class="btn-xs active" id="btnOpticsNormal">OPTICAL</button>
+              <button class="btn-xs" id="btnOpticsThermal">THERMAL FLIR</button>
+              <button class="btn-xs" id="btnOpticsPredator">PREDATOR</button>
+            </div>
+            <button class="btn-xs" id="btnToggleHud">HUD: ON</button>
+          </div>
+        </div>
+
+        <div class="stream-container" style="position:relative; width:100%; min-height:360px; background:#04070a; display:flex; justify-content:center; align-items:center; overflow:hidden;">
+          <canvas id="videoCanvas" width="640" height="480" style="max-width:100%; height:auto; display:block;"></canvas>
+          <div class="hud-reticle"></div>
+          <div class="hud-corner top-left"></div>
+          <div class="hud-corner top-right"></div>
+          <div class="hud-corner bottom-left"></div>
+          <div class="hud-corner bottom-right"></div>
+          <div class="hud-watermark">NULLAI BIOMETRIC CORE</div>
+        </div>
+
+        <!-- Stream Action Bar -->
+        <div class="stream-action-bar">
+          <button class="btn-primary" id="btnEnroll">
+            <span class="icon">👤</span> ENROLL MY FACE (MR. ANDERSON)
+          </button>
+          <button class="btn-secondary" id="btnClearFaces">
+            <span class="icon">🗑️</span> CLEAR TEMPLATES
+          </button>
+          <div class="arm-switch-container">
+            <span class="switch-label">PERIMETER:</span>
+            <button class="btn-arm armed" id="btnToggleArm">ARMED</button>
+          </div>
+        </div>
+
+        <!-- Biometric Signal Waveform Bar -->
+        <div class="waveform-container">
+          <div class="waveform-header">
+            <span class="waveform-label">BIOMETRIC SIGNAL TELEMETRY // LIVENESS RADAR</span>
+            <span class="waveform-metric" id="waveformMetric">SIGNAL: NOMINAL</span>
+          </div>
+          <canvas id="waveformCanvas" width="800" height="36" style="width:100%; height:36px; display:block;"></canvas>
+        </div>
+      </div>
+
+      <!-- WiFi X-Ray Spatial Radar & RF Tomography Card -->
+      <div class="glass-card wifi-xray-card" style="margin-top: 1.5rem;">
+        <div class="card-header">
+          <div class="header-tag">
+            <span class="dot cyan"></span> WIFI X-RAY SPATIAL RADAR // THROUGH-WALL RF TOMOGRAPHY
+            <span class="badge-camera-tag" id="camTagBadge"><span class="cam-dot"></span> <span id="camCountVal">3</span> CAMS DETECTED</span>
+          </div>
+          <div class="hud-controls flex-gap">
+            <div class="view-mode-buttons">
+              <button class="btn-xs active" id="btnRadarTopDown">RADAR</button>
+              <button class="btn-xs" id="btnRadarIso">2.5D ISO</button>
+              <button class="btn-xs" id="btnRadar3D">3D ORBIT</button>
+              <button class="btn-xs" id="btnRadarBuilding">BUILDING</button>
+              <button class="btn-xs" id="btnRadarHeatmap">HEATMAP</button>
+            </div>
+            <button class="btn-xs active" id="btnToggleOpsec" title="OPSEC Privacy Mode">🛡️ OPSEC: ON</button>
+          </div>
+        </div>
+
+        <!-- Radar Canvas Wrapper -->
+        <div class="radar-canvas-container" style="position:relative; width:100%; height:380px; background:#030609;">
+          <canvas id="wifiRadarCanvas" style="width:100%; height:100%; display:block;"></canvas>
+          <div class="radar-corner top-left"></div>
+          <div class="radar-corner top-right"></div>
+          <div class="radar-corner bottom-left"></div>
+          <div class="radar-corner bottom-right"></div>
+        </div>
+
+        <!-- RF Metrics Bar: Topology -->
+        <div class="rf-metrics-bar">
+          <div class="rf-metric">
+            <span class="rf-label">AMBIENT NODES</span>
+            <span class="rf-val" id="rfNodeCount">6 BEACONS</span>
+          </div>
+          <div class="rf-metric">
+            <span class="rf-label">NEAREST BEACON</span>
+            <span class="rf-val truncate" id="rfNearestNode">NullAI-Net-5G (-42 dBm)</span>
+          </div>
+          <div class="rf-metric">
+            <span class="rf-label">ESTIMATED ROOM</span>
+            <span class="rf-val" id="rfRoomDim">14.2m × 9.8m</span>
+          </div>
+          <div class="rf-metric disturbance">
+            <div class="rf-dist-header">
+              <span class="rf-label">RF DISTURBANCE</span>
+              <span class="rf-val" id="rfDisturbanceVal">3.8%</span>
+            </div>
+            <div class="rf-meter-track">
+              <div class="rf-meter-fill" id="rfDisturbanceBar" style="width: 3.8%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RF Metrics Bar: Tomography Deck -->
+        <div class="rf-metrics-bar sub">
+          <div class="rf-metric highlight-cyan">
+            <span class="rf-label">THROUGH-WALL TARGET</span>
+            <span class="rf-val" id="rfTargetLocator">CLEAR [0 INTRUSIONS]</span>
+          </div>
+          <div class="rf-metric highlight-pink">
+            <span class="rf-label">LUNG RESPIRATION (RF)</span>
+            <span class="rf-val" id="rfRespirationBpm">15 BPM</span>
+          </div>
+          <div class="rf-metric highlight-amber">
+            <span class="rf-label">MICRO-DOPPLER SPEED</span>
+            <span class="rf-val" id="rfDopplerSpeed">0.00 m/s [STATIC]</span>
+          </div>
+          <div class="rf-metric highlight-violet">
+            <span class="rf-label">TOMOGRAPHY ENGINE</span>
+            <span class="rf-val" id="rfTomographyVoxels">VRTI 625 VOXELS</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real RF Facts & Surveillance Spectrum Inspector Deck -->
+      <div class="glass-card rf-inspector-card" style="margin-top: 1.5rem;">
+        <div class="card-header">
+          <div class="header-tag">
+            <span class="dot green"></span> RF SPECTRUM & SURVEILLANCE TELEMETRY DECK
+          </div>
+          <div class="hud-controls flex-gap">
+            <div class="inspector-tabs">
+              <button class="btn-xs active" id="btnTabCameras">📷 SURVEILLANCE CAMERAS (<span id="camTabCount">3</span>)</button>
+              <button class="btn-xs" id="btnTabBuilding">🏛️ BUILDING ARCHITECTURE</button>
+              <button class="btn-xs" id="btnTabRfFacts">📡 REAL RF FACTS & SPECTRUM</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 1: Surveillance Cameras -->
+        <div class="inspector-panel active" id="panelCameras" style="padding: 1.2rem;">
+          <div class="cameras-summary-bar" style="display:flex; justify-content:space-between; margin-bottom:1rem; flex-wrap:wrap; gap:1rem;">
+            <div class="cam-stat">
+              <span class="cam-stat-label">CAMERAS IN AMBIENT RF</span>
+              <span class="cam-stat-val text-red" id="camSummaryCount">3 DETECTED</span>
+            </div>
+            <div class="cam-stat">
+              <span class="cam-stat-label">NEAREST OPTICAL SENSOR</span>
+              <span class="cam-stat-val text-amber" id="camNearestVal">Wyze-Cam-V3 (6.2m)</span>
+            </div>
+            <div class="cam-stat">
+              <span class="cam-stat-label">SURVEILLANCE THREAT LEVEL</span>
+              <span class="cam-stat-val" id="camThreatLevel">MODERATE [ISOLATED]</span>
+            </div>
+          </div>
+          <div class="cameras-list-grid" id="camerasListGrid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Panel 2: Building Architecture -->
+        <div class="inspector-panel" id="panelBuilding" style="display: none; padding: 1.2rem;">
+          <div class="building-hero-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+            <div class="glass-card" style="padding:1rem;">
+              <span style="color:#64748b; font-size:0.75rem;">ESTIMATED FOOTPRINT</span>
+              <div style="color:#00e5ff; font-weight:800; font-size:1.1rem; margin-top:0.25rem;" id="bldgFootprintArea">139.1 m² (1,497 SQ FT)</div>
+              <small style="color:#475569; font-size:0.65rem;">Dual-band microwave convex hull</small>
+            </div>
+            <div class="glass-card" style="padding:1rem;">
+              <span style="color:#64748b; font-size:0.75rem;">EXTERIOR DIMENSIONS</span>
+              <div style="color:#00ff88; font-weight:800; font-size:1.1rem; margin-top:0.25rem;" id="bldgDimensions">14.2m × 9.8m</div>
+              <small style="color:#475569; font-size:0.65rem;">Outer perimeter envelope</small>
+            </div>
+            <div class="glass-card" style="padding:1rem;">
+              <span style="color:#64748b; font-size:0.75rem;">INTERIOR PARTITION WALLS</span>
+              <div style="color:#f59e0b; font-weight:800; font-size:1.1rem; margin-top:0.25rem;" id="bldgWallCount">3 DEMISING WALLS</div>
+              <small style="color:#475569; font-size:0.65rem;">Differential RF attenuation</small>
+            </div>
+            <div class="glass-card" style="padding:1rem;">
+              <span style="color:#64748b; font-size:0.75rem;">STRUCTURAL CONFIDENCE</span>
+              <div style="color:#b373ff; font-weight:800; font-size:1.1rem; margin-top:0.25rem;" id="bldgConfidence">96.4%</div>
+              <small style="color:#475569; font-size:0.65rem;">Multi-node spatial triangulation</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 3: Real RF Facts -->
+        <div class="inspector-panel" id="panelRfFacts" style="display: none; padding: 1.2rem; font-family:var(--font-mono); font-size:0.8rem; line-height:1.6; color:#94a3b8;">
+          <p>• <strong>Through-Wall Micro-Doppler Tomography:</strong> 2.4 GHz microwave radio signals penetrate drywall and hollow timber frames with ~3.2 dB attenuation, while 5 GHz signals experience ~7.5 dB attenuation. The differential attenuation exposes hidden interior demising partition walls.</p>
+          <p>• <strong>Respiration & Vital Sign Sensing:</strong> Human thoracic chest wall displacement (0.5mm – 12mm) induces phase shifts in reflected multipath RF packets, decoded into real-time respiration BPM.</p>
+          <p>• <strong>Zero Cloud Guarantee:</strong> All RF calculations and signal matrices are computed locally within your browser and laptop memory enclave.</p>
+        </div>
+      </div>
+
+      <!-- Frosted Glass Output Paywall Section -->
+      <div class="glass-card paywall-output-card">
+        <div class="card-header">
+          <div class="header-tag">
+            <span class="dot violet"></span> FORENSIC INCIDENT AUDIT DOSSIER // AIR-GAPPED EXPORT
+          </div>
+          <button class="btn-xs btn-scan" id="btnExportReport">EXPORT DOSSIER (.JSON / .MD)</button>
+        </div>
+
+        <div id="exportPreview" style="padding: 1.5rem; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.7; filter: blur(6px); transition: filter 0.3s;">
+          <div style="color: #00ff88; font-weight: 700; margin-bottom: 0.5rem;">[ANDERSON-SENTINEL-CLASSIFIED-FORENSIC-EXPORT]</div>
+          <div>TIMESTAMP: 2026-10-10T16:20:00.000Z</div>
+          <div>OPERATOR: MR. ANDERSON (VERIFIED BIOMETRIC BASELINE)</div>
+          <div>DEFCON LEVEL: 5 [CLEAR] · PERIMETER INTEGRITY: 100% NOMINAL</div>
+          <div>AMBIENT RF RADAR: 6 BEACONS TRACKED · 3 OPTICAL SURVEILLANCE ARRAYS LOCATED</div>
+          <div>USB SYSFS TRIPWIRE: 0 UNAUTHORIZED BUS INJECTIONS · 0 BADUSB KEYSTROKES</div>
+          <div>BLE AIRTAG COUNTER-SURVEILLANCE: 0 PERSISTENT TRACKING BEACONS SPOTTED</div>
+          <div>ENCRYPTION HASH: sha256:7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069</div>
+        </div>
+
+        <!-- Paywall Lock Overlay -->
+        <div class="paywall-lock-overlay" id="paywallOverlay">
+          <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🔒</div>
+          <h3 style="color: #00ff88; font-weight: 800; font-family: var(--font-sans); margin-bottom: 0.5rem;">FORENSIC AUDIT EXPORT LOCKED</h3>
+          <p style="color: #94a3b8; font-size: 0.85rem; max-width: 480px; margin-bottom: 1.25rem;">
+            Unlock instant forensic audit JSON/Markdown export, permanent incident logging, and uninterrupted DEFCON alert dispatching.
+          </p>
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center;">
+            <a href="https://buy.stripe.com/7sI7sA8hM2X8eFG8ww" target="_blank" rel="noopener" class="btn-buy-stripe">Unlock via Stripe ($19)</a>
+            <a href="https://depay.com/pay?integration=428790dd-7ad1-407c-8ecf-c048c77a4cb8&receiver=GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" target="_blank" rel="noopener" class="btn-buy-solana">Pay with Solana ($19)</a>
+            <button type="button" class="btn-unlock-link trigger-paywall">Enter License Key</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pro Paywall Modal -->
+  <div class="pro-modal-backdrop" id="paywallModal">
+    <div class="pro-modal-card">
+      <button type="button" class="modal-close" id="btnCloseModal">✕</button>
+      <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+        <span style="font-size:1.8rem;">🛡️</span>
+        <div>
+          <h2 style="color:#00ff88; font-size:1.25rem; font-weight:800;">ANDERSON SENTINEL PRO</h2>
+          <p style="color:#64748b; font-size:0.75rem; font-family:var(--font-mono);">SOVEREIGN LAPTOP DEFENSE & FORENSIC EXPORTS</p>
+        </div>
+      </div>
+
+      <div style="margin: 1.25rem 0; font-size: 0.82rem; color: #cbd5e1; line-height: 1.6;">
+        <div style="margin-bottom:0.5rem;">✓ <strong>Air-Gapped Forensic Reports:</strong> Unlocked 1-click JSON/Markdown dossier downloads.</div>
+        <div style="margin-bottom:0.5rem;">✓ <strong>Through-Wall RF Tomography:</strong> VRTI 625-voxel spatial microwave wall penetration engine.</div>
+        <div style="margin-bottom:0.5rem;">✓ <strong>Hardware USB Tripwire:</strong> Real-time sysfs bus anomaly & BadUSB payload detection.</div>
+        <div style="margin-bottom:0.5rem;">✓ <strong>BLE Counter-Surveillance:</strong> Detect rogue AirTags and RF proximity trackers.</div>
+        <div style="margin-bottom:0.5rem;">✓ <strong>FLIR Thermal & Predator Shaders:</strong> Full spectrum false-color infrared visualizer.</div>
+        <div>✓ <strong>Lifetime Updates & Localhost Enclave:</strong> No subscription lockouts.</div>
+      </div>
+
+      <div style="background:rgba(0,255,136,0.06); border:1px solid rgba(0,255,136,0.25); padding:1rem; border-radius:8px; margin-bottom:1.5rem; text-align:center;">
+        <div style="font-size:0.75rem; color:#94a3b8; font-family:var(--font-mono);">FOUNDING OPERATOR LIFETIME LICENSE</div>
+        <div style="font-size:1.4rem; font-weight:800; color:#00ff88; margin:0.25rem 0;"><span style="text-decoration:line-through; color:#64748b; font-size:0.95rem; font-weight:400; margin-right:0.5rem;">$79.00</span>$19.00 USD</div>
+        <div style="display:flex; gap:0.5rem; justify-content:center; margin-top:0.75rem; flex-wrap:wrap;">
+          <a href="https://buy.stripe.com/7sI7sA8hM2X8eFG8ww" target="_blank" rel="noopener" class="btn-buy-stripe">Credit Card / Apple Pay ($19)</a>
+          <a href="https://depay.com/pay?integration=428790dd-7ad1-407c-8ecf-c048c77a4cb8&receiver=GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" target="_blank" rel="noopener" class="btn-buy-solana">Pay with Solana ($19)</a>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid rgba(255,255,255,0.1); padding-top:1rem;">
+        <div style="font-size:0.75rem; color:#94a3b8; font-family:var(--font-mono); margin-bottom:0.5rem;">ACTIVATE LICENSE KEY:</div>
+        <div style="display:flex; gap:0.5rem;">
+          <input type="text" id="licenseKeyInput" placeholder="Receipt email or AND-SENTINEL-PRO-2026" style="flex:1; background:#05080c; border:1px solid rgba(0,255,136,0.3); color:#e0f2fe; padding:0.5rem 0.75rem; border-radius:4px; font-family:var(--font-mono); font-size:0.78rem;">
+          <button type="button" id="btnUnlockKey" class="btn-primary" style="padding:0.5rem 1rem; font-size:0.78rem;">ACTIVATE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Attribution -->
+  <footer class="footer-attribution">
+    <div>Engineered by <strong>Neal Frazier Tech</strong> (<a href="https://github.com/1nc0gn30" target="_blank" rel="noopener">@1nc0gn30</a>) • <a href="https://nullai.tech" target="_blank" rel="noopener">NullAI Platform</a></div>
+    <div style="margin-top:0.5rem; font-size:0.68rem; color:#475569;">
+      Repository: <a href="https://github.com/1nc0gn30/anderson-security-sentinel" target="_blank" rel="noopener">github.com/1nc0gn30/anderson-security-sentinel</a> · Zero Cloud Egress · Localhost Security Standard
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="/js/matrix_rain.js"></script>
+  <script src="/js/wifi_radar.js"></script>
+  <script src="/js/standalone_app.js"></script>
+</body>
+</html>
