@@ -26,6 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <script src="https://integrate.depay.com/widgets/v13.js" defer></script>
 
   <!-- AEO & SEO Schema.org Graph -->
   <script type="application/ld+json">
@@ -268,8 +269,8 @@
     </div>
     <div class="sales-actions">
       <a href="https://buy.stripe.com/7sI7sA8hM2X8eFG8ww" target="_blank" rel="noopener" class="btn-buy-stripe">Credit Card / Apple Pay ($19)</a>
-      <a href="https://depay.com/pay?integration=428790dd-7ad1-407c-8ecf-c048c77a4cb8&receiver=GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" target="_blank" rel="noopener" class="btn-buy-solana">Pay with Solana ($19)</a>
-      <button type="button" class="btn-unlock-link trigger-paywall">Have License Key?</button>
+      <a href="https://depay.com/pay?integration=428790dd-7ad1-407c-8ecf-c048c77a4cb8&receiver=GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" target="_blank" rel="noopener" class="btn-buy-solana" onclick="openDePayCheckout(event)">Pay with Solana ($19)</a>
+      <button type="button" class="btn-unlock-link trigger-paywall" onclick="openLicenseModal()">Have License Key?</button>
     </div>
   </aside>
 
@@ -297,7 +298,8 @@
         <span class="value" id="defconVal">5 [CLEAR]</span>
       </div>
       <div class="badge-status armed" id="systemStateBadge">ARMED</div>
-      <div class="badge-status pro-locked" id="licenseBadge">$19 FOUNDING</div>
+      <div class="badge-status pro-locked" id="pro-badge">FREE TIER</div>
+      <button type="button" class="btn-xs trigger-paywall" id="btnHeaderUnlock" onclick="openLicenseModal()" style="background:rgba(0,255,136,0.15); border:1px solid #00ff88; color:#00ff88; font-weight:700; cursor:pointer; padding:3px 8px; border-radius:4px; font-family:var(--font-mono); font-size:0.7rem;">🔑 UNLOCK PRO</button>
     </div>
   </header>
 
@@ -526,8 +528,8 @@
           </p>
           <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center;">
             <a href="https://buy.stripe.com/7sI7sA8hM2X8eFG8ww" target="_blank" rel="noopener" class="btn-buy-stripe">Unlock via Stripe ($19)</a>
-            <a href="https://depay.com/pay?integration=428790dd-7ad1-407c-8ecf-c048c77a4cb8&receiver=GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" target="_blank" rel="noopener" class="btn-buy-solana">Pay with Solana ($19)</a>
-            <button type="button" class="btn-unlock-link trigger-paywall">Enter License Key</button>
+            <a href="https://depay.com/pay?integration=428790dd-7ad1-407c-8ecf-c048c77a4cb8&receiver=GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" target="_blank" rel="noopener" class="btn-buy-solana" onclick="openDePayCheckout(event)">Pay with Solana ($19)</a>
+            <button type="button" class="btn-unlock-link trigger-paywall" onclick="openLicenseModal('Forensic Incident Dossier')">Enter License Key</button>
           </div>
         </div>
       </div>
@@ -537,12 +539,13 @@
   <!-- Pro Paywall Modal -->
   <div class="pro-modal-backdrop" id="paywallModal">
     <div class="pro-modal-card">
-      <button type="button" class="modal-close" id="btnCloseModal">✕</button>
+      <button type="button" class="modal-close" id="btnCloseModal" onclick="closeLicenseModal()">✕</button>
       <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
         <span style="font-size:1.8rem;">🛡️</span>
         <div>
           <h2 style="color:#00ff88; font-size:1.25rem; font-weight:800;">ANDERSON SENTINEL PRO</h2>
           <p style="color:#64748b; font-size:0.75rem; font-family:var(--font-mono);">SOVEREIGN LAPTOP DEFENSE & FORENSIC EXPORTS</p>
+          <p style="color:#00e5ff; font-size:0.78rem; font-family:var(--font-mono); margin-top:0.25rem;">UNLOCKED FEATURE: <span id="paywall-feature-label">Forensic Incident Dossier</span></p>
         </div>
       </div>
 
@@ -560,7 +563,7 @@
         <div style="font-size:1.4rem; font-weight:800; color:#00ff88; margin:0.25rem 0;"><span style="text-decoration:line-through; color:#64748b; font-size:0.95rem; font-weight:400; margin-right:0.5rem;">$79.00</span>$19.00 USD</div>
         <div style="display:flex; gap:0.5rem; justify-content:center; margin-top:0.75rem; flex-wrap:wrap;">
           <a href="https://buy.stripe.com/7sI7sA8hM2X8eFG8ww" target="_blank" rel="noopener" class="btn-buy-stripe">Credit Card / Apple Pay ($19)</a>
-          <a href="https://depay.com/pay?integration=428790dd-7ad1-407c-8ecf-c048c77a4cb8&receiver=GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" target="_blank" rel="noopener" class="btn-buy-solana">Pay with Solana ($19)</a>
+          <a href="https://depay.com/pay?integration=428790dd-7ad1-407c-8ecf-c048c77a4cb8&receiver=GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" target="_blank" rel="noopener" class="btn-buy-solana" onclick="openDePayCheckout(event)">Pay with Solana ($19)</a>
         </div>
       </div>
 
@@ -568,7 +571,7 @@
         <div style="font-size:0.75rem; color:#94a3b8; font-family:var(--font-mono); margin-bottom:0.5rem;">ACTIVATE LICENSE KEY:</div>
         <div style="display:flex; gap:0.5rem;">
           <input type="text" id="licenseKeyInput" placeholder="Receipt email or AND-SENTINEL-PRO-2026" style="flex:1; background:#05080c; border:1px solid rgba(0,255,136,0.3); color:#e0f2fe; padding:0.5rem 0.75rem; border-radius:4px; font-family:var(--font-mono); font-size:0.78rem;">
-          <button type="button" id="btnUnlockKey" class="btn-primary" style="padding:0.5rem 1rem; font-size:0.78rem;">ACTIVATE</button>
+          <button type="button" id="btnUnlockKey" class="btn-primary" onclick="activateLicense()" style="padding:0.5rem 1rem; font-size:0.78rem;">ACTIVATE</button>
         </div>
       </div>
     </div>

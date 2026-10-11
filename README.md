@@ -15,6 +15,9 @@
 
 ### 🕶️ AUTONOMOUS BIOMETRIC LAPTOP PERIMETER & DEFENSE DAEMON 🛡️
 
+[![Live Workstation](https://img.shields.io/badge/Live%20Workstation-Netlify%20App-00ff88?style=for-the-badge&logo=netlify&logoColor=black)](https://anderson-security-sentinel.netlify.app/)
+[![Dual Rails](https://img.shields.io/badge/Dual%20Rails-Stripe%20%2B%20Solana-635bff?style=for-the-badge&logo=stripe&logoColor=white)](https://buy.stripe.com/7sI7sA8hM2X8eFG8ww)
+[![Pro License](https://img.shields.io/badge/Pro%20License-%2419%20Lifetime-9945ff?style=for-the-badge&logo=solana&logoColor=white)](https://depay.com/pay?integration=428790dd-7ad1-407c-8ecf-c048c77a4cb8&receiver=GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-00ff88?style=for-the-badge&logo=python&logoColor=black)](https://python.org)
 [![OpenCV 5.0](https://img.shields.io/badge/OpenCV-YuNet%20%2B%20SFace-00e5ff?style=for-the-badge&logo=opencv&logoColor=black)](https://opencv.org)
 [![WiFi X-Ray](https://img.shields.io/badge/WiFi%20X--Ray-RF%20Tomography-d946ef?style=for-the-badge&logo=wi-fi&logoColor=white)](https://github.com/1nc0gn30/anderson-security-sentinel)

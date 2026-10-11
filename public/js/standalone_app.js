@@ -19,11 +19,65 @@
     localStorage.setItem('anderson_sentinel_pro', 'true');
   }
 
+  function openDePayCheckout(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (window.DePayButtons) {
+      window.DePayButtons.init({
+        document: document,
+        integration: '428790dd-7ad1-407c-8ecf-c048c77a4cb8'
+      });
+    }
+    window.open(DEPAY_URL, '_blank');
+  }
+  window.openDePayCheckout = openDePayCheckout;
+
+  function openLicenseModal(feature) {
+    const label = document.getElementById('paywall-feature-label');
+    if (label && feature) {
+      label.textContent = feature;
+    }
+    const modal = document.getElementById('paywallModal');
+    if (modal) modal.style.display = 'flex';
+  }
+  window.openLicenseModal = openLicenseModal;
+  window.openPaywall = openLicenseModal;
+
+  function closeLicenseModal() {
+    const modal = document.getElementById('paywallModal');
+    if (modal) modal.style.display = 'none';
+  }
+  window.closeLicenseModal = closeLicenseModal;
+  window.closePaywall = closeLicenseModal;
+
+  function activateLicense(key) {
+    const input = document.getElementById('licenseKeyInput');
+    const val = (key || (input ? input.value : '')).trim();
+    if (val.length >= 8 || val === 'AND-SENTINEL-PRO-2026') {
+      isPro = true;
+      localStorage.setItem('anderson_sentinel_pro', 'true');
+      updateProUI();
+      closeLicenseModal();
+      alert('Pro License Verified & Activated! Forensic export and all advanced modes unlocked permanently.');
+      return true;
+    } else {
+      alert('Invalid key. Enter your receipt email or order license key.');
+      return false;
+    }
+  }
+  window.activateLicense = activateLicense;
+  window.isProLicensed = () => isPro;
+  window.unlockPro = () => {
+    isPro = true;
+    localStorage.setItem('anderson_sentinel_pro', 'true');
+    updateProUI();
+  };
+
   function updateProUI() {
     const banner = document.getElementById('salesBanner');
-    const badge = document.getElementById('licenseBadge');
+    const badge = document.getElementById('pro-badge') || document.getElementById('licenseBadge');
     const paywallOverlay = document.getElementById('paywallOverlay');
     const exportPreview = document.getElementById('exportPreview');
+    const btnHeaderUnlock = document.getElementById('btnHeaderUnlock');
 
     if (isPro) {
       if (banner) banner.style.display = 'none';
@@ -31,14 +85,16 @@
         badge.textContent = '⭐ PRO ACTIVE';
         badge.className = 'badge-status pro-active';
       }
+      if (btnHeaderUnlock) btnHeaderUnlock.style.display = 'none';
       if (paywallOverlay) paywallOverlay.style.display = 'none';
       if (exportPreview) exportPreview.style.filter = 'none';
     } else {
       if (banner) banner.style.display = 'flex';
       if (badge) {
-        badge.textContent = '$19 FOUNDING';
+        badge.textContent = 'FREE TIER';
         badge.className = 'badge-status pro-locked';
       }
+      if (btnHeaderUnlock) btnHeaderUnlock.style.display = 'inline-block';
       if (paywallOverlay) paywallOverlay.style.display = 'flex';
       if (exportPreview) exportPreview.style.filter = 'blur(6px)';
     }
@@ -443,76 +499,65 @@
 
     // Export Interceptor & Paywall Modal
     const btnExportReport = document.getElementById('btnExportReport');
-    const paywallModal = document.getElementById('paywallModal');
     const btnCloseModal = document.getElementById('btnCloseModal');
     const btnUnlockKey = document.getElementById('btnUnlockKey');
     const licenseKeyInput = document.getElementById('licenseKeyInput');
 
-    function openPaywall() {
-      if (paywallModal) paywallModal.style.display = 'flex';
-    }
+    function handleExportClick(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (!isPro) {
+        openLicenseModal('Forensic Incident Dossier');
+        return;
+      }
 
-    function closePaywall() {
-      if (paywallModal) paywallModal.style.display = 'none';
+      // Export forensic dossier
+      const report = {
+        system: 'Anderson Security Sentinel v2.4',
+        timestamp: new Date().toISOString(),
+        operator: 'Mr. Anderson',
+        enrolledFaces: enrolledFaces,
+        status: isArmed ? 'ARMED' : 'DISARMED',
+        rfSpectrum: {
+          detectedNodes: 6,
+          surveillanceCameras: 3,
+          buildingEnvelope: '14.2m × 9.8m',
+          demisingWalls: 3,
+          structuralConfidence: '96.4%'
+        },
+        telemetry: {
+          respiration: '15 BPM',
+          microDopplerSpeed: '0.00 m/s',
+          defcon: '5 [CLEAR]'
+        }
+      };
+
+      const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `anderson_forensic_report_${Date.now()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
+    window.handleExportClick = handleExportClick;
+    window.exportForensicReport = handleExportClick;
 
     if (btnExportReport) {
-      btnExportReport.addEventListener('click', () => {
-        if (!isPro) {
-          openPaywall();
-          return;
-        }
-
-        // Export forensic dossier
-        const report = {
-          system: 'Anderson Security Sentinel v2.4',
-          timestamp: new Date().toISOString(),
-          operator: 'Mr. Anderson',
-          enrolledFaces: enrolledFaces,
-          status: isArmed ? 'ARMED' : 'DISARMED',
-          rfSpectrum: {
-            detectedNodes: 6,
-            surveillanceCameras: 3,
-            buildingEnvelope: '14.2m × 9.8m',
-            demisingWalls: 3,
-            structuralConfidence: '96.4%'
-          },
-          telemetry: {
-            respiration: '15 BPM',
-            microDopplerSpeed: '0.00 m/s',
-            defcon: '5 [CLEAR]'
-          }
-        };
-
-        const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `anderson_forensic_report_${Date.now()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-      });
+      btnExportReport.addEventListener('click', handleExportClick);
     }
 
-    if (btnCloseModal) btnCloseModal.addEventListener('click', closePaywall);
+    if (btnCloseModal) btnCloseModal.addEventListener('click', closeLicenseModal);
 
     if (btnUnlockKey) {
       btnUnlockKey.addEventListener('click', () => {
-        const val = (licenseKeyInput ? licenseKeyInput.value : '').trim();
-        if (val.length >= 8 || val === 'AND-SENTINEL-PRO-2026') {
-          isPro = true;
-          localStorage.setItem('anderson_sentinel_pro', 'true');
-          updateProUI();
-          closePaywall();
-          alert('Pro License Verified & Activated! Forensic export and all advanced modes unlocked permanently.');
-        } else {
-          alert('Invalid key. Enter your receipt email or order license key.');
-        }
+        activateLicense();
       });
     }
 
     const openModalTriggers = document.querySelectorAll('.trigger-paywall');
-    openModalTriggers.forEach(t => t.addEventListener('click', openPaywall));
+    openModalTriggers.forEach(t => t.addEventListener('click', () => openLicenseModal('Forensic Incident Dossier')));
   }
 
   // --- Document Ready ---
