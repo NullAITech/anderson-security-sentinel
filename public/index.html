@@ -12,13 +12,13 @@
   <meta property="og:description" content="Autonomous biometric laptop perimeter defense daemon with real-time facial recognition, WiFi X-Ray RF tomography, and thermal FLIR optics.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://anderson-security-sentinel.netlify.app/">
-  <meta property="og:image" content="https://anderson-security-sentinel.netlify.app/favicon.ico">
+  <meta property="og:image" content="https://anderson-security-sentinel.netlify.app/assets/banner.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@1nc0gn30">
   <meta name="twitter:creator" content="@1nc0gn30">
   <meta name="twitter:title" content="Anderson Sentinel // Autonomous Laptop Defense Daemon">
   <meta name="twitter:description" content="Autonomous biometric laptop perimeter defense with live WiFi X-Ray RF tomography and FLIR thermal optics.">
-  <meta name="twitter:image" content="https://anderson-security-sentinel.netlify.app/favicon.ico">
+  <meta name="twitter:image" content="https://anderson-security-sentinel.netlify.app/assets/banner.png">
 
   <!-- Typography & Styling -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,6 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/assets/icon.png">
   <script src="https://integrate.depay.com/widgets/v13.js" defer></script>
 
   <!-- AEO & SEO Schema.org Graph -->
@@ -276,11 +277,12 @@
 
   <!-- Cyberpunk Header -->
   <header class="cyber-header">
-    <div class="brand">
+    <div class="brand" style="display: flex; align-items: center; gap: 12px;">
+      <img src="/assets/icon.png" alt="Anderson Sentinel Icon" width="38" height="38" style="border-radius: 8px; box-shadow: 0 0 12px rgba(0, 255, 136, 0.4);">
       <div class="status-pulse active" id="headerPulse"></div>
       <div class="brand-text">
         <h1>ANDERSON <span>SENTINEL</span></h1>
-        <p class="subtitle">v2.4 // AUTONOMOUS BIOMETRIC LAPTOP PERIMETER & DEFENSE</p>
+        <p class="subtitle">v2.5 SOVEREIGN // AUTONOMOUS BIOMETRIC LAPTOP PERIMETER & DEFENSE</p>
       </div>
     </div>
 
@@ -537,7 +539,7 @@
   </main>
 
   <!-- Pro Paywall Modal -->
-  <div class="pro-modal-backdrop" id="paywallModal">
+  <div class="pro-modal-backdrop" id="paywallModal" data-alias="licenseModal">
     <div class="pro-modal-card">
       <button type="button" class="modal-close" id="btnCloseModal" onclick="closeLicenseModal()">✕</button>
       <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
@@ -571,7 +573,7 @@
         <div style="font-size:0.75rem; color:#94a3b8; font-family:var(--font-mono); margin-bottom:0.5rem;">ACTIVATE LICENSE KEY:</div>
         <div style="display:flex; gap:0.5rem;">
           <input type="text" id="licenseKeyInput" placeholder="Receipt email or AND-SENTINEL-PRO-2026" style="flex:1; background:#05080c; border:1px solid rgba(0,255,136,0.3); color:#e0f2fe; padding:0.5rem 0.75rem; border-radius:4px; font-family:var(--font-mono); font-size:0.78rem;">
-          <button type="button" id="btnUnlockKey" class="btn-primary" onclick="activateLicense()" style="padding:0.5rem 1rem; font-size:0.78rem;">ACTIVATE</button>
+          <button type="button" id="btnActivateKey" class="btn-primary" onclick="activateLicense()" style="padding:0.5rem 1rem; font-size:0.78rem;">ACTIVATE</button>
         </div>
       </div>
     </div>

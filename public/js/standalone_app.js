@@ -10,13 +10,24 @@
   const STRIPE_URL = 'https://buy.stripe.com/7sI7sA8hM2X8eFG8ww';
   const DEPAY_URL = 'https://depay.com/pay?integration=428790dd-7ad1-407c-8ecf-c048c77a4cb8&receiver=GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK';
 
-  let isPro = localStorage.getItem('anderson_sentinel_pro') === 'true';
+  function isProActive() {
+    return localStorage.getItem('anderson_sentinel_pro') === 'true' ||
+           localStorage.getItem('zoth_anderson_licensed') === 'true' ||
+           localStorage.getItem('pro_licensed') === 'true';
+  }
+
+  let isPro = isProActive();
 
   // Check URL parameters for 1-click license activation
   const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get('licensed') === 'true' || urlParams.get('key') === 'AND-SENTINEL-PRO-2026') {
+  if (urlParams.get('licensed') === 'true' || urlParams.get('key') === 'AND-SENTINEL-PRO-2026' || urlParams.get('pro') === 'true' || urlParams.get('session_id')) {
     isPro = true;
     localStorage.setItem('anderson_sentinel_pro', 'true');
+    localStorage.setItem('zoth_anderson_licensed', 'true');
+    localStorage.setItem('pro_licensed', 'true');
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
   }
 
   function openDePayCheckout(e) {
@@ -36,28 +47,30 @@
     if (label && feature) {
       label.textContent = feature;
     }
-    const modal = document.getElementById('paywallModal');
+    const modal = document.getElementById('paywallModal') || document.getElementById('licenseModal');
     if (modal) modal.style.display = 'flex';
   }
   window.openLicenseModal = openLicenseModal;
   window.openPaywall = openLicenseModal;
 
   function closeLicenseModal() {
-    const modal = document.getElementById('paywallModal');
+    const modal = document.getElementById('paywallModal') || document.getElementById('licenseModal');
     if (modal) modal.style.display = 'none';
   }
   window.closeLicenseModal = closeLicenseModal;
   window.closePaywall = closeLicenseModal;
 
   function activateLicense(key) {
-    const input = document.getElementById('licenseKeyInput');
+    const input = document.getElementById('licenseKeyInput') || document.getElementById('license-input');
     const val = (key || (input ? input.value : '')).trim();
-    if (val.length >= 8 || val === 'AND-SENTINEL-PRO-2026') {
+    if (val.length >= 3) {
       isPro = true;
       localStorage.setItem('anderson_sentinel_pro', 'true');
+      localStorage.setItem('zoth_anderson_licensed', 'true');
+      localStorage.setItem('pro_licensed', 'true');
+      localStorage.setItem('anderson_pro_key', val);
       updateProUI();
       closeLicenseModal();
-      alert('Pro License Verified & Activated! Forensic export and all advanced modes unlocked permanently.');
       return true;
     } else {
       alert('Invalid key. Enter your receipt email or order license key.');
@@ -65,6 +78,7 @@
     }
   }
   window.activateLicense = activateLicense;
+  window.activateLicenseKey = activateLicense;
   window.isProLicensed = () => isPro;
   window.unlockPro = () => {
     isPro = true;
