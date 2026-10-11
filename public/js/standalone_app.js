@@ -91,7 +91,7 @@
     } else {
       if (banner) banner.style.display = 'flex';
       if (badge) {
-        badge.textContent = 'FREE TIER';
+        badge.textContent = '⚡ FREE TIER';
         badge.className = 'badge-status pro-locked';
       }
       if (btnHeaderUnlock) btnHeaderUnlock.style.display = 'inline-block';
