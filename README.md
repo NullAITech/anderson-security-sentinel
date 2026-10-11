@@ -325,6 +325,19 @@ For incident response and legal proceedings, Sentinel generates tamper-evident a
 
 ---
 
+### 3. Network Exposure & Tests
+
+The dashboard streams your live camera, so it binds to `127.0.0.1` by default.
+To reach it from another device, pass `--host 0.0.0.0` (or set `web_host` in
+`~/.config/anderson_security/settings.json`) on a trusted network only; the
+daemon prints a warning when it is exposed. CLI flags override saved settings.
+
+Run the offline test suite (no camera, radio or network needed):
+
+```bash
+/opt/zothos-ai-env/bin/python3 -m pytest -q tests/
+```
+
 ## ✨ Key Capabilities
 
 - **Zero-Cloud Local Inference**: 100% of face detection (`YuNet`) and 128-dimensional embedding generation (`SFace`) runs locally on your CPU via OpenCV DNN. No frames ever leave your laptop.

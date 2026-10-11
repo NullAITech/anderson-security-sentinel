@@ -52,7 +52,7 @@ DEFAULT_SETTINGS = {
     "auto_lockdown_on_usb_breach": True,
     "ble_guard_enabled": True,
     "trusted_bluetooth_macs": ["B0:D5:FB:C2:97:53"],
-    "web_host": "0.0.0.0",
+    "web_host": "127.0.0.1",
     "web_port": 7890
 }
 
@@ -61,6 +61,8 @@ def load_settings():
         try:
             with open(SETTINGS_FILE, "r", encoding="utf-8") as f:
                 saved = json.load(f)
+                if not isinstance(saved, dict):
+                    raise ValueError("settings.json must contain a JSON object")
                 settings = dict(DEFAULT_SETTINGS)
                 settings.update(saved)
                 return settings
@@ -70,7 +72,9 @@ def load_settings():
 
 def save_settings(settings):
     try:
-        with open(SETTINGS_FILE, "w", encoding="utf-8") as f:
+        tmp = SETTINGS_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
             json.dump(settings, f, indent=2)
+        os.replace(tmp, SETTINGS_FILE)  # atomic: a crash mid-write can't corrupt settings
     except Exception as e:
         print(f"[Config] Error saving settings: {e}")
