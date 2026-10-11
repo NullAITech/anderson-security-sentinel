@@ -238,6 +238,29 @@
       font-size: 1.2rem;
       cursor: pointer;
     }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(5, 8, 12, 0.95);
+      border: 1px solid #00ff88;
+      color: #00ff88;
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
+      z-index: 10000;
+      display: none;
+      backdrop-filter: blur(8px);
+      max-width: 420px;
+      animation: toastFadeIn 0.25s ease-out;
+    }
+    @keyframes toastFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .footer-attribution {
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       padding: 2rem 1.5rem;
@@ -260,7 +283,7 @@
   <div class="scanlines"></div>
 
   <!-- High-Converting Founding Member Sales Banner -->
-  <aside class="sales-funnel-banner" id="salesBanner" aria-label="Founding Member Pro Upgrade">
+  <aside class="sales-funnel-banner" id="salesBanner" data-alias="founding-offer-banner" aria-label="Founding Member Pro Upgrade">
     <div class="pricing">
       <span class="badge-urgency">FOUNDING MEMBER COHORT</span>
       <span><strong>ANDERSON SENTINEL PRO</strong> // Lifetime License:</span>
@@ -271,7 +294,7 @@
     <div class="sales-actions">
       <a href="https://buy.stripe.com/7sI7sA8hM2X8eFG8ww" target="_blank" rel="noopener" class="btn-buy-stripe">Credit Card / Apple Pay ($19)</a>
       <a href="https://depay.com/pay?integration=428790dd-7ad1-407c-8ecf-c048c77a4cb8&receiver=GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" target="_blank" rel="noopener" class="btn-buy-solana" onclick="openDePayCheckout(event)">Pay with Solana ($19)</a>
-      <button type="button" class="btn-unlock-link trigger-paywall" onclick="openLicenseModal()">Have License Key?</button>
+      <button type="button" class="btn-unlock-link trigger-paywall" id="btn-paywall-key" onclick="openLicenseModal()">Have License Key?</button>
     </div>
   </aside>
 
@@ -539,7 +562,7 @@
   </main>
 
   <!-- Pro Paywall Modal -->
-  <div class="pro-modal-backdrop" id="paywallModal" data-alias="licenseModal">
+  <div class="pro-modal-backdrop" id="licenseModal" data-alias="paywall-modal">
     <div class="pro-modal-card">
       <button type="button" class="modal-close" id="btnCloseModal" onclick="closeLicenseModal()">✕</button>
       <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
@@ -572,12 +595,14 @@
       <div style="border-top:1px solid rgba(255,255,255,0.1); padding-top:1rem;">
         <div style="font-size:0.75rem; color:#94a3b8; font-family:var(--font-mono); margin-bottom:0.5rem;">ACTIVATE LICENSE KEY:</div>
         <div style="display:flex; gap:0.5rem;">
-          <input type="text" id="licenseKeyInput" placeholder="Receipt email or AND-SENTINEL-PRO-2026" style="flex:1; background:#05080c; border:1px solid rgba(0,255,136,0.3); color:#e0f2fe; padding:0.5rem 0.75rem; border-radius:4px; font-family:var(--font-mono); font-size:0.78rem;">
+          <input type="text" id="license-input" data-alias="licenseKeyInput" placeholder="Receipt email or AND-SENTINEL-PRO-2026" style="flex:1; background:#05080c; border:1px solid rgba(0,255,136,0.3); color:#e0f2fe; padding:0.5rem 0.75rem; border-radius:4px; font-family:var(--font-mono); font-size:0.78rem;">
           <button type="button" id="btnActivateKey" class="btn-primary" onclick="activateLicense()" style="padding:0.5rem 1rem; font-size:0.78rem;">ACTIVATE</button>
         </div>
       </div>
     </div>
   </div>
+
+  <div id="toast" class="toast">Action completed!</div>
 
   <!-- Footer Attribution -->
   <footer class="footer-attribution">
