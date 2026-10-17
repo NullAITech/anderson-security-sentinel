@@ -7,7 +7,7 @@
   'use strict';
 
   // --- Pro State & Payment Rails ---
-  const STRIPE_URL = 'https://buy.stripe.com/7sI7sA8hM2X8eFG8ww';
+  const STRIPE_URL = 'https://buy.stripe.com/4gMfZg9AheOsdhKbcAfw40L';
   const DEPAY_URL = 'https://depay.com/pay?integration=428790dd-7ad1-407c-8ecf-c048c77a4cb8&receiver=GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK';
 
   function isProActive() {
