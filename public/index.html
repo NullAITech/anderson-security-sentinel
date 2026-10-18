@@ -301,7 +301,7 @@
   <!-- Cyberpunk Header -->
   <header class="cyber-header">
     <div class="brand" style="display: flex; align-items: center; gap: 12px;">
-      <img src="/assets/icon.png" alt="Anderson Sentinel Icon" width="38" height="38" style="border-radius: 8px; box-shadow: 0 0 12px rgba(0, 255, 136, 0.4);">
+      <img src="assets/icon.png" alt="Anderson Sentinel Icon" width="38" height="38" style="border-radius: 8px; box-shadow: 0 0 12px rgba(0, 255, 136, 0.4);">
       <div class="status-pulse active" id="headerPulse"></div>
       <div class="brand-text">
         <h1>ANDERSON <span>SENTINEL</span></h1>
@@ -324,7 +324,7 @@
       </div>
       <div class="badge-status armed" id="systemStateBadge">ARMED</div>
       <div class="badge-status pro-locked" id="licenseBadge">⚡ FREE TIER</div>
-      <button type="button" class="btn-xs trigger-paywall" id="btnHeaderUnlock" onclick="openLicenseModal()" style="background:rgba(0,255,136,0.15); border:1px solid #00ff88; color:#00ff88; font-weight:700; cursor:pointer; padding:3px 8px; border-radius:4px; font-family:var(--font-mono); font-size:0.7rem;">🔑 UNLOCK PRO</button>
+      <button type="button" class="btn-xs trigger-paywall" id="btnHeaderUnlock" onclick="openLicenseModal()" style="background:rgba(0,255,136,0.15); border:1px solid #00ff88; color:#00ff88; font-weight:700; cursor:pointer; padding:3px 8px; border-radius:4px; font-family:var(--font-mono); font-size:0.7rem;">✦ UNLOCK PRO</button>
     </div>
   </header>
 
@@ -359,10 +359,10 @@
         <!-- Stream Action Bar -->
         <div class="stream-action-bar">
           <button class="btn-primary" id="btnEnroll">
-            <span class="icon">👤</span> ENROLL MY FACE (MR. ANDERSON)
+            <span class="icon">✦</span> ENROLL MY FACE (MR. ANDERSON)
           </button>
           <button class="btn-secondary" id="btnClearFaces">
-            <span class="icon">🗑️</span> CLEAR TEMPLATES
+            <span class="icon">✕</span> CLEAR TEMPLATES
           </button>
           <div class="arm-switch-container">
             <span class="switch-label">PERIMETER:</span>
@@ -395,7 +395,7 @@
               <button class="btn-xs" id="btnRadarBuilding">BUILDING</button>
               <button class="btn-xs" id="btnRadarHeatmap">HEATMAP</button>
             </div>
-            <button class="btn-xs active" id="btnToggleOpsec" title="OPSEC Privacy Mode">🛡️ OPSEC: ON</button>
+            <button class="btn-xs active" id="btnToggleOpsec" title="OPSEC Privacy Mode">❖ OPSEC: ON</button>
           </div>
         </div>
 
@@ -462,9 +462,9 @@
           </div>
           <div class="hud-controls flex-gap">
             <div class="inspector-tabs">
-              <button class="btn-xs active" id="btnTabCameras">📷 SURVEILLANCE CAMERAS (<span id="camTabCount">3</span>)</button>
-              <button class="btn-xs" id="btnTabBuilding">🏛️ BUILDING ARCHITECTURE</button>
-              <button class="btn-xs" id="btnTabRfFacts">📡 REAL RF FACTS & SPECTRUM</button>
+              <button class="btn-xs active" id="btnTabCameras">✦ SURVEILLANCE CAMERAS (<span id="camTabCount">3</span>)</button>
+              <button class="btn-xs" id="btnTabBuilding">❖ BUILDING ARCHITECTURE</button>
+              <button class="btn-xs" id="btnTabRfFacts">✦ REAL RF FACTS & SPECTRUM</button>
             </div>
           </div>
         </div>
@@ -546,7 +546,7 @@
 
         <!-- Paywall Lock Overlay -->
         <div class="paywall-lock-overlay" id="paywallOverlay">
-          <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🔒</div>
+          <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">★</div>
           <h3 style="color: #00ff88; font-weight: 800; font-family: var(--font-sans); margin-bottom: 0.5rem;">FORENSIC AUDIT EXPORT LOCKED</h3>
           <p style="color: #94a3b8; font-size: 0.85rem; max-width: 480px; margin-bottom: 1.25rem;">
             Unlock instant forensic audit JSON/Markdown export, permanent incident logging, and uninterrupted DEFCON alert dispatching.
@@ -566,7 +566,7 @@
     <div class="pro-modal-card">
       <button type="button" class="modal-close" id="btnCloseModal" onclick="closeLicenseModal()">✕</button>
       <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
-        <span style="font-size:1.8rem;">🛡️</span>
+        <span style="font-size:1.8rem;">❖</span>
         <div>
           <h2 style="color:#00ff88; font-size:1.25rem; font-weight:800;">ANDERSON SENTINEL PRO</h2>
           <p style="color:#64748b; font-size:0.75rem; font-family:var(--font-mono);">SOVEREIGN LAPTOP DEFENSE & FORENSIC EXPORTS</p>
