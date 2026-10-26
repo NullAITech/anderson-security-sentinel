@@ -1,4 +1,10 @@
 <div align="center">
+  <img src="assets/hero-banner.svg" alt="Anderson Security Sentinel — Sovereign Architecture Banner" width="100%" />
+</div>
+
+<br />
+
+<div align="center">
 
 ```
    █████  ███    ██ ██████  ███████ ██████  ███████  ██████  ███    ██ 
