@@ -1406,3 +1406,42 @@ input[type="range"] {
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 600px) {
+  html, body {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+  .cyber-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+  .header-status-group {
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+  .dashboard-grid {
+    padding: 12px 14px;
+    gap: 14px;
+  }
+  .rf-metrics-bar {
+    grid-template-columns: 1fr;
+  }
+  .optics-selector {
+    flex-wrap: wrap;
+  }
+  .btn-optics {
+    flex: 1 1 45%;
+  }
+  .controls-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .controls-bar .btn-group {
+    flex-wrap: wrap;
+  }
+}

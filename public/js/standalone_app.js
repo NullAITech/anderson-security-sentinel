@@ -7,28 +7,14 @@
   'use strict';
 
   // --- Pro State & Payment Rails ---
-  const STRIPE_URL = 'https://buy.stripe.com/4gMfZg9AheOsdhKbcAfw40L';
-  const DEPAY_URL = 'https://depay.com/pay?integration=428790dd-7ad1-407c-8ecf-c048c77a4cb8&receiver=GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK';
+  const STRIPE_URL = 'https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X';
+  const DEPAY_URL = 'solana:GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK';
 
   function isProActive() {
-    return localStorage.getItem('anderson_sentinel_pro') === 'true' ||
-           localStorage.getItem('zoth_anderson_licensed') === 'true' ||
-           localStorage.getItem('pro_licensed') === 'true';
+    return true; // 100% Free & Open Access
   }
 
-  let isPro = isProActive();
-
-  // Check URL parameters for 1-click license activation
-  const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get('licensed') === 'true' || urlParams.get('key') === 'AND-SENTINEL-PRO-2026' || urlParams.get('pro') === 'true' || urlParams.get('session_id')) {
-    isPro = true;
-    localStorage.setItem('anderson_sentinel_pro', 'true');
-    localStorage.setItem('zoth_anderson_licensed', 'true');
-    localStorage.setItem('pro_licensed', 'true');
-    if (window.history && window.history.replaceState) {
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
-  }
+  let isPro = true;
 
   function openDePayCheckout(e) {
     if (e && e.preventDefault) e.preventDefault();
@@ -533,10 +519,6 @@
 
     function handleExportClick(e) {
       if (e && e.preventDefault) e.preventDefault();
-      if (!isPro) {
-        openLicenseModal('Forensic Incident Dossier');
-        return;
-      }
 
       // Export forensic dossier
       const report = {

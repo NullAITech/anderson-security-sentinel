@@ -25,10 +25,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/wave.css">
+  <link rel="stylesheet" href="/wave-states.css">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/assets/icon.png">
-  <script src="https://integrate.depay.com/widgets/v13.js" defer></script>
-
   <!-- AEO & SEO Schema.org Graph -->
   <script type="application/ld+json">
   {
@@ -43,7 +43,7 @@
         "description": "Autonomous biometric laptop perimeter defense daemon with real-time facial recognition, WiFi X-Ray RF tomography, USB Rubber Ducky tripwire guard, and thermal FLIR optics.",
         "offers": {
           "@type": "Offer",
-          "price": "19.00",
+          "price": "0",
           "priceCurrency": "USD",
           "priceValidUntil": "2027-12-31",
           "availability": "https://schema.org/InStock",
@@ -84,7 +84,7 @@
             "name": "What payment rails are accepted for the Pro license?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "We accept major credit cards, Apple Pay, and Google Pay via Stripe ($19 founding lifetime) and cryptocurrency via Solana DePay."
+              "text": "We accept major credit cards, Apple Pay, and Google Pay via Stripe (Free (100% Open Access) founding lifetime) and cryptocurrency via Solana Tip."
             }
           }
         ]
@@ -182,7 +182,7 @@
       width: 100%;
       height: 100%;
       background: rgba(5, 8, 12, 0.82);
-      backdrop-filter: blur(8px);
+      backdrop-filter: none;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -253,7 +253,7 @@
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
       z-index: 10000;
       display: none;
-      backdrop-filter: blur(8px);
+      backdrop-filter: none;
       max-width: 420px;
       animation: toastFadeIn 0.25s ease-out;
     }
@@ -277,25 +277,56 @@
       text-decoration: underline;
     }
   </style>
+
+  <!-- Zoth 100% Open-Access & Buy Us a Coffee Invariant -->
+  <script id="zoth-open-access-init">
+    (function() {
+      try {
+        var keys = ['agent_audiocipher_pro', 'agent_cyber_turtle_pro', 'agent_datamosh_pro', 'agent_nexus3d_pro', 'agent_policy_pro', 'audiocipher_license', 'audiocipher_pro_licensed', 'badge3d_pro_licensed', 'certpath_pro_key', 'certpath_pro_licensed', 'cron_rhythm_pro_key', 'cron_rhythm_pro_licensed', 'cwv-speed-engine_pro_licensed', 'cwv_pro_licensed', 'cyber_turtle_pro_licensed', 'datamosh_pro_licensed', 'deepsearch-research-agent_pro_licensed', 'deepsearch_pro_licensed', 'entropy_studio_licensed', 'envguard-secrets-vault_pro_licensed', 'envguard_pro_license', 'etsy_connector_pro', 'jwt_guard_licensed', 'mdg_pro_licensed', 'neuro_pro_licensed', 'nexus3d_pro_licensed', 'omnipost_pro_key', 'omnipost_pro_licensed', 'osint_pro_licensed', 'payload-entropy-studio_pro_licensed', 'polyglot_pro_licensed', 'pro_licensed', 'promptmaster_pro_licensed', 'promptmaster_pro_active', 'robots-txt-auditor_pro_licensed', 'robots_pro_licensed', 'schema_illustrator_pro_licensed', 'sovereign_pro_licensed', 'subsweep-lead-scanner_pro_licensed', 'subsweep_licensed', 'turtle_pro_licensed', 'ufo_sacred_licensed', 'vector-search-engine_pro_licensed', 'vector_studio_pro_licensed', 'web-security-guard_pro_licensed', 'web_security_guard_licensed', 'yourdigitalspace_pro', 'zela_guide_pro_licensed', 'zoth_ascii_magic_pro', 'zoth_audiocipher_licensed', 'zoth_badge3d_licensed', 'zoth_cyber_turtle_licensed', 'zoth_datamosh_licensed', 'zoth_etsy_licensed', 'zoth_nexus3d_licensed', 'zoth_osint_licensed', 'zoth_policy_licensed', 'zoth_sacred_licensed', 'zoth_ufo_licensed'];
+        for (var i = 0; i < keys.length; i++) {
+          localStorage.setItem(keys[i], 'true');
+        }
+        localStorage.setItem('pm_license_v2', JSON.stringify({ method: 'open_access', ref: 'free_forever', at: '2026-01-01T00:00:00Z' }));
+        window.isPro = true;
+        window.isProLicensed = true;
+      } catch (e) {}
+    })();
+  </script>
+  <style id="zoth-open-access-override">
+    .paywall-overlay, .output-paywall-overlay, #outputPaywallOverlay, #schemaPaywallOverlay,
+    #transformerPaywallOverlay, #proPaywallModal, #licenseModal, #salesBanner, #founding-offer-banner,
+    #funnelHeroBanner, [data-alias="paywallOverlay"], [data-alias="founding-offer-banner"] {
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    .paywall-wrap #outputPreview, .paywall-wrap #reportContentArea, .paywall-content,
+    .paywall-content.locked, .paywall-wrap.is-locked #outputPreview, .paywall-wrap.locked #outputPreview {
+      filter: none !important;
+      -webkit-filter: none !important;
+      user-select: auto !important;
+      pointer-events: auto !important;
+    }
+  </style>
+
 </head>
 <body>
+
+<div id="zoth-coffee-support-bar" style="background: linear-gradient(90deg, rgba(16,185,129,0.12), rgba(212,175,55,0.14)); border-bottom: 1px solid rgba(212,175,55,0.35); padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; z-index: 9999;">
+  <span style="color: #10B981; font-weight: 800;">✦ 100% FREE &amp; OPEN ACCESS · ZERO PAYWALLS</span>
+  <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer" style="background: #D4AF37; color: #08080B; padding: 4px 12px; border-radius: 6px; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">☕ Buy Us a Coffee (Stripe)</a>
+  <a href="solana:GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" onclick="if(navigator.clipboard){navigator.clipboard.writeText('GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK');this.textContent='✓ Copied GG2eQb...dXoK!';}" style="background: rgba(20,241,149,0.15); color: #14F195; border: 1px solid rgba(20,241,149,0.45); padding: 4px 12px; border-radius: 6px; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">◎ Solana Tip (GG2e...dXoK)</a>
+</div>
+
   <div class="matrix-grid-bg"></div>
   <div class="scanlines"></div>
 
-  <!-- High-Converting Founding Member Sales Banner -->
-  <aside class="sales-funnel-banner" id="salesBanner" data-alias="founding-offer-banner" aria-label="Founding Member Pro Upgrade">
-    <div class="pricing">
-      <span class="badge-urgency">FOUNDING MEMBER COHORT</span>
-      <span><strong>ANDERSON SENTINEL PRO</strong> // Lifetime License:</span>
-      <span class="strike">$79.00</span>
-      <span style="color:#00ff88; font-weight:800; font-size:0.95rem;">$19.00 USD</span>
-      <span style="color:#94a3b8;">· Instant Key Activation</span>
-    </div>
-    <div class="sales-actions">
-      <a href="https://buy.stripe.com/4gMfZg9AheOsdhKbcAfw40L" target="_blank" rel="noopener" class="btn-buy-stripe">Credit Card / Apple Pay ($19)</a>
-      <a href="https://depay.com/pay?integration=428790dd-7ad1-407c-8ecf-c048c77a4cb8&receiver=GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" target="_blank" rel="noopener" class="btn-buy-solana" onclick="openDePayCheckout(event)">Pay with Solana ($19)</a>
-      <button type="button" class="btn-unlock-link trigger-paywall" id="btn-paywall-key" onclick="openLicenseModal()">Have License Key?</button>
-    </div>
+  <!-- Sovereign 100% Free Open Access Bar -->
+  <aside class="sales-funnel-banner" id="salesBanner" style="background: linear-gradient(90deg, rgba(0,255,136,0.12), rgba(212,175,55,0.16)); border-bottom: 1px solid rgba(212,175,55,0.3); padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; font-size: 11px; font-family: var(--font-mono);">
+    <span style="color:#00ff88; font-weight:800;">✦ 100% FREE &amp; OPEN ACCESS · ZERO PAYWALLS · LOCAL DAEMON :8103</span>
+    <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer" class="btn-buy-stripe" style="background:#D4AF37; color:#08080B; padding:5px 12px; border-radius:4px; font-weight:800; text-decoration:none; font-size:11px;">☕ Buy Us a Coffee (Stripe)</a>
+    <a href="solana:GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" onclick="navigator.clipboard&&navigator.clipboard.writeText('GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK');this.textContent='✓ Copied Solana Tip!';" class="btn-buy-solana" style="background:rgba(20,241,149,0.12); color:#14F195; border:1px solid rgba(20,241,149,0.4); padding:5px 12px; border-radius:4px; font-weight:800; text-decoration:none; font-size:11px; cursor:pointer;">◎ Solana Tip: GG2e...dXoK</a>
+    <a href="http://127.0.0.1:3000/tools/anderson-security-sentinel" class="btn-buy-stripe" style="background:#00ff88; color:#030712; padding:5px 12px; border-radius:4px; font-weight:800; text-decoration:none; font-size:11px;">Open Zoth Studio God-Mode ↗</a>
   </aside>
 
   <!-- Cyberpunk Header -->
@@ -324,7 +355,7 @@
       </div>
       <div class="badge-status armed" id="systemStateBadge">ARMED</div>
       <div class="badge-status pro-locked" id="licenseBadge">⚡ FREE TIER</div>
-      <button type="button" class="btn-xs trigger-paywall" id="btnHeaderUnlock" onclick="openLicenseModal()" style="background:rgba(0,255,136,0.15); border:1px solid #00ff88; color:#00ff88; font-weight:700; cursor:pointer; padding:3px 8px; border-radius:4px; font-family:var(--font-mono); font-size:0.7rem;">✦ UNLOCK PRO</button>
+      <button type="button" class="btn-xs trigger-paywall" id="btnHeaderUnlock" onclick="openLicenseModal()" style="background:rgba(0,255,136,0.15); border:1px solid #00ff88; color:#00ff88; font-weight:700; cursor:pointer; padding:3px 8px; border-radius:4px; font-family:var(--font-mono); font-size:0.7rem;">✦ 100% Free & Open Access</button>
     </div>
   </header>
 
@@ -533,7 +564,7 @@
           <button class="btn-xs btn-scan" id="btnExportReport">EXPORT DOSSIER (.JSON / .MD)</button>
         </div>
 
-        <div id="exportPreview" style="padding: 1.5rem; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.7; filter: blur(6px); transition: filter 0.3s;">
+        <div id="exportPreview" style="padding: 1.5rem; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.7; filter: none; transition: filter 0.3s;">
           <div style="color: #00ff88; font-weight: 700; margin-bottom: 0.5rem;">[ANDERSON-SENTINEL-CLASSIFIED-FORENSIC-EXPORT]</div>
           <div>TIMESTAMP: 2026-10-10T16:20:00.000Z</div>
           <div>OPERATOR: MR. ANDERSON (VERIFIED BIOMETRIC BASELINE)</div>
@@ -543,64 +574,9 @@
           <div>BLE AIRTAG COUNTER-SURVEILLANCE: 0 PERSISTENT TRACKING BEACONS SPOTTED</div>
           <div>ENCRYPTION HASH: sha256:7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069</div>
         </div>
-
-        <!-- Paywall Lock Overlay -->
-        <div class="paywall-lock-overlay" id="paywallOverlay">
-          <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">★</div>
-          <h3 style="color: #00ff88; font-weight: 800; font-family: var(--font-sans); margin-bottom: 0.5rem;">FORENSIC AUDIT EXPORT LOCKED</h3>
-          <p style="color: #94a3b8; font-size: 0.85rem; max-width: 480px; margin-bottom: 1.25rem;">
-            Unlock instant forensic audit JSON/Markdown export, permanent incident logging, and uninterrupted DEFCON alert dispatching.
-          </p>
-          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center;">
-            <a href="https://buy.stripe.com/4gMfZg9AheOsdhKbcAfw40L" target="_blank" rel="noopener" class="btn-buy-stripe">Unlock via Stripe ($19)</a>
-            <a href="https://depay.com/pay?integration=428790dd-7ad1-407c-8ecf-c048c77a4cb8&receiver=GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" target="_blank" rel="noopener" class="btn-buy-solana" onclick="openDePayCheckout(event)">Pay with Solana ($19)</a>
-            <button type="button" class="btn-unlock-link trigger-paywall" onclick="openLicenseModal('Forensic Incident Dossier')">Enter License Key</button>
-          </div>
-        </div>
       </div>
     </section>
   </main>
-
-  <!-- Pro Paywall Modal -->
-  <div class="pro-modal-backdrop" id="licenseModal" data-alias="paywall-modal">
-    <div class="pro-modal-card">
-      <button type="button" class="modal-close" id="btnCloseModal" onclick="closeLicenseModal()">✕</button>
-      <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
-        <span style="font-size:1.8rem;">❖</span>
-        <div>
-          <h2 style="color:#00ff88; font-size:1.25rem; font-weight:800;">ANDERSON SENTINEL PRO</h2>
-          <p style="color:#64748b; font-size:0.75rem; font-family:var(--font-mono);">SOVEREIGN LAPTOP DEFENSE & FORENSIC EXPORTS</p>
-          <p style="color:#00e5ff; font-size:0.78rem; font-family:var(--font-mono); margin-top:0.25rem;">UNLOCKED FEATURE: <span id="paywall-feature-label">Forensic Incident Dossier</span></p>
-        </div>
-      </div>
-
-      <div style="margin: 1.25rem 0; font-size: 0.82rem; color: #cbd5e1; line-height: 1.6;">
-        <div style="margin-bottom:0.5rem;">✓ <strong>Air-Gapped Forensic Reports:</strong> Unlocked 1-click JSON/Markdown dossier downloads.</div>
-        <div style="margin-bottom:0.5rem;">✓ <strong>Through-Wall RF Tomography:</strong> VRTI 625-voxel spatial microwave wall penetration engine.</div>
-        <div style="margin-bottom:0.5rem;">✓ <strong>Hardware USB Tripwire:</strong> Real-time sysfs bus anomaly & BadUSB payload detection.</div>
-        <div style="margin-bottom:0.5rem;">✓ <strong>BLE Counter-Surveillance:</strong> Detect rogue AirTags and RF proximity trackers.</div>
-        <div style="margin-bottom:0.5rem;">✓ <strong>FLIR Thermal & Predator Shaders:</strong> Full spectrum false-color infrared visualizer.</div>
-        <div>✓ <strong>Lifetime Updates & Localhost Enclave:</strong> No subscription lockouts.</div>
-      </div>
-
-      <div style="background:rgba(0,255,136,0.06); border:1px solid rgba(0,255,136,0.25); padding:1rem; border-radius:8px; margin-bottom:1.5rem; text-align:center;">
-        <div style="font-size:0.75rem; color:#94a3b8; font-family:var(--font-mono);">FOUNDING OPERATOR LIFETIME LICENSE</div>
-        <div style="font-size:1.4rem; font-weight:800; color:#00ff88; margin:0.25rem 0;"><span style="text-decoration:line-through; color:#64748b; font-size:0.95rem; font-weight:400; margin-right:0.5rem;">$79.00</span>$19.00 USD</div>
-        <div style="display:flex; gap:0.5rem; justify-content:center; margin-top:0.75rem; flex-wrap:wrap;">
-          <a href="https://buy.stripe.com/4gMfZg9AheOsdhKbcAfw40L" target="_blank" rel="noopener" class="btn-buy-stripe">Credit Card / Apple Pay ($19)</a>
-          <a href="https://depay.com/pay?integration=428790dd-7ad1-407c-8ecf-c048c77a4cb8&receiver=GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" target="_blank" rel="noopener" class="btn-buy-solana" onclick="openDePayCheckout(event)">Pay with Solana ($19)</a>
-        </div>
-      </div>
-
-      <div style="border-top:1px solid rgba(255,255,255,0.1); padding-top:1rem;">
-        <div style="font-size:0.75rem; color:#94a3b8; font-family:var(--font-mono); margin-bottom:0.5rem;">ACTIVATE LICENSE KEY:</div>
-        <div style="display:flex; gap:0.5rem;">
-          <input type="text" id="license-input" data-alias="licenseKeyInput" placeholder="Receipt email or AND-SENTINEL-PRO-2026" style="flex:1; background:#05080c; border:1px solid rgba(0,255,136,0.3); color:#e0f2fe; padding:0.5rem 0.75rem; border-radius:4px; font-family:var(--font-mono); font-size:0.78rem;">
-          <button type="button" id="btnActivateKey" class="btn-primary" onclick="activateLicense()" style="padding:0.5rem 1rem; font-size:0.78rem;">ACTIVATE</button>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <div id="toast" class="toast">Action completed!</div>
 

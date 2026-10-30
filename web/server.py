@@ -17,8 +17,24 @@ app = FastAPI(title="Anderson Sentinel // Autonomous Security Daemon")
 CURRENT_DIR = Path(__file__).resolve().parent
 STATIC_DIR = CURRENT_DIR / "static"
 TEMPLATES_DIR = CURRENT_DIR / "templates"
+PUBLIC_DIR = CURRENT_DIR.parent / "public"
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+if PUBLIC_DIR.is_dir():
+    app.mount("/public", StaticFiles(directory=str(PUBLIC_DIR)), name="public")
+
+@app.get("/health")
+async def health_check():
+    return {
+        "status": "ok",
+        "service": "anderson-security-sentinel",
+        "port": 8103,
+        "armed": sentinel.settings.get("armed", True),
+        "security_status": sentinel.security_status,
+        "enrolled_count": len(sentinel.detector.enrolled_embeddings),
+        "camera_active": sentinel.camera.is_active(),
+        "license": "100% Free & Open Access (Zero Paywalls)"
+    }
 
 active_websockets = set()
 

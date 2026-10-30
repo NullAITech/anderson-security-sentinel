@@ -9,10 +9,108 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/style.css">
   <link rel="icon" type="image/svg+xml" href="/favicon.ico">
+  <!-- Schema.org JSON-LD AEO/SEO Graph -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Anderson Security Sentinel",
+        "url": "https://anderson-security-sentinel.netlify.app",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Linux, macOS, Windows & ZothOS Bare Metal",
+        "description": "Autonomous biometric perimeter defense, facial recognition tripwire, and RF tomography sentinel.",
+        "creator": {
+          "@type": "Person",
+          "name": "Neal Frazier",
+          "url": "https://nealfrazier.tech"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "seller": {
+            "@type": "Organization",
+            "name": "Neal Frazier Tech"
+          }
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is Anderson Security Sentinel?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Anderson Security Sentinel is an autonomous biometric workstation security daemon combining neural facial recognition, USB tripwire monitoring, WiFi RF scanning, and thermal visualization."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is Anderson Sentinel free to use?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, Anderson Security Sentinel is 100% free and open-access with zero paywalls. Voluntary contributions can be made via Stripe Coffee or Solana tip address."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    .sovereign-support-bar {
+      background: linear-gradient(90deg, rgba(0,255,136,0.12), rgba(212,175,55,0.16));
+      border-bottom: 1px solid rgba(212,175,55,0.3);
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      position: relative;
+      z-index: 1000;
+    }
+    .btn-sovereign-gold {
+      background: #D4AF37;
+      color: #08080B;
+      padding: 5px 12px;
+      border-radius: 4px;
+      font-weight: 800;
+      text-decoration: none;
+      font-size: 11px;
+    }
+    .btn-sovereign-gold:hover { background: #F5E6AB; }
+    .btn-sovereign-sol {
+      background: rgba(20,241,149,0.12);
+      color: #14F195;
+      border: 1px solid rgba(20,241,149,0.4);
+      padding: 5px 12px;
+      border-radius: 4px;
+      font-weight: 800;
+      text-decoration: none;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .btn-sovereign-sol:hover { background: rgba(20,241,149,0.2); }
+  </style>
 </head>
 <body>
   <div class="matrix-grid-bg"></div>
   <div class="scanlines"></div>
+
+  <!-- Sovereign Support Bar -->
+  <div class="sovereign-support-bar">
+    <span style="color:#00ff88;font-weight:800;">✦ 100% FREE &amp; OPEN ACCESS · ZERO PAYWALLS · LOCAL DAEMON :8103</span>
+    <a class="btn-sovereign-gold" href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer">☕ Buy Us a Coffee (Stripe)</a>
+    <a class="btn-sovereign-sol" href="solana:GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" onclick="navigator.clipboard&&navigator.clipboard.writeText('GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK');this.textContent='✓ Copied Solana Tip!';">◎ Solana Tip: GG2e...dXoK</a>
+    <a class="btn-sovereign-gold" href="http://127.0.0.1:3000/tools/anderson-security-sentinel" style="background:#00ff88;color:#030712;">Open Zoth Studio God-Mode ↗</a>
+  </div>
 
   <!-- Header -->
   <header class="cyber-header">
