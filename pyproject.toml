@@ -9,7 +9,7 @@ description = "Matrix-Grade Autonomous Laptop Security & Face Recognition Daemon
 readme = "README.md"
 license = { text = "MIT" }
 authors = [
-    { name = "Neal Frazier", email = "1nc0gn30@users.noreply.github.com" }
+    { name = "1nc0gn30", email = "1nc0gn30@users.noreply.github.com" }
 ]
 classifiers = [
     "Development Status :: 5 - Production/Stable",

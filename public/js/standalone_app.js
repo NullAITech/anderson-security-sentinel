@@ -1,6 +1,6 @@
 /**
  * Anderson Sentinel // Autonomous Standalone In-Browser Tactical Ops Cockpit
- * Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform
+ * Engineered by 1nc0gn30 (@1nc0gn30) • NullAI Platform
  */
 
 (function () {
@@ -8,7 +8,7 @@
 
   // --- Pro State & Payment Rails ---
   const STRIPE_URL = 'https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X';
-  const DEPAY_URL = 'solana:GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK';
+  const SOLANA_TIP_URL = 'solana:GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK';
 
   function isProActive() {
     return true; // 100% Free & Open Access
@@ -16,17 +16,17 @@
 
   let isPro = true;
 
-  function openDePayCheckout(e) {
+  function openSolanaTipCheckout(e) {
     if (e && e.preventDefault) e.preventDefault();
-    if (window.DePayButtons) {
-      window.DePayButtons.init({
+    if (window.SolanaTipButtons) {
+      window.SolanaTipButtons.init({
         document: document,
         integration: '428790dd-7ad1-407c-8ecf-c048c77a4cb8'
       });
     }
-    window.open(DEPAY_URL, '_blank');
+    window.open(SOLANA_TIP_URL, '_blank');
   }
-  window.openDePayCheckout = openDePayCheckout;
+  window.openSolanaTipCheckout = openSolanaTipCheckout;
 
   function openLicenseModal(feature) {
     const label = document.getElementById('paywall-feature-label');

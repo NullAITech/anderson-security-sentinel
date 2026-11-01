@@ -63,7 +63,7 @@ class ForensicDossierGenerator:
             "generated_at": timestamp_str,
             "epoch_timestamp": epoch,
             "sentinel_version": "2.5.0",
-            "operator": "Neal Frazier (Mr. Anderson)",
+            "operator": "1nc0gn30 (Mr. Anderson)",
             "system_state": {
                 "security_status": sentinel.security_status,
                 "armed": sentinel.settings.get("armed", True),
