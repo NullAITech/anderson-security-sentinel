@@ -475,7 +475,7 @@ To configure Anderson Sentinel to automatically launch on user login:
 
 ```bash
 # 1. Run the service installer
-/home/zoth/NullAITech/anderson-security-sentinel/service/install_service.sh
+~/NullAITech/anderson-security-sentinel/service/install_service.sh
 
 # 2. Enable & start the service
 systemctl --user enable anderson-sentinel
