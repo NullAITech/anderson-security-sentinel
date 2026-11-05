@@ -592,6 +592,22 @@
   <script src="/js/matrix_rain.js"></script>
   <script src="/js/wifi_radar.js"></script>
   <script src="/js/standalone_app.js"></script>
-  <script src="/assets/sovereign-upgrade.js" defer></script>
+  
+
+  <script src="/sovereign_tutorial.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", function() {
+      if (window.createSovereignTutorial) {
+        window.createSovereignTutorial({
+          toolId: "anderson-security-sentinel",
+          toolName: "Anderson Security Sentinel",
+          tagline: "Protect your system with live process monitoring and threat detection!",
+          accentColor: "#F59E0B",
+          steps: [{"icon": "\ud83d\udee1\ufe0f", "title": "Local Host Sentinel", "desc": "Monitors hidden daemons, ports, and suspicious background activity running on your workstation."}, {"icon": "\ud83d\udd0d", "title": "One-Click Vulnerability Scan", "desc": "Scans open listening ports and active sockets to ensure no unauthorized programs have backdoors open."}, {"icon": "\ud83d\udccb", "title": "Instant Compliance Report", "desc": "Export security audit logs ready for zero-trust compliance standards."}]
+        });
+      }
+    });
+  </script>
+
 </body>
 </html>
