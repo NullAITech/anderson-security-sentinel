@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 # Anderson Sentinel CLI Controller
 
-APP_DIR="~/NullAITech/anderson-security-sentinel"
-PYTHON_BIN="/opt/zothos-ai-env/bin/python3"
+APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [ -x "/opt/zothos-ai-env/bin/python3" ]; then
+  PYTHON_BIN="${PYTHON_BIN:-/opt/zothos-ai-env/bin/python3}"
+else
+  PYTHON_BIN="${PYTHON_BIN:-$(command -v python3)}"
+fi
 PID_FILE="$HOME/.config/anderson_security/sentinel.pid"
 LOG_FILE="$HOME/.config/anderson_security/sentinel.log"
-PORT=7890
+PORT="${PORT:-8103}"
 
 mkdir -p "$HOME/.config/anderson_security"
 
@@ -22,25 +26,67 @@ function get_pid() {
 }
 
 case "$1" in
+  -h|--help|help)
+    cat <<EOF
+Anderson Security Sentinel CLI (port :$PORT)
+
+Usage:
+  anderson-sentinel <command>
+
+Commands:
+  start        Launch the Sentinel daemon in the background on 127.0.0.1:$PORT
+  stop         Stop the background Sentinel daemon and release webcam hardware
+  status       Display daemon PID, loopback URL, and live JSON status
+  --json       Output deterministic JSON status telemetry
+  desktop      Launch the Electron desktop application
+  run          Run Sentinel in the foreground on 127.0.0.1:$PORT
+  headless     Run biometric & USB/BLE perimeter monitor without the web server
+  enroll       Capture a reference webcam frame and enroll biometric vector
+  test-voice   Test authorized and intruder TTS alert synthesis
+  lockdown     Immediately lock the active Linux desktop session
+  logs         Follow ~/.config/anderson_security/sentinel.log
+EOF
+    ;;
+
+  --json)
+    PID=$(get_pid)
+    RUNNING="false"
+    if [ -n "$PID" ]; then
+      RUNNING="true"
+    fi
+    cat <<EOF
+{
+  "id": "anderson-security-sentinel",
+  "name": "Anderson Security Sentinel",
+  "category": "Security & OpSec",
+  "local_port": $PORT,
+  "local_url": "http://127.0.0.1:$PORT",
+  "studio_url": "https://zoth.nullai.tech/tools/anderson-security-sentinel",
+  "daemon_running": $RUNNING,
+  "pid": "${PID:-null}"
+}
+EOF
+    ;;
+
   start)
     PID=$(get_pid)
     if [ -n "$PID" ]; then
       echo "[Anderson Sentinel] Already running with PID $PID"
-      echo "Dashboard available at: http://localhost:$PORT"
+      echo "Dashboard available at: http://127.0.0.1:$PORT"
       exit 0
     fi
     echo "[Anderson Sentinel] Launching Sentinel Daemon in background..."
-    setsid $PYTHON_BIN $APP_DIR/run.py --port $PORT </dev/null > "$LOG_FILE" 2>&1 &
+    setsid "$PYTHON_BIN" "$APP_DIR/run.py" --host 127.0.0.1 --port "$PORT" </dev/null > "$LOG_FILE" 2>&1 &
     NEW_PID=$!
-    echo $NEW_PID > "$PID_FILE"
+    echo "$NEW_PID" > "$PID_FILE"
     sleep 2
-    if ps -p $NEW_PID > /dev/null 2>&1; then
-      echo "[Anderson Sentinel] Started successfully (PID $NEW_PID)"
-      echo "  🌐 Dashboard: http://localhost:$PORT"
-      echo "  📜 Logs:      tail -f $LOG_FILE"
+    if ps -p "$NEW_PID" > /dev/null 2>&1; then
+      echo "[Anderson Sentinel] Started (PID $NEW_PID)"
+      echo "  Dashboard: http://127.0.0.1:$PORT"
+      echo "  Logs:      tail -f $LOG_FILE"
     else
       echo "[Anderson Sentinel] Error starting. Check logs at $LOG_FILE"
-      cat "$LOG_FILE" | tail -n 15
+      tail -n 15 "$LOG_FILE"
     fi
     ;;
 
@@ -64,60 +110,51 @@ case "$1" in
   status)
     PID=$(get_pid)
     if [ -n "$PID" ]; then
-      echo "🟢 Anderson Sentinel is RUNNING (PID $PID)"
-      echo "   Dashboard: http://localhost:$PORT"
-      echo "   Log File:  $LOG_FILE"
-      curl -s http://localhost:$PORT/api/status | jq . 2>/dev/null || echo "   (API responding)"
+      echo "Anderson Sentinel is RUNNING (PID $PID)"
+      echo "  Dashboard: http://127.0.0.1:$PORT"
+      echo "  Log File:  $LOG_FILE"
+      curl -s "http://127.0.0.1:$PORT/api/status" | jq . 2>/dev/null || echo "  (API responding)"
     else
-      echo "🔴 Anderson Sentinel is STOPPED"
+      echo "Anderson Sentinel is STOPPED (configured port: $PORT)"
     fi
     ;;
 
   run|foreground)
-    echo "[Anderson Sentinel] Starting in foreground..."
-    exec $PYTHON_BIN $APP_DIR/run.py --port $PORT
+    echo "[Anderson Sentinel] Starting in foreground on 127.0.0.1:$PORT..."
+    exec "$PYTHON_BIN" "$APP_DIR/run.py" --host 127.0.0.1 --port "$PORT"
     ;;
 
   headless)
     echo "[Anderson Sentinel] Starting Headless Daemon..."
-    exec $PYTHON_BIN $APP_DIR/run.py --headless
+    exec "$PYTHON_BIN" "$APP_DIR/run.py" --headless
     ;;
 
   test-voice)
     echo "[Anderson Sentinel] Testing voice synthesis..."
-    $PYTHON_BIN -c "
+    "$PYTHON_BIN" -c "
 import sys
 sys.path.insert(0, '$APP_DIR')
 from engine.voice_synth import VoiceSynthesizer
 synth = VoiceSynthesizer()
-print('Testing Welcome...')
 synth.speak('Welcome back, Mr. Anderson.', alert_type='welcome', blocking=True)
-import time; time.sleep(1)
-print('Testing Intruder...')
-synth.speak('I would back the fuck away from my laptop lol.', alert_type='intruder', blocking=True)
-print('Done!')
 "
     ;;
 
   enroll)
     echo "[Anderson Sentinel] Enrolling face from webcam..."
-    $PYTHON_BIN -c "
-import sys
+    "$PYTHON_BIN" -c "
+import sys, time
 sys.path.insert(0, '$APP_DIR')
 from engine.camera_stream import CameraStream
 from engine.detector import FaceSecurityEngine
-import time
-
 cam = CameraStream(0)
 cam.start()
 time.sleep(1.0)
 frame = cam.get_frame()
 cam.stop()
-
 if frame is None:
     print('Failed to capture frame from webcam.')
     sys.exit(1)
-
 detector = FaceSecurityEngine()
 ok, msg = detector.enroll_face_from_frame(frame)
 print(msg)
@@ -125,13 +162,11 @@ print(msg)
     ;;
 
   desktop)
-    echo "[Anderson Sentinel] Launching Native Desktop Electron App..."
     electron "$APP_DIR/electron/main.cjs"
     ;;
 
   lockdown)
-    echo "[Anderson Sentinel] Executing Emergency Security Lockdown..."
-    curl -s -X POST http://localhost:$PORT/api/lockdown 2>/dev/null || loginctl lock-session
+    curl -s -X POST "http://127.0.0.1:$PORT/api/lockdown" 2>/dev/null || loginctl lock-session
     echo "Workstation locked."
     ;;
 
@@ -140,7 +175,7 @@ print(msg)
     ;;
 
   *)
-    echo "Usage: anderson-sentinel {start|stop|status|desktop|run|headless|enroll|test-voice|lockdown|logs}"
+    echo "Usage: anderson-sentinel {--help|--json|start|stop|status|desktop|run|headless|enroll|test-voice|lockdown|logs}"
     exit 1
     ;;
 esac

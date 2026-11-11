@@ -6,9 +6,8 @@
 (function () {
   'use strict';
 
-  // --- Pro State & Payment Rails ---
+  // --- Open-Access Support Link ---
   const STRIPE_URL = 'https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X';
-  const SOLANA_TIP_URL = 'solana:GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK';
 
   function isProActive() {
     return true; // 100% Free & Open Access
@@ -16,33 +15,6 @@
 
   let isPro = true;
 
-  function openSolanaTipCheckout(e) {
-    if (e && e.preventDefault) e.preventDefault();
-    if (window.SolanaTipButtons) {
-      window.SolanaTipButtons.init({
-        document: document,
-        integration: '428790dd-7ad1-407c-8ecf-c048c77a4cb8'
-      });
-    }
-    window.open(SOLANA_TIP_URL, '_blank');
-  }
-  window.openSolanaTipCheckout = openSolanaTipCheckout;
-
-  function openLicenseModal(feature) {
-    const label = document.getElementById('paywall-feature-label');
-    if (label && feature) {
-      label.textContent = feature;
-    }
-    const modal = document.getElementById('paywallModal') || document.getElementById('licenseModal');
-    if (modal) modal.style.display = 'flex';
-  }
-  window.openLicenseModal = openLicenseModal;
-  window.openPaywall = openLicenseModal;
-
-  function closeLicenseModal() {
-    const modal = document.getElementById('paywallModal') || document.getElementById('licenseModal');
-    if (modal) modal.style.display = 'none';
-  }
   function showToast(msg) {
     let toast = document.getElementById('toast');
     if (!toast) {
@@ -557,17 +529,6 @@
     if (btnExportReport) {
       btnExportReport.addEventListener('click', handleExportClick);
     }
-
-    if (btnCloseModal) btnCloseModal.addEventListener('click', closeLicenseModal);
-
-    if (btnUnlockKey) {
-      btnUnlockKey.addEventListener('click', () => {
-        activateLicense();
-      });
-    }
-
-    const openModalTriggers = document.querySelectorAll('.trigger-paywall');
-    openModalTriggers.forEach(t => t.addEventListener('click', () => openLicenseModal('Forensic Incident Dossier')));
   }
 
   // --- Document Ready ---
