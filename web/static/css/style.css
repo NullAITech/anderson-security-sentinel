@@ -1425,8 +1425,31 @@ input[type="range"] {
     width: 100%;
   }
   .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
     padding: 12px 14px;
     gap: 14px;
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+  .dashboard-grid > * {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  .card-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+  .hud-controls,
+  .optics-mode-buttons,
+  .stream-action-bar {
+    flex-wrap: wrap !important;
+    max-width: 100% !important;
+    gap: 8px !important;
+  }
+  .stream-container,
+  canvas {
+    max-width: 100% !important;
   }
   .rf-metrics-bar {
     grid-template-columns: 1fr;

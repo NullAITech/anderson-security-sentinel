@@ -1497,9 +1497,14 @@ html, body {
     height: auto !important;
   }
   .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
     padding: 0.5rem !important;
     max-width: 100vw !important;
     overflow-x: hidden !important;
+  }
+  .dashboard-grid > * {
+    min-width: 0 !important;
+    max-width: 100% !important;
   }
   .glass-card {
     max-width: 100% !important;
