@@ -6,15 +6,7 @@
 (function () {
   'use strict';
 
-  // --- Open-Access Support Link ---
-  const STRIPE_URL = 'https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X';
-
-  function isProActive() {
-    return true; // 100% Free & Open Access
-  }
-
-  let isPro = true;
-
+  // --- Toast Notification Helper ---
   function showToast(msg) {
     let toast = document.getElementById('toast');
     if (!toast) {
@@ -30,61 +22,6 @@
     }, 3500);
   }
   window.showToast = showToast;
-
-  function activateLicense(key) {
-    const input = document.getElementById('licenseKeyInput') || document.getElementById('license-input');
-    const val = (key || (input ? input.value : '')).trim();
-    if (val.length >= 3 || val.toUpperCase() === 'AND-SENTINEL-PRO-2026' || val.toUpperCase() === 'SOVEREIGN-PRO-2026' || val.includes('@')) {
-      isPro = true;
-      localStorage.setItem('anderson_sentinel_pro', 'true');
-      localStorage.setItem('zoth_anderson_licensed', 'true');
-      localStorage.setItem('pro_licensed', 'true');
-      localStorage.setItem('anderson_pro_key', val);
-      updateProUI();
-      closeLicenseModal();
-      showToast('⭐ Pro License Activated! Anderson Sentinel Pro is now unlocked.');
-      return true;
-    } else {
-      showToast('Invalid key. Enter your receipt email or order license key.');
-      return false;
-    }
-  }
-  window.activateLicense = activateLicense;
-  window.activateLicenseKey = activateLicense;
-  window.isProLicensed = () => isPro;
-  window.unlockPro = () => {
-    isPro = true;
-    localStorage.setItem('anderson_sentinel_pro', 'true');
-    updateProUI();
-  };
-
-  function updateProUI() {
-    const banner = document.getElementById('salesBanner');
-    const badge = document.getElementById('pro-badge') || document.getElementById('licenseBadge');
-    const paywallOverlay = document.getElementById('paywallOverlay');
-    const exportPreview = document.getElementById('exportPreview');
-    const btnHeaderUnlock = document.getElementById('btnHeaderUnlock');
-
-    if (isPro) {
-      if (banner) banner.style.display = 'none';
-      if (badge) {
-        badge.textContent = '⭐ PRO ACTIVE';
-        badge.className = 'badge-status pro-active';
-      }
-      if (btnHeaderUnlock) btnHeaderUnlock.style.display = 'none';
-      if (paywallOverlay) paywallOverlay.style.display = 'none';
-      if (exportPreview) exportPreview.style.filter = 'none';
-    } else {
-      if (banner) banner.style.display = 'flex';
-      if (badge) {
-        badge.textContent = '⚡ FREE TIER';
-        badge.className = 'badge-status pro-locked';
-      }
-      if (btnHeaderUnlock) btnHeaderUnlock.style.display = 'inline-block';
-      if (paywallOverlay) paywallOverlay.style.display = 'flex';
-      if (exportPreview) exportPreview.style.filter = 'blur(6px)';
-    }
-  }
 
   // --- Optics & Video Processing ---
   let opticsMode = 'optical'; // 'optical', 'thermal', 'predator'
@@ -483,11 +420,8 @@
     if (btnTabBuilding) btnTabBuilding.addEventListener('click', () => setTab('building'));
     if (btnTabRfFacts) btnTabRfFacts.addEventListener('click', () => setTab('rf'));
 
-    // Export Interceptor & Paywall Modal
+    // Forensic Dossier Export (100% Open Access)
     const btnExportReport = document.getElementById('btnExportReport');
-    const btnCloseModal = document.getElementById('btnCloseModal');
-    const btnUnlockKey = document.getElementById('btnUnlockKey');
-    const licenseKeyInput = document.getElementById('licenseKeyInput');
 
     function handleExportClick(e) {
       if (e && e.preventDefault) e.preventDefault();
@@ -533,7 +467,6 @@
 
   // --- Document Ready ---
   document.addEventListener('DOMContentLoaded', () => {
-    updateProUI();
     initCamera();
     renderVideoFrame();
     renderWaveform();

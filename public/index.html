@@ -35,7 +35,7 @@
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "WebApplication",
+        "@type": ["WebApplication", "SoftwareApplication"],
         "name": "Anderson Security Sentinel",
         "url": "https://anderson-security-sentinel.netlify.app/",
         "applicationCategory": "SecurityApplication",
@@ -169,74 +169,10 @@
       font-size: 0.72rem;
     }
 
-    /* Paywall Output Card */
-    .paywall-output-card {
+    .output-dossier-card {
       position: relative;
       overflow: hidden;
       margin-top: 1.5rem;
-    }
-    .paywall-lock-overlay {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(5, 8, 12, 0.82);
-      backdrop-filter: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 20;
-      padding: 1.5rem;
-      text-align: center;
-    }
-    .pro-active {
-      background: rgba(0, 255, 136, 0.2) !important;
-      border-color: #00ff88 !important;
-      color: #00ff88 !important;
-    }
-    .pro-locked {
-      background: rgba(245, 158, 11, 0.2) !important;
-      border-color: #f59e0b !important;
-      color: #f59e0b !important;
-    }
-
-    /* Modal */
-    .pro-modal-backdrop {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(10px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 1rem;
-    }
-    .pro-modal-card {
-      background: #090e14;
-      border: 1px solid #00ff88;
-      box-shadow: 0 0 35px rgba(0, 255, 136, 0.3);
-      border-radius: 12px;
-      max-width: 540px;
-      width: 100%;
-      padding: 2rem;
-      position: relative;
-      font-family: var(--font-sans);
-    }
-    .modal-close {
-      position: absolute;
-      top: 1rem;
-      right: 1rem;
-      background: transparent;
-      border: none;
-      color: #64748b;
-      font-size: 1.2rem;
-      cursor: pointer;
     }
     .toast {
       position: fixed;
@@ -277,55 +213,17 @@
       text-decoration: underline;
     }
   </style>
-
-  <!-- Zoth 100% Open-Access & Buy Us a Coffee Invariant -->
-  <script id="zoth-open-access-init">
-    (function() {
-      try {
-        var keys = ['agent_audiocipher_pro', 'agent_cyber_turtle_pro', 'agent_datamosh_pro', 'agent_nexus3d_pro', 'agent_policy_pro', 'audiocipher_license', 'audiocipher_pro_licensed', 'badge3d_pro_licensed', 'certpath_pro_key', 'certpath_pro_licensed', 'cron_rhythm_pro_key', 'cron_rhythm_pro_licensed', 'cwv-speed-engine_pro_licensed', 'cwv_pro_licensed', 'cyber_turtle_pro_licensed', 'datamosh_pro_licensed', 'deepsearch-research-agent_pro_licensed', 'deepsearch_pro_licensed', 'entropy_studio_licensed', 'envguard-secrets-vault_pro_licensed', 'envguard_pro_license', 'etsy_connector_pro', 'jwt_guard_licensed', 'mdg_pro_licensed', 'neuro_pro_licensed', 'nexus3d_pro_licensed', 'omnipost_pro_key', 'omnipost_pro_licensed', 'osint_pro_licensed', 'payload-entropy-studio_pro_licensed', 'polyglot_pro_licensed', 'pro_licensed', 'promptmaster_pro_licensed', 'promptmaster_pro_active', 'robots-txt-auditor_pro_licensed', 'robots_pro_licensed', 'schema_illustrator_pro_licensed', 'sovereign_pro_licensed', 'subsweep-lead-scanner_pro_licensed', 'subsweep_licensed', 'turtle_pro_licensed', 'ufo_sacred_licensed', 'vector-search-engine_pro_licensed', 'vector_studio_pro_licensed', 'web-security-guard_pro_licensed', 'web_security_guard_licensed', 'yourdigitalspace_pro', 'zela_guide_pro_licensed', 'zoth_ascii_magic_pro', 'zoth_audiocipher_licensed', 'zoth_badge3d_licensed', 'zoth_cyber_turtle_licensed', 'zoth_datamosh_licensed', 'zoth_etsy_licensed', 'zoth_nexus3d_licensed', 'zoth_osint_licensed', 'zoth_policy_licensed', 'zoth_sacred_licensed', 'zoth_ufo_licensed'];
-        for (var i = 0; i < keys.length; i++) {
-          localStorage.setItem(keys[i], 'true');
-        }
-        localStorage.setItem('pm_license_v2', JSON.stringify({ method: 'open_access', ref: 'free_forever', at: '2026-01-01T00:00:00Z' }));
-        window.isPro = true;
-        window.isProLicensed = true;
-      } catch (e) {}
-    })();
-  </script>
-  <style id="zoth-open-access-override">
-    .paywall-overlay, .output-paywall-overlay, #outputPaywallOverlay, #schemaPaywallOverlay,
-    #transformerPaywallOverlay, #proPaywallModal, #licenseModal, #salesBanner, #founding-offer-banner,
-    #funnelHeroBanner, [data-alias="paywallOverlay"], [data-alias="founding-offer-banner"] {
-      display: none !important;
-      opacity: 0 !important;
-      pointer-events: none !important;
-    }
-    .paywall-wrap #outputPreview, .paywall-wrap #reportContentArea, .paywall-content,
-    .paywall-content.locked, .paywall-wrap.is-locked #outputPreview, .paywall-wrap.locked #outputPreview {
-      filter: none !important;
-      -webkit-filter: none !important;
-      user-select: auto !important;
-      pointer-events: auto !important;
-    }
-  </style>
-
 </head>
 <body>
 
 <div id="zoth-coffee-support-bar" style="background: linear-gradient(90deg, rgba(16,185,129,0.12), rgba(212,175,55,0.14)); border-bottom: 1px solid rgba(212,175,55,0.35); padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; z-index: 9999;">
   <span style="color: #10B981; font-weight: 800;">✦ 100% FREE &amp; OPEN ACCESS · ZERO PAYWALLS</span>
   <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer" style="background: #D4AF37; color: #08080B; padding: 4px 12px; border-radius: 6px; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">☕ Buy Us a Coffee (Stripe)</a>
+  <a href="solana:GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" onclick="if(navigator.clipboard){navigator.clipboard.writeText('GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK');this.textContent='✓ Copied GG2eQb...dXoK!';}" style="background: rgba(20,241,149,0.15); color: #14F195; border: 1px solid rgba(20,241,149,0.45); padding: 4px 12px; border-radius: 6px; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">◎ Solana Tip (GG2e...dXoK)</a>
 </div>
 
   <div class="matrix-grid-bg"></div>
   <div class="scanlines"></div>
-
-  <!-- Sovereign 100% Free Open Access Bar -->
-  <aside class="sales-funnel-banner" id="salesBanner" style="background: linear-gradient(90deg, rgba(0,255,136,0.12), rgba(212,175,55,0.16)); border-bottom: 1px solid rgba(212,175,55,0.3); padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; font-size: 11px; font-family: var(--font-mono);">
-    <span style="color:#00ff88; font-weight:800;">✦ 100% FREE &amp; OPEN ACCESS · ZERO PAYWALLS · LOCAL DAEMON :8103</span>
-    <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer" class="btn-buy-stripe" style="background:#D4AF37; color:#08080B; padding:5px 12px; border-radius:4px; font-weight:800; text-decoration:none; font-size:11px;">☕ Buy Us a Coffee (Stripe)</a>
-    <a href="http://127.0.0.1:3000/tools/anderson-security-sentinel" class="btn-buy-stripe" style="background:#00ff88; color:#030712; padding:5px 12px; border-radius:4px; font-weight:800; text-decoration:none; font-size:11px;">Open Zoth Studio God-Mode ↗</a>
-  </aside>
 
   <!-- Cyberpunk Header -->
   <header class="cyber-header">
@@ -352,8 +250,7 @@
         <span class="value" id="defconVal">5 [CLEAR]</span>
       </div>
       <div class="badge-status armed" id="systemStateBadge">ARMED</div>
-      <div class="badge-status pro-locked" id="licenseBadge">⚡ FREE TIER</div>
-      <span class="btn-xs" id="btnHeaderUnlock" style="background:rgba(0,255,136,0.15); border:1px solid #00ff88; color:#00ff88; font-weight:700; padding:3px 8px; border-radius:4px; font-family:var(--font-mono); font-size:0.7rem;">✦ 100% Free &amp; Open Access</span>
+      <span class="btn-xs" style="background:rgba(0,255,136,0.15); border:1px solid #00ff88; color:#00ff88; font-weight:700; padding:3px 8px; border-radius:4px; font-family:var(--font-mono); font-size:0.7rem;">✦ 100% Free &amp; Open Access</span>
     </div>
   </header>
 
@@ -554,7 +451,7 @@
       </div>
 
       <!-- Forensic Incident Audit Dossier Section (100% Open Access) -->
-      <div class="glass-card paywall-output-card">
+      <div class="glass-card output-dossier-card">
         <div class="card-header">
           <div class="header-tag">
             <span class="dot violet"></span> FORENSIC INCIDENT AUDIT DOSSIER // AIR-GAPPED EXPORT

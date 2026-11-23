@@ -273,27 +273,10 @@ input:focus-visible {
   content: "-- FPS";
 }
 
-#paywall-feature-label:empty::before {
-  content: "Forensic Incident Dossier";
-}
-
 /* --------------------------------------------------------------------------
    4. Error, Warning & Alert Presentation
-   High-contrast phosphor states for threats, locked resources and input errors
+   High-contrast phosphor states for threats and alert indicators
    -------------------------------------------------------------------------- */
-
-#license-input:invalid,
-#license-input[aria-invalid="true"] {
-  border-color: #ff1744 !important;
-  color: #fecdd3;
-  box-shadow: 0 0 10px rgba(255, 23, 68, 0.4) !important;
-}
-
-#license-input:focus:invalid {
-  outline: 2px solid #ff1744 !important;
-  outline-offset: 1px;
-  box-shadow: 0 0 0 2px #05080a, 0 0 14px rgba(255, 23, 68, 0.55) !important;
-}
 
 .metric-pill.defcon.alert {
   border-color: rgba(255, 23, 68, 0.6);
@@ -305,13 +288,6 @@ input:focus-visible {
   border-color: rgba(245, 158, 11, 0.6);
   background: rgba(245, 158, 11, 0.12);
   box-shadow: 0 0 12px rgba(245, 158, 11, 0.3);
-}
-
-.badge-status.pro-locked {
-  background: rgba(245, 158, 11, 0.15) !important;
-  border-color: #f59e0b !important;
-  color: #fbbf24 !important;
-  box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
 }
 
 .badge-urgency {
