@@ -925,21 +925,25 @@ class WifiXrayRadar {
 
     // 2. Node ambient RF gradient halos
     this.filteredNodes.forEach((n) => {
+      const x_m = Number.isFinite(n.x_m) ? n.x_m : (Number.isFinite(n.x) ? n.x / 12 : 0);
+      const y_m = Number.isFinite(n.y_m) ? n.y_m : (Number.isFinite(n.y) ? n.y / 12 : 0);
       let nx, ny;
       if (this.mode === 'isometric') {
-        const iso = this.toIso(n.x_m * scale, n.y_m * scale);
+        const iso = this.toIso(x_m * scale, y_m * scale);
         nx = cx + iso.x;
         ny = cy + iso.y;
       } else if (this.mode === '3d_orbit') {
-        const p = this.project3D(n.x_m, n.y_m, 0, cx, cy, scale);
+        const p = this.project3D(x_m, y_m, 0, cx, cy, scale);
         nx = p.x;
         ny = p.y;
       } else {
-        nx = cx + n.x_m * scale;
-        ny = cy - n.y_m * scale;
+        nx = cx + x_m * scale;
+        ny = cy - y_m * scale;
       }
 
-      const heatRadius = Math.max(16, (n.signal_pct / 100) * 65);
+      const sigPct = Number.isFinite(n.signal_pct) ? n.signal_pct : 50;
+      const heatRadius = Math.max(16, (sigPct / 100) * 65);
+      if (!Number.isFinite(nx) || !Number.isFinite(ny) || !Number.isFinite(heatRadius)) return;
       const heatGrad = ctx.createRadialGradient(nx, ny, 2, nx, ny, heatRadius);
       const color = n.band === '5GHz' ? 'rgba(217, 70, 239,' : 'rgba(0, 229, 255,';
       heatGrad.addColorStop(0, `${color} 0.25)`);

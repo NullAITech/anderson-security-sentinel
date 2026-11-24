@@ -238,10 +238,20 @@
       ];
 
       syntheticNodes.forEach(node => {
+        const x_m = Math.cos(node.angle) * node.dist;
+        const y_m = Math.sin(node.angle) * node.dist;
+        const signal_pct = Math.max(10, Math.min(100, Math.round((node.rssi + 100) * 1.6)));
         wifiRadar.nodes.push({
           ...node,
-          x: Math.cos(node.angle) * node.dist * 12,
-          y: Math.sin(node.angle) * node.dist * 12,
+          x: x_m * 12,
+          y: y_m * 12,
+          x_m,
+          y_m,
+          distance_m: node.dist,
+          rssi_dbm: node.rssi,
+          signal_pct,
+          band: node.freq >= 5000 ? '5GHz' : '2.4GHz',
+          is_camera: node.isCamera,
         });
       });
 
