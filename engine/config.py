@@ -20,13 +20,15 @@ SFACE_MODEL_PATH = str(MODELS_DIR / "face_recognition_sface.onnx")
 ENROLLED_FACES_PATH = str(CONFIG_DIR / "enrolled_faces.npz")
 SETTINGS_FILE = str(CONFIG_DIR / "settings.json")
 
+DEFAULT_INTRUDER_PHRASE = "Security alert. Unauthorized presence detected. Perimeter logging active."
+
 DEFAULT_SETTINGS = {
     "armed": True,
     "similarity_threshold": 0.363,
     "welcome_cooldown_sec": 18.0,
     "intruder_cooldown_sec": 7.0,
     "welcome_phrase": "Welcome back, Mr. Anderson.",
-    "intruder_phrase": "I would back the fuck away from my laptop lol.",
+    "intruder_phrase": DEFAULT_INTRUDER_PHRASE,
     "tts_engine": "edge",  # "edge" or "espeak"
     "tts_voice": "en-US-ChristopherNeural",
     "tts_volume": 100,
@@ -47,14 +49,15 @@ DEFAULT_SETTINGS = {
     "rf_presence_alerts": True,
     "rf_alert_cooldown_sec": 12.0,
     "rf_audio_ping": True,
-    "vision_mode": "normal", # "normal", "thermal", "predator"
+    "vision_mode": "normal",  # "normal" (alias "optical"), "thermal", "predator"
     "usb_guard_enabled": True,
     "auto_lockdown_on_usb_breach": True,
     "ble_guard_enabled": True,
-    "trusted_bluetooth_macs": ["B0:D5:FB:C2:97:53"],
+    "trusted_bluetooth_macs": [],
     "web_host": "127.0.0.1",
     "web_port": 7890
 }
+
 
 def load_settings():
     if os.path.exists(SETTINGS_FILE):
@@ -69,6 +72,7 @@ def load_settings():
         except Exception as e:
             print(f"[Config] Error loading settings: {e}")
     return dict(DEFAULT_SETTINGS)
+
 
 def save_settings(settings):
     try:

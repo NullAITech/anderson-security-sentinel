@@ -285,21 +285,42 @@
       const bldgConfidence = document.getElementById('bldgConfidence');
       if (bldgConfidence) bldgConfidence.textContent = '96.4%';
 
-      // Populate Cameras List Grid
+      // Populate Cameras List Grid (DOM-safe, zero innerHTML)
       const camerasListGrid = document.getElementById('camerasListGrid');
       if (camerasListGrid) {
-        camerasListGrid.innerHTML = syntheticNodes.filter(n => n.isCamera).map(cam => `
-          <div class="glass-card" style="padding: 1rem; border-color: rgba(255, 23, 68, 0.3);">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.5rem;">
-              <span style="color:#ff1744; font-weight:700; font-size:0.82rem;">📷 ${cam.ssid}</span>
-              <span style="color:#64748b; font-size:0.7rem; font-family:monospace;">${cam.bssid}</span>
-            </div>
-            <div style="font-size:0.75rem; color:#94a3b8; line-height:1.4;">
-              Estimated Distance: <strong style="color:#00e5ff;">${cam.dist}m</strong> · Signal: <strong style="color:#f59e0b;">${cam.rssi} dBm</strong><br/>
-              Frequency: <strong>${cam.freq} MHz</strong> · Wall Attenuation: <strong>+4.2 dB Demising</strong>
-            </div>
-          </div>
-        `).join('');
+        camerasListGrid.textContent = '';
+        syntheticNodes.filter(n => n.isCamera).forEach(cam => {
+          const card = document.createElement('div');
+          card.className = 'cam-device-card';
+
+          const hdr = document.createElement('div');
+          hdr.className = 'cam-card-header';
+          const brandSpan = document.createElement('span');
+          brandSpan.className = 'cam-brand-badge';
+          brandSpan.textContent = `CAM // ${cam.ssid}`;
+          const bssidSpan = document.createElement('span');
+          bssidSpan.className = 'cam-threat-badge';
+          bssidSpan.textContent = cam.bssid;
+          hdr.appendChild(brandSpan);
+          hdr.appendChild(bssidSpan);
+          card.appendChild(hdr);
+
+          const row1 = document.createElement('div');
+          row1.className = 'cam-metrics-row';
+          const dSpan = document.createElement('span');
+          dSpan.textContent = `Distance: ${cam.dist}m · Signal: ${cam.rssi} dBm`;
+          row1.appendChild(dSpan);
+          card.appendChild(row1);
+
+          const row2 = document.createElement('div');
+          row2.className = 'cam-metrics-row';
+          const fSpan = document.createElement('span');
+          fSpan.textContent = `Freq: ${cam.freq} MHz · Wall Attenuation: +4.2 dB`;
+          row2.appendChild(fSpan);
+          card.appendChild(row2);
+
+          camerasListGrid.appendChild(card);
+        });
       }
 
       // Micro-Doppler updates
@@ -438,7 +459,7 @@
 
       // Export forensic dossier
       const report = {
-        system: 'Anderson Security Sentinel v2.4',
+        system: 'Anderson Security Sentinel v2.6.0',
         timestamp: new Date().toISOString(),
         operator: 'Mr. Anderson',
         enrolledFaces: enrolledFaces,

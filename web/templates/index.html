@@ -1,12 +1,36 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ANDERSON SENTINEL // Autonomous Laptop Security</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <title>Anderson Security Sentinel v2.6.0 // Biometric &amp; RF Perimeter Defense</title>
+  <meta name="description" content="Local loopback biometric workstation perimeter daemon with OpenCV YuNet/SFace facial recognition, 802.11 Wi-Fi VRTI RF tomography, USB/BLE tripwire guard, SHA-256 dossiers, and 4-tool stdio MCP.">
+  <meta property="og:title" content="Anderson Security Sentinel v2.6.0 // Biometric &amp; RF Perimeter Defense">
+  <meta property="og:description" content="Local loopback biometric workstation perimeter daemon with Wi-Fi VRTI RF tomography, USB/BLE tripwire, SHA-256 dossiers, and 4-tool stdio MCP.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://anderson-security-sentinel.netlify.app/">
+  <meta property="og:image" content="https://anderson-security-sentinel.netlify.app/assets/banner.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@1nc0gn30">
+  <meta name="twitter:creator" content="@1nc0gn30">
+  <meta name="twitter:title" content="Anderson Security Sentinel v2.6.0">
+  <meta name="twitter:description" content="Biometric facial perimeter, Wi-Fi VRTI RF tomography, USB/BLE tripwire, and SHA-256 forensic dossiers.">
+  <meta name="twitter:image" content="https://anderson-security-sentinel.netlify.app/assets/banner.png">
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var qTheme = params.get('theme');
+      var stored = null;
+      try { stored = localStorage.getItem('anderson-theme'); } catch (e) {}
+      var sysLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = (qTheme === 'light' || qTheme === 'dark') ? qTheme : (stored === 'light' || stored === 'dark' ? stored : (sysLight ? 'light' : 'dark'));
+      document.documentElement.setAttribute('data-theme', theme);
+      var embedded = params.get('embed') === '1' || (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
+      if (embedded) {
+        document.documentElement.setAttribute('data-embed', '1');
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="/static/css/style.css">
   <link rel="icon" type="image/svg+xml" href="/favicon.ico">
   <!-- Schema.org JSON-LD AEO/SEO Graph -->
@@ -15,16 +39,23 @@
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "WebApplication",
+        "@type": ["WebApplication", "SoftwareApplication"],
         "name": "Anderson Security Sentinel",
-        "url": "https://anderson-security-sentinel.netlify.app",
+        "softwareVersion": "2.6.0",
+        "url": "https://anderson-security-sentinel.netlify.app/",
         "applicationCategory": "SecurityApplication",
         "operatingSystem": "Linux, macOS, Windows & ZothOS Bare Metal",
-        "description": "Autonomous biometric perimeter defense, facial recognition tripwire, and RF tomography sentinel.",
+        "description": "Local loopback biometric perimeter defense daemon combining OpenCV YuNet/SFace facial recognition, 802.11 Wi-Fi VRTI RF tomography, USB/BLE tripwire protection, and SHA-256 forensic dossiers.",
         "creator": {
           "@type": "Person",
-          "name": "1nc0gn30",
-          "url": "https://nullai.tech"
+          "name": "Neal Frazier",
+          "alternateName": "1nc0gn30",
+          "url": "https://nealfrazier.tech",
+          "affiliation": {
+            "@type": "Organization",
+            "name": "Neal Frazier Tech",
+            "url": "https://nullai.tech"
+          }
         },
         "offers": {
           "@type": "Offer",
@@ -33,7 +64,8 @@
           "availability": "https://schema.org/InStock",
           "seller": {
             "@type": "Organization",
-            "name": "1nc0gn30 • NullAI"
+            "name": "Neal Frazier Tech",
+            "url": "https://nullai.tech"
           }
         }
       },
@@ -45,15 +77,15 @@
             "name": "What is Anderson Security Sentinel?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Anderson Security Sentinel is an autonomous biometric workstation security daemon combining neural facial recognition, USB tripwire monitoring, WiFi RF scanning, and thermal visualization."
+              "text": "Anderson Security Sentinel is a local loopback (127.0.0.1:8103) biometric and RF workstation perimeter daemon combining YuNet/SFace facial recognition, 802.11 Wi-Fi VRTI tomography, sysfs USB tripwire monitoring, BlueZ BLE proximity radar, SHA-256 forensic dossiers, and a 4-tool stdio MCP server."
             }
           },
           {
             "@type": "Question",
-            "name": "Is Anderson Sentinel free to use?",
+            "name": "Is Anderson Security Sentinel free and private?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes, Anderson Security Sentinel is 100% free and open-access with zero paywalls. Voluntary contributions can be made via Stripe Coffee or Solana tip address."
+              "text": "Yes. Anderson Security Sentinel is 100% free and open-access with zero paywalls and zero cloud egress. Optional support is accepted via Buy Us a Coffee (Stripe) or Solana tip."
             }
           }
         ]
@@ -61,55 +93,16 @@
     ]
   }
   </script>
-  <style>
-    .sovereign-support-bar {
-      background: linear-gradient(90deg, rgba(0,255,136,0.12), rgba(212,175,55,0.16));
-      border-bottom: 1px solid rgba(212,175,55,0.3);
-      padding: 8px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      font-size: 11px;
-      font-family: 'JetBrains Mono', monospace;
-      position: relative;
-      z-index: 1000;
-    }
-    .btn-sovereign-gold {
-      background: #D4AF37;
-      color: #08080B;
-      padding: 5px 12px;
-      border-radius: 4px;
-      font-weight: 800;
-      text-decoration: none;
-      font-size: 11px;
-    }
-    .btn-sovereign-gold:hover { background: #F5E6AB; }
-    .btn-sovereign-sol {
-      background: rgba(20,241,149,0.12);
-      color: #14F195;
-      border: 1px solid rgba(20,241,149,0.4);
-      padding: 5px 12px;
-      border-radius: 4px;
-      font-weight: 800;
-      text-decoration: none;
-      font-size: 11px;
-      cursor: pointer;
-    }
-    .btn-sovereign-sol:hover { background: rgba(20,241,149,0.2); }
-  </style>
 </head>
 <body>
-  <div class="matrix-grid-bg"></div>
-  <div class="scanlines"></div>
+  <div class="matrix-grid-bg" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
 
-  <!-- Sovereign Support Bar -->
-  <div class="sovereign-support-bar">
-    <span style="color:#00ff88;font-weight:800;">✦ 100% FREE &amp; OPEN ACCESS · ZERO PAYWALLS · LOCAL DAEMON :8103</span>
-    <a class="btn-sovereign-gold" href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer">☕ Buy Us a Coffee (Stripe)</a>
-    <a class="btn-sovereign-sol" href="solana:GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" onclick="if(navigator.clipboard){navigator.clipboard.writeText('GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK');this.textContent='✓ Copied GG2eQb...dXoK!';}">◎ Solana Tip (GG2e...dXoK)</a>
-    <a class="btn-sovereign-gold" href="http://127.0.0.1:3000/tools/anderson-security-sentinel" style="background:#00ff88;color:#030712;">Open Zoth Studio God-Mode ↗</a>
+  <!-- Sovereign Top Utility Ribbon (hidden inside Studio iframe / ?embed=1) -->
+  <div class="sovereign-support-bar" id="sovereignTopBar">
+    <span class="ribbon-status">✦ 100% FREE &amp; OPEN ACCESS · ZERO-EGRESS LOCAL DAEMON :8103</span>
+    <a class="btn-ribbon-link" href="/docs">Offline OpenAPI /docs</a>
+    <a class="btn-ribbon-link accent studio-external-link" href="http://127.0.0.1:3000/tools/anderson-security-sentinel">Open Zoth Studio Deck ↗</a>
   </div>
 
   <!-- Header -->
@@ -118,7 +111,7 @@
       <div class="status-pulse active" id="headerPulse"></div>
       <div class="brand-text">
         <h1>ANDERSON <span>SENTINEL</span></h1>
-        <p class="subtitle">v2.4 // AI FACE RECOGNITION & BIOMETRIC PERIMETER</p>
+        <p class="subtitle">v2.6.0 // BIOMETRIC &amp; RF PERIMETER DEFENSE (:8103)</p>
       </div>
     </div>
 
@@ -136,56 +129,57 @@
         <span class="value" id="defconVal">5 [CLEAR]</span>
       </div>
       <div class="badge-status armed" id="systemStateBadge">ARMED</div>
+      <button type="button" class="btn-theme-toggle" id="btnThemeToggle" aria-label="Toggle Light and Dark Theme">☀ LIGHT</button>
     </div>
   </header>
 
   <!-- Intruder Alert Flasher Banner (hidden by default) -->
-  <div class="alert-banner" id="intruderAlertBanner">
-    <div class="alert-icon">⚠️</div>
+  <div class="alert-banner" id="intruderAlertBanner" role="alert">
+    <div class="alert-icon" aria-hidden="true">⚠</div>
     <div class="alert-text">
       <strong>SECURITY BREACH DETECTED:</strong> UNAUTHORIZED TARGET SPOTTED AT CONSOLE. DISPATCHING VOCAL WARNING...
     </div>
   </div>
 
   <main class="dashboard-grid">
-    <!-- Center/Left: Live Video Stream & HUD -->
+    <!-- Left Column: Live Video Stream, RF Radar & Hardware -->
     <section class="feed-section">
       <div class="glass-card video-card">
         <div class="card-header">
           <div class="header-tag">
-            <span class="dot live"></span> LIVE CAMERA OPTICS // DEV/VIDEO0
+            <span class="dot live"></span> LIVE CAMERA OPTICS // LOOPBACK STREAM
           </div>
           <div class="hud-controls flex-gap">
             <div class="optics-mode-buttons">
-              <button class="btn-xs active" id="btnOpticsNormal">OPTICAL</button>
-              <button class="btn-xs" id="btnOpticsThermal">THERMAL FLIR</button>
-              <button class="btn-xs" id="btnOpticsPredator">PREDATOR</button>
+              <button type="button" class="btn-xs active" id="btnOpticsNormal">OPTICAL</button>
+              <button type="button" class="btn-xs" id="btnOpticsThermal">THERMAL FLIR</button>
+              <button type="button" class="btn-xs" id="btnOpticsPredator">PREDATOR</button>
             </div>
-            <button class="btn-xs" id="btnToggleHud">HUD: ON</button>
+            <button type="button" class="btn-xs" id="btnToggleHud">HUD: ON</button>
           </div>
         </div>
 
         <div class="stream-container">
-          <img src="/video_feed" id="videoFeed" alt="Anderson Sentinel Live Video Stream">
-          <div class="hud-reticle"></div>
-          <div class="hud-corner top-left"></div>
-          <div class="hud-corner top-right"></div>
-          <div class="hud-corner bottom-left"></div>
-          <div class="hud-corner bottom-right"></div>
+          <img src="/video_feed" id="videoFeed" alt="Anderson Security Sentinel live optical and biometric perimeter feed">
+          <div class="hud-reticle" aria-hidden="true"></div>
+          <div class="hud-corner top-left" aria-hidden="true"></div>
+          <div class="hud-corner top-right" aria-hidden="true"></div>
+          <div class="hud-corner bottom-left" aria-hidden="true"></div>
+          <div class="hud-corner bottom-right" aria-hidden="true"></div>
           <div class="hud-watermark">NULLAI BIOMETRIC CORE</div>
         </div>
 
         <!-- Stream Action Bar -->
         <div class="stream-action-bar">
-          <button class="btn-primary" id="btnEnroll">
-            <span class="icon">👤</span> ENROLL MY FACE (MR. ANDERSON)
+          <button type="button" class="btn-primary" id="btnEnroll">
+            <span class="icon" aria-hidden="true">✦</span> ENROLL OPERATOR FACE
           </button>
-          <button class="btn-secondary" id="btnClearFaces">
-            <span class="icon">🗑️</span> CLEAR TEMPLATES
+          <button type="button" class="btn-secondary" id="btnClearFaces">
+            <span class="icon" aria-hidden="true">✕</span> CLEAR TEMPLATES
           </button>
           <div class="arm-switch-container">
             <span class="switch-label">PERIMETER:</span>
-            <button class="btn-arm armed" id="btnToggleArm">ARMED</button>
+            <button type="button" class="btn-arm armed" id="btnToggleArm">ARMED</button>
           </div>
         </div>
 
@@ -195,7 +189,7 @@
             <span class="waveform-label">BIOMETRIC SIGNAL TELEMETRY // LIVENESS RADAR</span>
             <span class="waveform-metric" id="waveformMetric">SIGNAL: NOMINAL</span>
           </div>
-          <canvas id="waveformCanvas" width="800" height="36"></canvas>
+          <canvas id="waveformCanvas" width="800" height="36" aria-label="Biometric liveness waveform canvas"></canvas>
         </div>
       </div>
 
@@ -203,43 +197,43 @@
       <div class="glass-card wifi-xray-card">
         <div class="card-header">
           <div class="header-tag">
-            <span class="dot cyan"></span> WIFI X-RAY SPATIAL RADAR // THROUGH-WALL RF TOMOGRAPHY
+            <span class="dot cyan"></span> WIFI X-RAY SPATIAL RADAR // RF TOMOGRAPHY
             <span class="badge-camera-tag" id="camTagBadge"><span class="cam-dot"></span> <span id="camCountVal">0</span> CAMS DETECTED</span>
           </div>
           <div class="hud-controls flex-gap">
             <div class="view-mode-buttons">
-              <button class="btn-xs active" id="btnRadarTopDown">RADAR</button>
-              <button class="btn-xs" id="btnRadarIso">2.5D ISO</button>
-              <button class="btn-xs" id="btnRadar3D">3D ORBIT</button>
-              <button class="btn-xs" id="btnRadarBuilding">BUILDING</button>
-              <button class="btn-xs" id="btnRadarHeatmap">HEATMAP</button>
+              <button type="button" class="btn-xs active" id="btnRadarTopDown">RADAR</button>
+              <button type="button" class="btn-xs" id="btnRadarIso">2.5D ISO</button>
+              <button type="button" class="btn-xs" id="btnRadar3D">3D ORBIT</button>
+              <button type="button" class="btn-xs" id="btnRadarBuilding">BUILDING</button>
+              <button type="button" class="btn-xs" id="btnRadarHeatmap">HEATMAP</button>
             </div>
             <div class="band-filter-buttons">
-              <button class="btn-xs active" id="btnFilterAll">ALL</button>
-              <button class="btn-xs" id="btnFilter24">2.4G</button>
-              <button class="btn-xs" id="btnFilter5">5G</button>
+              <button type="button" class="btn-xs active" id="btnFilterAll">ALL</button>
+              <button type="button" class="btn-xs" id="btnFilter24">2.4G</button>
+              <button type="button" class="btn-xs" id="btnFilter5">5G</button>
             </div>
-            <button class="btn-xs active" id="btnToggleOpsec" title="OPSEC Privacy Mode: Masks SSIDs and MACs from public view">🛡️ OPSEC: ON</button>
-            <button class="btn-xs btn-scan" id="btnForceScan">SCAN NOW</button>
+            <button type="button" class="btn-xs active" id="btnToggleOpsec" title="OPSEC Privacy Mode: Masks SSIDs and MACs from public view">OPSEC: ON</button>
+            <button type="button" class="btn-xs btn-scan" id="btnForceScan">SCAN NOW</button>
           </div>
         </div>
 
         <!-- Real-time Through-Wall Disturbance Alert Banner -->
         <div class="rf-disturbance-banner" id="rfDisturbanceAlert">
-          <div class="rf-alert-icon">⚡</div>
-          <div class="rf-alert-text">THROUGH-WALL MOTION DETECTED IN ADJACENT ROOM</div>
+          <div class="rf-alert-icon" aria-hidden="true">⚡</div>
+          <div class="rf-alert-text">THROUGH-WALL MOTION DETECTED IN ADJACENT SPACE</div>
         </div>
 
         <!-- Radar Canvas Wrapper -->
         <div class="radar-canvas-container">
-          <canvas id="wifiRadarCanvas"></canvas>
-          <div class="radar-corner top-left"></div>
-          <div class="radar-corner top-right"></div>
-          <div class="radar-corner bottom-left"></div>
-          <div class="radar-corner bottom-right"></div>
+          <canvas id="wifiRadarCanvas" aria-label="Wi-Fi X-Ray RF spatial tomography radar"></canvas>
+          <div class="radar-corner top-left" aria-hidden="true"></div>
+          <div class="radar-corner top-right" aria-hidden="true"></div>
+          <div class="radar-corner bottom-left" aria-hidden="true"></div>
+          <div class="radar-corner bottom-right" aria-hidden="true"></div>
         </div>
 
-        <!-- RF Metrics Bar: Tier 1 (Topology) -->
+        <!-- RF Metrics Bar: Tier 1 -->
         <div class="rf-metrics-bar">
           <div class="rf-metric">
             <span class="rf-label">AMBIENT NODES</span>
@@ -264,7 +258,7 @@
           </div>
         </div>
 
-        <!-- RF Metrics Bar: Tier 2 (VRTI Tomography & Target Tracker Deck) -->
+        <!-- RF Metrics Bar: Tier 2 -->
         <div class="rf-metrics-bar sub">
           <div class="rf-metric highlight-cyan">
             <span class="rf-label">THROUGH-WALL TARGET</span>
@@ -289,13 +283,13 @@
       <div class="glass-card rf-inspector-card">
         <div class="card-header">
           <div class="header-tag">
-            <span class="dot green"></span> RF SPECTRUM & SURVEILLANCE TELEMETRY DECK
+            <span class="dot green"></span> RF SPECTRUM &amp; SURVEILLANCE TELEMETRY DECK
           </div>
           <div class="hud-controls flex-gap">
             <div class="inspector-tabs">
-              <button class="btn-xs active" id="btnTabCameras">📷 SURVEILLANCE CAMERAS (<span id="camTabCount">0</span>)</button>
-              <button class="btn-xs" id="btnTabBuilding">🏛️ BUILDING ARCHITECTURE</button>
-              <button class="btn-xs" id="btnTabRfFacts">📡 REAL RF FACTS & SPECTRUM</button>
+              <button type="button" class="btn-xs active" id="btnTabCameras">CAMERAS (<span id="camTabCount">0</span>)</button>
+              <button type="button" class="btn-xs" id="btnTabBuilding">BUILDING</button>
+              <button type="button" class="btn-xs" id="btnTabRfFacts">RF FACTS</button>
             </div>
           </div>
         </div>
@@ -321,7 +315,7 @@
           </div>
         </div>
 
-        <!-- Panel 2: Building Architecture & Floorplan Dimensions -->
+        <!-- Panel 2: Building Architecture -->
         <div class="inspector-panel" id="panelBuilding" style="display: none;">
           <div class="building-hero-grid">
             <div class="bldg-stat-card">
@@ -347,7 +341,7 @@
           </div>
           <div class="bldg-details-bar">
             <div class="bldg-physics-note">
-              <strong>MICROWAVE ATTENUATION PHYSICS:</strong> 
+              <strong>MICROWAVE ATTENUATION PHYSICS:</strong>
               <span>Excess Wall Loss = (RSSI<sub>2.4GHz</sub> - RSSI<sub>5GHz</sub>) - 7.6 dB. Drywall partitions estimated at ~3.2 dB per wall, reinforced concrete at ~8.5 dB.</span>
             </div>
           </div>
@@ -356,7 +350,7 @@
         <!-- Panel 3: Real RF Facts & Spectrum Table -->
         <div class="inspector-panel" id="panelRfFacts" style="display: none;">
           <div class="rf-facts-filter-bar">
-            <input type="text" class="cyber-input rf-search" id="rfFactsSearch" placeholder="Filter by SSID, Hardware Vendor, or BSSID...">
+            <input type="text" class="cyber-input rf-search" id="rfFactsSearch" aria-label="Filter RF spectrum table" placeholder="Filter by SSID, Hardware Vendor, or BSSID...">
             <span class="rf-table-count" id="rfTableCount">0 NODES</span>
           </div>
           <div class="rf-facts-table-wrap">
@@ -382,29 +376,29 @@
         </div>
       </div>
 
-      <!-- Hardware Defense Bar (USB Tripwire & BLE Phone Proximity) -->
+      <!-- Hardware Defense Bar -->
       <div class="glass-card hw-defense-card">
         <div class="card-header">
           <div class="header-tag">
-            <span class="dot violet"></span> HARDWARE PERIMETER // USB TRIPWIRE & BLE PROXIMITY
+            <span class="dot violet"></span> HARDWARE PERIMETER // USB TRIPWIRE &amp; BLE PROXIMITY
           </div>
         </div>
         <div class="hw-defense-grid">
           <div class="hw-node-card">
             <div class="hw-node-header">
               <span class="hw-title">USB HARDWARE TRIPWIRE</span>
-              <button class="btn-xs" id="btnRecalibrateUsb">RE-BASELINE</button>
+              <button type="button" class="btn-xs" id="btnRecalibrateUsb">RE-BASELINE</button>
             </div>
-            <div class="hw-val" id="usbGuardVal">5 TRUSTED NODES [DEFCON 5 SECURE]</div>
-            <small class="hw-subtext">Instant Defcon 1 lockdown upon rogue BadUSB / drive insertion.</small>
+            <div class="hw-val" id="usbGuardVal">SYNCING SYSFS BASELINE...</div>
+            <small class="hw-subtext">Instant lockdown upon unauthorized BadUSB / HID insertion.</small>
           </div>
           <div class="hw-node-card">
             <div class="hw-node-header">
               <span class="hw-title">BLE OPERATOR BEACON</span>
-              <span class="badge-tag-mini" id="bleStatusBadge">TRACKING</span>
+              <span class="badge-tag-mini" id="bleStatusBadge">STANDBY</span>
             </div>
-            <div class="hw-val" id="bleGuardVal">PIXEL 10 PRO [PROXIMITY ~1.2M]</div>
-            <small class="hw-subtext">Cryptographic presence assurance via phone Bluetooth beacon.</small>
+            <div class="hw-val" id="bleGuardVal">NO TRUSTED BEACON CONFIGURED</div>
+            <small class="hw-subtext">Configure trusted_bluetooth_macs in settings for proximity verification.</small>
           </div>
         </div>
       </div>
@@ -417,20 +411,20 @@
           </div>
         </div>
         <div class="voice-buttons-grid three-col">
-          <button class="btn-test-voice welcome" id="btnTestWelcome">
+          <button type="button" class="btn-test-voice welcome" id="btnTestWelcome">
             <div class="voice-badge">AUTHORIZED GREETING</div>
             <div class="voice-text">"Welcome back, Mr. Anderson."</div>
             <span class="btn-subtext">Trigger Welcome Line</span>
           </button>
-          <button class="btn-test-voice intruder" id="btnTestIntruder">
-            <div class="voice-badge alert">INTRUDER REPELLER</div>
-            <div class="voice-text">"I would back the fuck away from my laptop lol."</div>
-            <span class="btn-subtext">Trigger Hostile Line</span>
+          <button type="button" class="btn-test-voice intruder" id="btnTestIntruder">
+            <div class="voice-badge alert">INTRUDER DETERRENT</div>
+            <div class="voice-text">"Security alert. Unauthorized presence detected. Perimeter logging active."</div>
+            <span class="btn-subtext">Trigger Deterrent Line</span>
           </button>
-          <button class="btn-test-voice shoulder" id="btnTestShoulder">
-            <div class="voice-badge warning">SHOULDER SURFER REPELLER</div>
+          <button type="button" class="btn-test-voice shoulder" id="btnTestShoulder">
+            <div class="voice-badge warning">SHOULDER SURFER ALERT</div>
             <div class="voice-text">"Warning. Someone is looking over your shoulder."</div>
-            <span class="btn-subtext">Trigger Peeping Tom Alert</span>
+            <span class="btn-subtext">Trigger Shoulder Alert</span>
           </button>
         </div>
       </div>
@@ -445,14 +439,12 @@
             <span class="dot"></span> SECURITY TELEMETRY FEED
           </div>
           <div class="hud-controls flex-gap">
-            <a href="/api/export_dossier_html" target="_blank" class="btn-xs highlight" id="btnLegalDossier">LEGAL DOSSIER (PDF)</a>
-            <button class="btn-xs" id="btnExportAudit">JSON AUDIT</button>
+            <a href="/api/export_dossier_html" target="_blank" rel="noopener noreferrer" class="btn-xs highlight" id="btnLegalDossier">HTML DOSSIER</a>
+            <button type="button" class="btn-xs" id="btnExportAudit">JSON AUDIT</button>
             <span class="log-count" id="logCount">0 EVENTS</span>
           </div>
         </div>
-        <div class="console-box" id="consoleBox">
-          <!-- Real-time logs appear here -->
-        </div>
+        <div class="console-box" id="consoleBox"></div>
       </div>
 
       <!-- Intruder Gallery -->
@@ -461,7 +453,7 @@
           <div class="header-tag">
             <span class="dot alert"></span> INTRUDER FORENSIC LOG
           </div>
-          <button class="btn-xs" id="btnRefreshSnaps">REFRESH</button>
+          <button type="button" class="btn-xs" id="btnRefreshSnaps">REFRESH</button>
         </div>
         <div class="snaps-grid" id="snapsGrid">
           <div class="empty-state">No breach snapshots recorded. Perimeter secure.</div>
@@ -472,46 +464,46 @@
       <div class="glass-card tuning-card">
         <div class="card-header">
           <div class="header-tag">
-            <span class="dot"></span> RADAR TUNING & THRESHOLDS
+            <span class="dot"></span> RADAR TUNING &amp; THRESHOLDS
           </div>
         </div>
         <div class="tuning-form">
           <div class="control-row">
-            <label>Cosine Similarity Threshold: <span id="threshVal">0.36</span></label>
+            <label for="similarityThreshold">Cosine Similarity Threshold: <span id="threshVal">0.36</span></label>
             <input type="range" id="similarityThreshold" min="0.25" max="0.65" step="0.01" value="0.36">
             <small>Lower = more lenient, Higher = stricter matching.</small>
           </div>
 
           <div class="control-row">
-            <label>Welcome Cooldown: <span id="welcomeCdVal">18s</span></label>
+            <label for="welcomeCooldown">Welcome Cooldown: <span id="welcomeCdVal">18s</span></label>
             <input type="range" id="welcomeCooldown" min="5" max="60" step="1" value="18">
           </div>
 
           <div class="control-row">
-            <label>Intruder Warning Cooldown: <span id="intruderCdVal">7s</span></label>
+            <label for="intruderCooldown">Intruder Warning Cooldown: <span id="intruderCdVal">7s</span></label>
             <input type="range" id="intruderCooldown" min="3" max="30" step="1" value="7">
           </div>
 
           <div class="control-row">
-            <label>Walk-Away Absence Lock: <span id="walkAwayCdVal">Off</span></label>
+            <label for="walkAwayLock">Walk-Away Absence Lock: <span id="walkAwayCdVal">Off</span></label>
             <input type="range" id="walkAwayLock" min="0" max="60" step="5" value="0">
             <small>Auto-locks terminal when you step away from the laptop.</small>
           </div>
 
           <div class="control-row">
-            <label>Speech Engine</label>
+            <label for="ttsEngine">Speech Engine</label>
             <select id="ttsEngine" class="cyber-select">
-              <option value="edge">Edge Neural TTS (Agent Smith Deep Tone)</option>
-              <option value="espeak">eSpeak-NG (Local Offline Cyber Tone)</option>
+              <option value="edge">Edge Neural TTS (Christopher Neural)</option>
+              <option value="espeak">eSpeak-NG (100% Local Offline)</option>
             </select>
           </div>
 
           <div class="control-row">
             <label class="toggle-label-wrap">
               <input type="checkbox" id="shoulderSurferAlert" class="cyber-checkbox" checked>
-              <span>Shoulder-Surfing / Peeping Tom Detection</span>
+              <span>Shoulder-Surfing Detection</span>
             </label>
-            <small>Alerts if someone looks over your shoulder while you work.</small>
+            <small>Alerts if a secondary face looks over your shoulder.</small>
           </div>
 
           <div class="control-row">
@@ -519,7 +511,7 @@
               <input type="checkbox" id="autoLockdown" class="cyber-checkbox">
               <span>Auto-Lock Screen on Breach</span>
             </label>
-            <small>Locks Linux desktop session instantly when stranger face spotted.</small>
+            <small>Locks Linux desktop session when an unauthorized face is spotted.</small>
           </div>
 
           <div class="control-row">
@@ -532,7 +524,7 @@
           <div class="control-row">
             <label class="toggle-label-wrap">
               <input type="checkbox" id="playSoundEffects" class="cyber-checkbox" checked>
-              <span>Tactical SFX (Matrix Chimes, Claxon & Sonar)</span>
+              <span>Tactical SFX (Chimes, Claxon &amp; Sonar)</span>
             </label>
           </div>
 
@@ -541,7 +533,7 @@
               <input type="checkbox" id="wifiXrayEnabled" class="cyber-checkbox" checked>
               <span>WiFi X-Ray RF Tomography Daemon</span>
             </label>
-            <small>Active 802.11 ambient scan & spatial room mapping.</small>
+            <small>Active 802.11 ambient scan &amp; spatial room mapping.</small>
           </div>
 
           <div class="control-row">
@@ -553,7 +545,7 @@
           </div>
 
           <div class="control-row">
-            <label>RF Scan Interval: <span id="wifiScanIntervalVal">3.0s</span></label>
+            <label for="wifiScanInterval">RF Scan Interval: <span id="wifiScanIntervalVal">3.0s</span></label>
             <input type="range" id="wifiScanInterval" min="1.5" max="8.0" step="0.5" value="3.0">
           </div>
 
@@ -565,19 +557,25 @@
           </div>
 
           <div class="control-row">
-            <label>Discord / Webhook Notification URL</label>
+            <label for="webhookUrl">HTTPS Webhook Notification URL</label>
             <input type="url" id="webhookUrl" class="cyber-input" placeholder="https://discord.com/api/webhooks/...">
-            <small>Dispatches incident photos to your phone on breach.</small>
+            <small>Public HTTPS endpoints only (loopback/RFC1918/metadata blocked).</small>
           </div>
 
-          <button class="btn-secondary full-width" id="btnSaveSettings">SAVE CONFIGURATION</button>
+          <button type="button" class="btn-secondary full-width" id="btnSaveSettings">SAVE CONFIGURATION</button>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="cyber-footer">
-    <p>Engineered by <strong>Neal Frazier Tech</strong> (<a href="https://github.com/1nc0gn30" target="_blank" rel="noopener noreferrer" style="color:#D4AF37;">@1nc0gn30</a>) • <a href="https://nullai.tech" target="_blank" rel="noopener noreferrer" style="color:#38BDF8;">NullAI Platform</a> • <a href="https://github.com/1nc0gn30/anderson-security-sentinel" target="_blank" rel="noopener noreferrer" style="color:#94A3B8;">GitHub Repo</a> • <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer" style="color:#FACC15;font-weight:700;">☕ Buy Us a Coffee</a> • <a href="solana:GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" style="color:#14F195;font-weight:700;">◎ Solana Tip: GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK</a></p>
+  <footer class="cyber-footer" id="sovereignFooter">
+    <p class="footer-row">
+      <span>Engineered by <strong>Neal Frazier Tech</strong> (<a href="https://github.com/1nc0gn30" target="_blank" rel="noopener noreferrer">@1nc0gn30</a>) • <a href="https://nullai.tech" target="_blank" rel="noopener noreferrer">NullAI Platform</a> • <a href="https://github.com/1nc0gn30/anderson-security-sentinel" target="_blank" rel="noopener noreferrer">GitHub Repo</a></span>
+    </p>
+    <div class="footer-support-row">
+      <a class="btn-sovereign-gold" href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer">☕ Buy Us a Coffee</a>
+      <a class="btn-sovereign-sol" id="btnSolanaTip" href="solana:GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK">◎ Solana Tip: GG2e...dXoK</a>
+    </div>
   </footer>
 
   <script src="/static/js/matrix_rain.js"></script>

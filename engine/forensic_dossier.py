@@ -5,11 +5,20 @@ RF electromagnetic environment snapshots, USB hardware inventory, and incident t
 """
 
 import os
+import re
+import html
 import time
 import json
 import hashlib
 from pathlib import Path
 from datetime import datetime
+
+SENTINEL_VERSION = "2.6.0"
+
+
+def _esc(val) -> str:
+    return html.escape(str(val if val is not None else ""), quote=True)
+
 
 class ForensicDossierGenerator:
     def __init__(self, intruders_dir):
@@ -37,7 +46,15 @@ class ForensicDossierGenerator:
         # 1. Forensic Snapshots with SHA-256
         snapshots_data = []
         if self.intruders_dir.exists():
+            resolved_dir = self.intruders_dir.resolve()
             for f in sorted(self.intruders_dir.glob("*.jpg"), key=os.path.getmtime, reverse=True)[:30]:
+                if f.is_symlink() or not f.is_file():
+                    continue
+                try:
+                    if not f.resolve().is_relative_to(resolved_dir):
+                        continue
+                except Exception:
+                    continue
                 h = self._hash_file(f)
                 snapshots_data.append({
                     "filename": f.name,
@@ -62,8 +79,8 @@ class ForensicDossierGenerator:
             "dossier_id": f"AS-AUDIT-{epoch}",
             "generated_at": timestamp_str,
             "epoch_timestamp": epoch,
-            "sentinel_version": "2.5.0",
-            "operator": "1nc0gn30 (Mr. Anderson)",
+            "sentinel_version": SENTINEL_VERSION,
+            "operator": "Neal Frazier Tech (@1nc0gn30)",
             "system_state": {
                 "security_status": sentinel.security_status,
                 "armed": sentinel.settings.get("armed", True),
@@ -92,46 +109,72 @@ class ForensicDossierGenerator:
         dossier_data["cryptographic_seal"] = {
             "root_sha256": root_hash,
             "verification_status": "SEALED_AND_VERIFIED",
-            "signed_by": "Anderson Sentinel Autonomous Core"
+            "signed_by": f"Anderson Sentinel Autonomous Core v{SENTINEL_VERSION}"
         }
 
         return dossier_data
 
     def generate_html_report(self, dossier):
-        """Generate high-contrast avant-garde printable forensic report."""
+        """Generate high-contrast printable forensic report with strict HTML escaping."""
         seal = dossier.get("cryptographic_seal", {})
         custody = dossier.get("chain_of_custody", {})
         rf = dossier.get("rf_ambient_telemetry", {})
         hw = dossier.get("hardware_security", {})
+        sys_state = dossier.get("system_state", {})
         ledger = dossier.get("incident_ledger", [])
 
-        snap_rows = "".join(f"""
-          <tr>
-            <td><code>{s['filename']}</code></td>
-            <td><code>{s['sha256'][:16]}...{s['sha256'][-16:]}</code></td>
-            <td>{s['timestamp']}</td>
-            <td>{round(s['size_bytes']/1024, 1)} KB</td>
-          </tr>
-        """ for s in custody.get("snapshots", [])[:10])
+        snap_rows_list = []
+        for s in custody.get("snapshots", [])[:10]:
+            sha_str = str(s.get("sha256", ""))
+            short_sha = f"{sha_str[:16]}...{sha_str[-16:]}" if len(sha_str) >= 32 else sha_str
+            size_kb = round(float(s.get("size_bytes", 0)) / 1024, 1)
+            snap_rows_list.append(
+                f"<tr>"
+                f"<td><code>{_esc(s.get('filename', ''))}</code></td>"
+                f"<td><code>{_esc(short_sha)}</code></td>"
+                f"<td>{_esc(s.get('timestamp', ''))}</td>"
+                f"<td>{_esc(size_kb)} KB</td>"
+                f"</tr>"
+            )
+        snap_rows = "".join(snap_rows_list)
 
-        event_rows = "".join(f"""
-          <tr class="cat-{e['category'].lower()}">
-            <td>{e['timestamp']}</td>
-            <td><strong>[{e['category']}]</strong></td>
-            <td>{e['message']}</td>
-          </tr>
-        """ for e in ledger[:15])
+        event_rows_list = []
+        for e in ledger[:15]:
+            cat_raw = str(e.get("category", "SYSTEM"))
+            cat_css = re.sub(r"[^a-z0-9_-]", "", cat_raw.lower()) or "system"
+            event_rows_list.append(
+                f'<tr class="cat-{cat_css}">'
+                f"<td>{_esc(e.get('timestamp', ''))}</td>"
+                f"<td><strong>[{_esc(cat_raw)}]</strong></td>"
+                f"<td>{_esc(e.get('message', ''))}</td>"
+                f"</tr>"
+            )
+        event_rows = "".join(event_rows_list)
+
+        dossier_id = _esc(dossier.get("dossier_id", "AS-AUDIT"))
+        generated_at = _esc(dossier.get("generated_at", ""))
+        root_sha = _esc(seal.get("root_sha256", "UNSEALED"))
+        verify_status = _esc(seal.get("verification_status", "UNVERIFIED"))
+        signed_by = _esc(seal.get("signed_by", "Anderson Sentinel"))
+        operator = _esc(dossier.get("operator", "Operator"))
+        sec_status = _esc(sys_state.get("security_status", "UNKNOWN"))
+        enrolled_count = _esc(sys_state.get("enrolled_biometric_templates", 0))
+        total_beacons = _esc(rf.get("total_beacons", 0))
+        room_dims = _esc(rf.get("estimated_room_dimensions", "N/A"))
+        usb_trusted = _esc(hw.get("usb_subsystem", {}).get("trusted_count", 0))
+        total_snaps = _esc(custody.get("total_snapshots_certified", 0))
+        version = _esc(dossier.get("sentinel_version", SENTINEL_VERSION))
 
         return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>ANDERSON SENTINEL // FORENSIC DOSSIER {dossier['dossier_id']}</title>
+  <title>ANDERSON SENTINEL v{version} // FORENSIC DOSSIER {dossier_id}</title>
   <style>
     body {{
       background: #06090c;
       color: #e2e8f0;
-      font-family: 'Courier New', Courier, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       padding: 30px;
       line-height: 1.5;
     }}
@@ -188,9 +231,9 @@ class ForensicDossierGenerator:
   <div class="dossier-card">
     <div class="header">
       <div>
-        <h1>ANDERSON SENTINEL // FORENSIC DOSSIER</h1>
+        <h1>ANDERSON SENTINEL v{version} // FORENSIC DOSSIER</h1>
         <div>CLASSIFICATION: RESTRICTED // SOVEREIGN SECURITY AUDIT</div>
-        <div>RECORD ID: {dossier['dossier_id']} • GENERATED: {dossier['generated_at']}</div>
+        <div>RECORD ID: {dossier_id} • GENERATED: {generated_at}</div>
       </div>
       <div>
         <button class="print-btn" onclick="window.print()">PRINT / EXPORT PDF</button>
@@ -198,28 +241,28 @@ class ForensicDossierGenerator:
     </div>
 
     <div class="seal-box">
-      <strong>🔒 CRYPTOGRAPHIC CHAIN OF CUSTODY SEAL:</strong><br/>
-      <code>ROOT SHA-256: {seal.get('root_sha256', 'UNSEALED')}</code><br/>
-      <span>STATUS: {seal.get('verification_status')} • SIGNED BY: {seal.get('signed_by')}</span>
+      <strong>CRYPTOGRAPHIC CHAIN OF CUSTODY SEAL:</strong><br/>
+      <code>ROOT SHA-256: {root_sha}</code><br/>
+      <span>STATUS: {verify_status} • SIGNED BY: {signed_by}</span>
     </div>
 
     <div class="grid-2">
       <div class="panel">
         <h3>Primary Biometrics</h3>
-        <div>Operator: <strong>{dossier['operator']}</strong></div>
-        <div>Security State: <strong>{dossier['system_state']['security_status']}</strong></div>
-        <div>Enrolled Vectors: <strong>{dossier['system_state']['enrolled_biometric_templates']} Facial Templates</strong></div>
+        <div>Operator: <strong>{operator}</strong></div>
+        <div>Security State: <strong>{sec_status}</strong></div>
+        <div>Enrolled Vectors: <strong>{enrolled_count} Facial Templates</strong></div>
       </div>
       <div class="panel">
-        <h3>RF & Hardware Telemetry</h3>
-        <div>Ambient WiFi Beacons: <strong>{rf.get('total_beacons', 0)} Nodes</strong></div>
-        <div>Estimated Room Bounds: <strong>{rf.get('estimated_room_dimensions', 'N/A')}</strong></div>
-        <div>USB Trusted Nodes: <strong>{hw.get('usb_subsystem', {}).get('trusted_count', 0)} Peripherals</strong></div>
+        <h3>RF &amp; Hardware Telemetry</h3>
+        <div>Ambient WiFi Beacons: <strong>{total_beacons} Nodes</strong></div>
+        <div>Estimated Room Bounds: <strong>{room_dims}</strong></div>
+        <div>USB Trusted Nodes: <strong>{usb_trusted} Peripherals</strong></div>
       </div>
     </div>
 
     <div class="panel" style="margin-bottom: 20px;">
-      <h3>Certified Forensic Snapshots ({custody.get('total_snapshots_certified', 0)} Evidence Records)</h3>
+      <h3>Certified Forensic Snapshots ({total_snaps} Evidence Records)</h3>
       <table>
         <thead>
           <tr><th>Filename</th><th>SHA-256 Integrity Digest</th><th>Captured</th><th>Size</th></tr>

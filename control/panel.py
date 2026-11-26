@@ -161,10 +161,18 @@ def daemon_health(timeout: float = 1.5) -> dict | None:
 
 
 def daemon_post(path: str, timeout: float = 3.0) -> tuple[bool, str]:
+    headers = {
+        "Content-Type": "application/json",
+        "Origin": f"http://127.0.0.1:{DAEMON_PORT}",
+        "X-Sentinel-Action": "1",
+    }
+    token = os.environ.get("ANDERSON_API_TOKEN", "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(
         f"http://127.0.0.1:{DAEMON_PORT}{path}",
         data=b"{}",
-        headers={"Content-Type": "application/json"},
+        headers=headers,
         method="POST",
     )
     try:
@@ -436,45 +444,162 @@ ROUTES = {
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "AndersonControl/1.0"
+    server_version = "AndersonControl/2.6"
 
     def log_message(self, format, *args):  # noqa: A002 - stdlib signature
         return
 
-    def _send(self, body: bytes, ctype: str = "application/json", code: int = 200) -> None:
+    @staticmethod
+    def _is_loopback_host(host_header: str) -> bool:
+        if not host_header:
+            return False
+        raw = host_header.strip().lower()
+        if raw.startswith("["):
+            end = raw.find("]")
+            if end == -1 or raw[1:end] != "::1":
+                return False
+            rest = raw[end + 1:]
+            if not rest:
+                return True
+            return rest.startswith(":") and rest[1:].isdigit() and 1 <= int(rest[1:]) <= 65535
+        parts = raw.split(":")
+        if len(parts) > 2 or parts[0] not in ("localhost", "127.0.0.1"):
+            return False
+        if len(parts) == 1:
+            return True
+        return parts[1].isdigit() and 1 <= int(parts[1]) <= 65535
+
+    @staticmethod
+    def _parse_loopback_origin(val: str) -> str | None:
+        from urllib.parse import urlparse
+        if not val:
+            return None
+        try:
+            u = urlparse(val.strip())
+            if u.scheme not in ("http", "https") or u.username or u.password:
+                return None
+            host = (u.hostname or "").lower()
+            if host not in ("localhost", "127.0.0.1", "::1"):
+                return None
+            port = u.port
+            if port is not None and not (1 <= port <= 65535):
+                return None
+            hfmt = f"[{host}]" if ":" in host else host
+            netloc = f"{hfmt}:{port}" if port is not None else hfmt
+            if u.netloc.lower() != netloc:
+                return None
+            return f"{u.scheme}://{netloc}"
+        except ValueError:
+            return None
+
+    def _guard(self, is_post: bool = False) -> tuple[bool, str | None]:
+        host = self.headers.get("Host", "")
+        if not self._is_loopback_host(host):
+            self._send(b'{"detail":"Forbidden: disallowed Host header"}', code=403)
+            return False, None
+        origin = self.headers.get("Origin", "")
+        allowed_origin = None
+        if origin:
+            allowed_origin = self._parse_loopback_origin(origin)
+            if not allowed_origin:
+                self._send(b'{"detail":"Forbidden: disallowed Origin header"}', code=403)
+                return False, None
+        if is_post:
+            referer = self.headers.get("Referer", "")
+            if referer and not self._parse_loopback_origin(referer):
+                self._send(b'{"detail":"Forbidden: disallowed Referer header"}', code=403)
+                return False, None
+            ctype = self.headers.get("Content-Type", "").lower().split(";")[0].strip()
+            if ctype in ("text/plain", "application/x-www-form-urlencoded", "multipart/form-data"):
+                if not allowed_origin and not self.headers.get("X-Sentinel-Action"):
+                    self._send(b'{"detail":"Forbidden: cross-site simple POST rejected"}', code=403)
+                    return False, None
+            cl = self.headers.get("Content-Length", "")
+            if cl and cl.isdigit() and int(cl) > 131072:
+                self._send(b'{"detail":"Payload Too Large"}', code=413)
+                return False, None
+        return True, allowed_origin
+
+    def _send(self, body: bytes, ctype: str = "application/json", code: int = 200, allowed_origin: str | None = None) -> None:
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        self.send_header("Vary", "Origin")
+        if allowed_origin:
+            self.send_header("Access-Control-Allow-Origin", allowed_origin)
         self.end_headers()
         try:
             self.wfile.write(body)
         except OSError:
             pass
 
+    def do_OPTIONS(self):  # noqa: N802
+        ok, allowed_origin = self._guard(is_post=False)
+        if not ok:
+            return
+        self.send_response(204)
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        self.send_header("Vary", "Origin")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, HEAD, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Sentinel-Action")
+        if allowed_origin:
+            self.send_header("Access-Control-Allow-Origin", allowed_origin)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def do_HEAD(self):  # noqa: N802
+        ok, allowed_origin = self._guard(is_post=False)
+        if not ok:
+            return
+        route = self.path.split("?")[0]
+        if route == "/health":
+            self.send_response(200)
+            self.send_header("X-Frame-Options", "SAMEORIGIN")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+            self.send_header("Vary", "Origin")
+            if allowed_origin:
+                self.send_header("Access-Control-Allow-Origin", allowed_origin)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        self._send(b"", code=404, allowed_origin=allowed_origin)
+
     def do_GET(self):  # noqa: N802
+        ok, allowed_origin = self._guard(is_post=False)
+        if not ok:
+            return
         route = self.path.split("?")[0]
         if route in ("/", "/index.html"):
             try:
-                return self._send(UI_FILE.read_bytes(), "text/html; charset=utf-8")
+                return self._send(UI_FILE.read_bytes(), "text/html; charset=utf-8", allowed_origin=allowed_origin)
             except OSError:
-                return self._send(b"<h1>control/ui.html missing</h1>", "text/html; charset=utf-8", 500)
+                return self._send(b"<h1>control/ui.html missing</h1>", "text/html; charset=utf-8", 500, allowed_origin=allowed_origin)
         if route == "/api/state":
-            return self._send(json.dumps(snapshot()).encode())
+            return self._send(json.dumps(snapshot()).encode(), allowed_origin=allowed_origin)
         if route == "/health":
-            return self._send(json.dumps({"status": "ok", "panel": True, "controls_daemon_port": DAEMON_PORT}).encode())
+            return self._send(json.dumps({"status": "ok", "version": "2.6.0", "panel": True, "controls_daemon_port": DAEMON_PORT}).encode(), allowed_origin=allowed_origin)
         if route == "/favicon.ico":
-            return self._send(FAVICON, "image/svg+xml")
-        return self._send(b'{"error":"not found"}', code=404)
+            return self._send(FAVICON, "image/svg+xml", allowed_origin=allowed_origin)
+        return self._send(b'{"error":"not found"}', code=404, allowed_origin=allowed_origin)
 
     def do_POST(self):  # noqa: N802
+        ok, allowed_origin = self._guard(is_post=True)
+        if not ok:
+            return
         route = self.path.split("?")[0]
         action = ROUTES.get(route)
         if action is None:
-            return self._send(b'{"error":"not found"}', code=404)
+            return self._send(b'{"error":"not found"}', code=404, allowed_origin=allowed_origin)
         result = dict(action())
         result["state"] = snapshot()
-        return self._send(json.dumps(result).encode())
+        return self._send(json.dumps(result).encode(), allowed_origin=allowed_origin)
 
 
 def main(argv: list[str] | None = None) -> int:

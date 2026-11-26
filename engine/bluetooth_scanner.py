@@ -1,8 +1,8 @@
 """
 Anderson Sentinel // Bluetooth BLE Counter-Surveillance & Proximity Guard
 Monitors nearby Bluetooth Low Energy (BLE) beacons and mobile devices via bluetoothctl.
-Tracks owner phone proximity (Mr. Anderson's Pixel 10 Pro) for secondary cryptographic trust,
-and detects unauthorized rogue devices / Flipper Zero lingering in close range.
+Tracks configured owner beacon proximity for secondary cryptographic trust,
+and detects unauthorized rogue devices lingering in close range.
 """
 
 import re
@@ -12,15 +12,17 @@ import subprocess
 import threading
 from datetime import datetime
 
+
 class BluetoothPerimeterGuard:
     def __init__(self, scan_interval=6.0, trusted_macs=None):
-        self.scan_interval = scan_interval
-        self.trusted_macs = set(mac.upper() for mac in (trusted_macs or ["B0:D5:FB:C2:97:53"]))
+        self.scan_interval = max(1.0, float(scan_interval))
+        self.trusted_macs = set(mac.upper() for mac in (trusted_macs or []) if isinstance(mac, str) and mac.strip())
         self.running = False
         self.thread = None
         self.lock = threading.Lock()
+        self._stop_event = threading.Event()
 
-        self.devices = {} # MAC -> dict
+        self.devices = {}  # MAC -> dict
         self.owner_device_near = False
         self.last_scan_time = 0
         self.callbacks = []
@@ -50,21 +52,19 @@ class BluetoothPerimeterGuard:
         """Extract all discovered and paired devices from bluetoothctl."""
         devices = []
         try:
-            # Query devices
             cmd = ["/usr/bin/bluetoothctl", "devices"]
             res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=5.0)
             if res.returncode != 0:
                 return devices
 
             for line in res.stdout.strip().split("\n"):
-                # Line format: "Device B0:D5:FB:C2:97:53 Pixel 10 Pro"
+                # Line format: "Device AA:BB:CC:DD:EE:FF Operator Beacon"
                 match = re.match(r"^Device\s+([0-9A-Fa-f:]{17})\s+(.*)$", line.strip())
                 if match:
                     mac = match.group(1).upper()
                     name = match.group(2).strip() or "Unnamed Beacon"
                     devices.append({"mac": mac, "name": name})
 
-            # Check RSSI for devices if available
             for dev in devices[:8]:
                 try:
                     info_cmd = ["/usr/bin/bluetoothctl", "info", dev["mac"]]
@@ -90,12 +90,14 @@ class BluetoothPerimeterGuard:
         if self.running:
             return
         self.running = True
+        self._stop_event.clear()
         self.thread = threading.Thread(target=self._scan_loop, daemon=True)
         self.thread.start()
         print("[Bluetooth Guard] BLE Counter-Surveillance & Proximity Guard started.")
 
     def stop(self):
         self.running = False
+        self._stop_event.set()
         if self.thread:
             self.thread.join(timeout=1.0)
             self.thread = None
@@ -113,7 +115,7 @@ class BluetoothPerimeterGuard:
                 name = dev["name"]
                 rssi = dev.get("rssi", -70)
                 dist_m = self._rssi_to_distance(rssi)
-                is_owner = mac in self.trusted_macs or "Pixel 10 Pro" in name
+                is_owner = mac in self.trusted_macs
                 is_paired = dev.get("paired", False)
 
                 if is_owner:
@@ -124,7 +126,6 @@ class BluetoothPerimeterGuard:
                 else:
                     trust_label = "UNKNOWN_LINGERING"
 
-                # Check if rogue unknown device is lingering dangerously close (< 2.5m)
                 is_rogue_close = (trust_label == "UNKNOWN_LINGERING" and dist_m < 2.5)
 
                 node = {
@@ -152,14 +153,17 @@ class BluetoothPerimeterGuard:
                 self.last_scan_time = now
 
             self._notify("bluetooth_update", self.get_status())
-            time.sleep(self.scan_interval)
+            self._stop_event.wait(self.scan_interval)
 
     def get_status(self):
         with self.lock:
             dev_list = sorted(self.devices.values(), key=lambda d: d["distance_m"])
+            owner_dev = next((d for d in dev_list if d.get("is_owner")), None)
             return {
                 "active": self.running,
                 "owner_present": self.owner_device_near,
+                "owner_device": owner_dev,
+                "trusted_macs_count": len(self.trusted_macs),
                 "total_devices": len(dev_list),
                 "devices": dev_list,
                 "last_scan_time": self.last_scan_time

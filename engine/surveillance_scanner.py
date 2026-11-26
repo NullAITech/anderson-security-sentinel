@@ -81,9 +81,7 @@ CAMERA_OUI_DATABASE = {
     "3c:5a:37": "Blink Home Video (Amazon)",
     # GoPro / DJI
     "d4:32:60": "GoPro Wireless Camera",
-    "60:60:1f": "DJI Action/Drone Camera",
-    # HP Direct Devices (Print/Scan/Optical)
-    "4a:ea:62": "HP Wireless Direct Optical Device"
+    "60:60:1f": "DJI Action/Drone Camera"
 }
 
 # Major Networking & AP OUI Database for Real Facts Inspector

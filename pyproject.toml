@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "anderson-security-sentinel"
-version = "2.4.0"
-description = "Matrix-Grade Autonomous Laptop Security & Face Recognition Daemon"
+version = "2.6.0"
+description = "Autonomous biometric workstation perimeter defense, 802.11 RF tomography, USB/BLE tripwire, and SHA-256 forensic dossier daemon"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [
-    { name = "1nc0gn30", email = "1nc0gn30@users.noreply.github.com" }
+    { name = "Neal Frazier (Neal Frazier Tech)", email = "1nc0gn30@users.noreply.github.com" }
 ]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
@@ -36,6 +36,7 @@ dependencies = [
 
 [project.scripts]
 anderson-sentinel = "run:main"
+anderson-security-sentinel = "server:main"
 
 [tool.setuptools.packages.find]
 where = ["."]

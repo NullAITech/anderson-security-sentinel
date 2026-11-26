@@ -230,15 +230,18 @@ class FaceSecurityEngine:
             defcon_text = "DEFCON 1 // BREACH IN PROGRESS"
             defcon_color = (0, 0, 255)
 
-        # Header Status Banner
+        # Header Status Banner + DEFCON Badge (clean stacked rows to prevent collision on 640px frames)
         status_text = "ARMED // ACTIVE SECURITY" if armed else "DISARMED // STANDBY"
         status_color = (0, 255, 100) if armed else (180, 180, 180)
-        cv2.putText(annotated, f"ANDERSON SENTINEL // {status_text}", (30, 40),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.55, status_color, 2, cv2.LINE_AA)
+        header_line = f"ANDERSON SENTINEL // {status_text}"
+        (hdr_w, hdr_h), _ = cv2.getTextSize(header_line, cv2.FONT_HERSHEY_SIMPLEX, 0.48, 2)
+        (def_w, def_h), _ = cv2.getTextSize(defcon_text, cv2.FONT_HERSHEY_SIMPLEX, 0.46, 2)
 
-        # DEFCON Badge
-        cv2.putText(annotated, defcon_text, (w - 280, 40),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, defcon_color, 2, cv2.LINE_AA)
+        cv2.rectangle(annotated, (24, 22), (min(w - 24, 24 + max(hdr_w, def_w) + 18), 66), (8, 12, 16), -1)
+        cv2.putText(annotated, header_line, (30, 40),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.48, status_color, 2, cv2.LINE_AA)
+        cv2.putText(annotated, defcon_text, (30, 60),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.46, defcon_color, 2, cv2.LINE_AA)
 
         for res in results:
             x, y, bw, bh = res["box"]
