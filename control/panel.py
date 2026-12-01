@@ -584,7 +584,7 @@ class Handler(BaseHTTPRequestHandler):
         if route == "/api/state":
             return self._send(json.dumps(snapshot()).encode(), allowed_origin=allowed_origin)
         if route == "/health":
-            return self._send(json.dumps({"status": "ok", "version": "2.6.0", "panel": True, "controls_daemon_port": DAEMON_PORT}).encode(), allowed_origin=allowed_origin)
+            return self._send(json.dumps({"status": "ok", "version": "2.8.0", "panel": True, "controls_daemon_port": DAEMON_PORT}).encode(), allowed_origin=allowed_origin)
         if route == "/favicon.ico":
             return self._send(FAVICON, "image/svg+xml", allowed_origin=allowed_origin)
         return self._send(b'{"error":"not found"}', code=404, allowed_origin=allowed_origin)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Anderson Security Sentinel (v2.6.0) — Unified ZothOS & Local Workstation CLI."""
+"""Anderson Security Sentinel (v2.8.0) — Unified ZothOS & Local Workstation CLI."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ TOOL_ID = "anderson-security-sentinel"
 TOOL_REPO = "anderson-security-sentinel"
 TOOL_NAME = "Anderson Security Sentinel"
 TOOL_DESC = "Autonomous biometric perimeter defense, 802.11 RF tomography, USB/BLE tripwire, and SHA-256 forensic dossier sentinel."
-TOOL_VERSION = "2.6.0"
+TOOL_VERSION = "2.8.0"
 TOOL_CATEGORY = "Security & OpSec"
 TOOL_PORT = int(os.environ.get("ANDERSON_PORT", "8103"))
 PANEL_PORT = 8150

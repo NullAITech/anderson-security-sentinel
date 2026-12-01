@@ -1,4 +1,4 @@
-// Anderson Security Sentinel v2.6.0 — Client Controller (XSS-Safe DOM Builders & Dual-Theme)
+// Anderson Security Sentinel v2.8.0 — Client Controller (XSS-Safe DOM Builders & Dual-Theme)
 
 let isArmed = true;
 let hudEnabled = true;

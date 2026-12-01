@@ -25,7 +25,7 @@ if str(BASE_DIR) not in sys.path:
 
 MCP_PROTOCOL_VERSION = "2024-11-05"
 SERVER_NAME = "anderson-security-sentinel"
-SERVER_VERSION = "2.6.0"
+SERVER_VERSION = "2.8.0"
 DEFAULT_PORT = int(os.environ.get("ANDERSON_PORT", "8103"))
 
 

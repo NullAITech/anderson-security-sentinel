@@ -1,4 +1,4 @@
-"""Comprehensive offline tests for Anderson Security Sentinel v2.6.0:
+"""Comprehensive offline tests for Anderson Security Sentinel v2.8.0:
 ASGI LoopbackSecurityMiddleware, CSRF, Host/Origin spoofs, streaming 128 KiB body cap,
 symlink path traversal, HTML dossier XSS escaping, Settings bounds & SSRF defense,
 vision_mode alias/validation, HEAD /health, offline /docs, engine fixes, 4-tool stdio MCP, and CLI/TUI.
@@ -292,7 +292,7 @@ def test_websocket_rejects_evil_host_and_origin(api_client):
     with client.websocket_connect("/ws", headers={"Host": "127.0.0.1:8103", "Origin": "http://127.0.0.1:8103"}) as ws:
         init_msg = ws.receive_json()
         assert init_msg["type"] == "init"
-        assert init_msg["data"]["version"] == "2.6.0"
+        assert init_msg["data"]["version"] == "2.8.0"
 
 
 # ---------------------------------------------------------------------------
@@ -384,7 +384,7 @@ def test_head_health_and_zero_egress_offline_docs(api_client):
 
     r_health = client.get("/health")
     assert r_health.status_code == 200
-    assert r_health.json()["version"] == "2.6.0"
+    assert r_health.json()["version"] == "2.8.0"
 
     r_docs = client.get("/docs")
     assert r_docs.status_code == 200
@@ -394,7 +394,7 @@ def test_head_health_and_zero_egress_offline_docs(api_client):
 
     r_spec = client.get("/openapi.json")
     assert r_spec.status_code == 200
-    assert r_spec.json()["info"]["version"] == "2.6.0"
+    assert r_spec.json()["info"]["version"] == "2.8.0"
 
 
 # ---------------------------------------------------------------------------
@@ -457,7 +457,7 @@ def test_mcp_server_jsonrpc_4_tools():
     from engine import mcp_server
 
     init_resp = mcp_server.handle_jsonrpc({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
-    assert init_resp["result"]["serverInfo"]["version"] == "2.6.0"
+    assert init_resp["result"]["serverInfo"]["version"] == "2.8.0"
 
     list_resp = mcp_server.handle_jsonrpc({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
     names = [t["name"] for t in list_resp["result"]["tools"]]
@@ -479,7 +479,7 @@ def test_cli_and_tui_offline_commands():
     tui_bin = REPO_ROOT / "bin" / "anderson-security-sentinel-tui"
 
     r_ver = subprocess.run([sys.executable, str(cli_bin), "--version"], capture_output=True, text=True, check=True)
-    assert "2.6.0" in r_ver.stdout
+    assert "2.8.0" in r_ver.stdout
 
     r_json = subprocess.run(
         [sys.executable, str(cli_bin), "--json"],
@@ -489,7 +489,7 @@ def test_cli_and_tui_offline_commands():
         check=True,
     )
     payload = json.loads(r_json.stdout)
-    assert payload["version"] == "2.6.0"
+    assert payload["version"] == "2.8.0"
     assert payload["mcp_command"] == "anderson-security-sentinel mcp"
 
     r_mcp = subprocess.run(
@@ -509,5 +509,5 @@ def test_cli_and_tui_offline_commands():
         check=True,
     )
     tui_data = json.loads(r_tui.stdout)
-    assert tui_data["version"] == "2.6.0"
+    assert tui_data["version"] == "2.8.0"
     assert "rf_xray" in tui_data and "usb" in tui_data and "bluetooth" in tui_data

@@ -20,7 +20,7 @@ from engine.sentinel import (
 )
 from engine.config import INTRUDERS_DIR
 
-SENTINEL_VERSION = "2.6.0"
+SENTINEL_VERSION = "2.8.0"
 MAX_BODY_BYTES = 131072  # 128 KiB streaming request body cap
 ALLOWED_LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
 SAFE_INTRUDER_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+\.jpg$")

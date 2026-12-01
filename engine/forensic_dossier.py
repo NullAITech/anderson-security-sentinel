@@ -13,7 +13,7 @@ import hashlib
 from pathlib import Path
 from datetime import datetime
 
-SENTINEL_VERSION = "2.6.0"
+SENTINEL_VERSION = "2.8.0"
 
 
 def _esc(val) -> str:

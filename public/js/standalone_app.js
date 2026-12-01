@@ -451,6 +451,69 @@
     if (btnTabBuilding) btnTabBuilding.addEventListener('click', () => setTab('building'));
     if (btnTabRfFacts) btnTabRfFacts.addEventListener('click', () => setTab('rf'));
 
+    // Shareable HUD State Links (?optics=&radar=&tab=) — one-shot, allowlist-validated
+    const HUD_OPTICS = ['optical', 'thermal', 'predator'];
+    const HUD_RADAR = ['radar', 'isometric', '3d_orbit', 'building', 'heatmap'];
+    const HUD_TABS = ['cameras', 'building', 'rf'];
+    let __hudLinkConsumed = false;
+
+    function applyHudFromURL() {
+      if (__hudLinkConsumed) return;
+      __hudLinkConsumed = true;
+      let params;
+      try {
+        params = new URLSearchParams(window.location.search);
+      } catch (e) { return; }
+      const o = params.get('optics');
+      if (o && HUD_OPTICS.includes(o)) {
+        const btn = { optical: btnOpticsNormal, thermal: btnOpticsThermal, predator: btnOpticsPredator }[o];
+        setActiveOptics(o, btn || null);
+      }
+      const r = params.get('radar');
+      if (r && HUD_RADAR.includes(r)) {
+        const btn = { radar: btnRadarTopDown, isometric: btnRadarIso, '3d_orbit': btnRadar3D, building: btnRadarBuilding, heatmap: btnRadarHeatmap }[r];
+        setRadarMode(r, btn || null);
+      }
+      const t = params.get('tab');
+      if (t && HUD_TABS.includes(t)) setTab(t);
+    }
+
+    function currentHudTab() {
+      if (typeof panelBuilding !== 'undefined' && panelBuilding && panelBuilding.style.display === 'block') return 'building';
+      if (typeof panelRfFacts !== 'undefined' && panelRfFacts && panelRfFacts.style.display === 'block') return 'rf';
+      return 'cameras';
+    }
+
+    function copyHudLink() {
+      const q = new URLSearchParams();
+      q.set('optics', HUD_OPTICS.includes(opticsMode) ? opticsMode : 'optical');
+      const rm = (typeof wifiRadar !== 'undefined' && wifiRadar && wifiRadar.mode) || 'radar';
+      q.set('radar', HUD_RADAR.includes(rm) ? rm : 'radar');
+      q.set('tab', currentHudTab());
+      const url = window.location.origin + window.location.pathname + '?' + q.toString();
+      const done = () => showToast('HUD state link copied — optics, radar, and tab replay on open.');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(() => showToast('Copy failed — clipboard permission denied.'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          done();
+        } catch (e) {
+          showToast('Copy failed — clipboard unavailable.');
+        }
+        ta.remove();
+      }
+    }
+
+    const btnCopyHudLink = document.getElementById('btnCopyHudLink');
+    if (btnCopyHudLink) btnCopyHudLink.addEventListener('click', copyHudLink);
+
+    applyHudFromURL();
+
     // Forensic Dossier Export (100% Open Access)
     const btnExportReport = document.getElementById('btnExportReport');
 
@@ -459,7 +522,7 @@
 
       // Export forensic dossier
       const report = {
-        system: 'Anderson Security Sentinel v2.6.0',
+        system: 'Anderson Security Sentinel v2.8.0',
         timestamp: new Date().toISOString(),
         operator: 'Mr. Anderson',
         enrolledFaces: enrolledFaces,

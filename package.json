@@ -1,6 +1,6 @@
 {
   "name": "anderson-security-sentinel",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "description": "Autonomous biometric workstation perimeter defense, 802.11 RF tomography, USB/BLE tripwire, and SHA-256 forensic dossier daemon",
   "homepage": "https://anderson-security-sentinel.netlify.app",
   "repository": {
