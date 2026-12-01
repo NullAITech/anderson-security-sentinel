@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "anderson-security-sentinel"
-version = "2.6.0"
+version = "2.7.0"
 description = "Autonomous biometric workstation perimeter defense, 802.11 RF tomography, USB/BLE tripwire, and SHA-256 forensic dossier daemon"
 readme = "README.md"
 license = { text = "MIT" }

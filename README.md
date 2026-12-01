@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/hero-banner.svg" alt="Anderson Security Sentinel v2.6.0 — Architecture Banner" width="100%" />
+  <img src="assets/hero-banner.svg" alt="Anderson Security Sentinel v2.7.0 — Architecture Banner" width="100%" />
 </div>
 
 <br />
@@ -11,7 +11,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge" alt="MIT License" /></a>
 </div>
 
-# Anderson Security Sentinel (`v2.6.0`)
+# Anderson Security Sentinel (`v2.7.0`)
 
 Local loopback biometric workstation perimeter daemon (`127.0.0.1:8103`) combining OpenCV `YuNet` + `SFace` facial recognition, shoulder-surfing detection, `sysfs` USB BadUSB/HID tripwire protection, BlueZ BLE proximity radar, 802.11 RSSI variance RF tomography (`WifiXrayEngine`), simulated thermal/night-vision optics shaders, SHA-256 chain-of-custody incident dossiers, and a zero-dependency 4-tool JSON-RPC 2.0 stdio MCP server.
 
@@ -20,7 +20,7 @@ Local loopback biometric workstation perimeter daemon (`127.0.0.1:8103`) combini
 | Property | Specification |
 | :--- | :--- |
 | **Tool ID** | `anderson-security-sentinel` |
-| **Version** | `2.6.0` |
+| **Version** | `2.7.0` |
 | **Category** | `Security & OpSec` |
 | **Execution Type** | `local-daemon` (`127.0.0.1:8103`) |
 | **Loopback Workstation** | `http://127.0.0.1:8103` (`python3 server.py --host 127.0.0.1 --port 8103`) |

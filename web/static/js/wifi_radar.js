@@ -100,6 +100,7 @@ class WifiXrayRadar {
     this.disturbanceIndex = data.disturbance_index || 0.0;
     this.disturbanceActive = data.disturbance_active || false;
     this.disturbanceZone = data.disturbance_zone || null;
+    this.trackDisturbance(this.disturbanceActive);
     this.lastScanTime = data.last_scan_time || Date.now() / 1000;
     this.tomographyGrid = data.tomography_grid || [];
     this.tomographyMeta = data.tomography_meta || null;
@@ -224,6 +225,50 @@ class WifiXrayRadar {
         disturbanceBanner.classList.remove('active');
       }
     }
+  }
+
+  trackDisturbance(active) {
+    this._episodes = this._episodes || [];
+    this._epOpen = this._epOpen || null;
+    const now = Date.now() / 1000;
+    if (active && !this._epOpen) {
+      this._epOpen = { start: now, peak: '' };
+    } else if (active && this._epOpen) {
+      const lbl = this.episodeLabel();
+      if (lbl && lbl.length > (this._epOpen.peak || '').length) this._epOpen.peak = lbl;
+    } else if (!active && this._epOpen) {
+      const dur = Math.max(0, Math.round((now - this._epOpen.start) * 10) / 10);
+      this._episodes.unshift({ start: this._epOpen.start, dur, peak: this._epOpen.peak || 'RF movement' });
+      this._episodes = this._episodes.slice(0, 8);
+      this._epOpen = null;
+    }
+    this.renderEpisodes(!!active, now);
+  }
+
+  episodeLabel() {
+    try {
+      const el = document.querySelector('.rf-alert-text');
+      const t = el ? el.textContent.trim() : '';
+      if (t && !/no .* detected/i.test(t)) return t.slice(0, 90);
+    } catch (e) {}
+    if (this.trackedTarget && this.trackedTarget.active) return 'tracked target motion';
+    return '';
+  }
+
+  renderEpisodes(live, now) {
+    const el = document.getElementById('episodeLog');
+    if (!el) return;
+    let html = '';
+    if (live && this._epOpen) {
+      const s = Math.max(0, Math.round(now - this._epOpen.start));
+      html += '<span style="border:1px solid #ff4d6d;color:#ff8fa3;border-radius:12px;padding:2px 10px;">● LIVE ' + s + 's</span>';
+    }
+    html += this._episodes.map((e) => {
+      const d = new Date(e.start * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const safe = String(e.peak || 'RF movement').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      return '<span style="border:1px solid #2a2f3a;border-radius:12px;padding:2px 10px;">◈ ' + d + ' · ' + e.dur + 's · ' + safe + '</span>';
+    }).join('');
+    el.innerHTML = html || '<span style="opacity:.6">no disturbance episodes yet</span>';
   }
 
   onMouseMove(e) {
