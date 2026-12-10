@@ -5,17 +5,51 @@
 <br />
 
 <div align="center">
-  <a href="https://zoth.nullai.tech/tools/anderson-security-sentinel"><img src="https://img.shields.io/badge/Zoth_Studio_v2-Dossier-D4AF37?style=for-the-badge" alt="Zoth Studio v2 Dossier" /></a>
-  <a href="http://127.0.0.1:8103"><img src="https://img.shields.io/badge/Local_Daemon-127.0.0.1:8103-00FF88?style=for-the-badge" alt="Loopback Port 8103" /></a>
-  <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X"><img src="https://img.shields.io/badge/Support-Buy_Us_a_Coffee-FFDD00?style=for-the-badge" alt="Buy Us a Coffee" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge" alt="MIT License" /></a>
+  <h1>Anderson Security Sentinel</h1>
+  <p>Local loopback biometric workstation perimeter daemon (<code>127.0.0.1:8103</code>) with face recognition, RF tomography, USB/BLE tripwires, and SHA-256 dossiers.</p>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-10B981?style=flat-square" alt="MIT License" /></a>
+  <a href="https://github.com/1nc0gn30/anderson-security-sentinel"><img src="https://img.shields.io/badge/Version-2.8.0-1F2937?style=flat-square" alt="Version 2.8.0" /></a>
+  <a href="http://127.0.0.1:8103"><img src="https://img.shields.io/badge/Daemon-127.0.0.1:8103-00B36B?style=flat-square" alt="Loopback Port 8103" /></a>
+  <a href="https://anderson-security-sentinel.netlify.app"><img src="https://img.shields.io/badge/Docs-Offline_OpenAPI-374151?style=flat-square" alt="Offline OpenAPI docs" /></a>
 </div>
 
-# Anderson Security Sentinel (`v2.8.0`)
+| Version | Daemon | MCP Tools | RF Grid |
+| :--- | :--- | :--- | :--- |
+| `2.8.0` | `http://127.0.0.1:8103` | 4 stdio tools | `25x25` VRTI voxels |
 
-Local loopback biometric workstation perimeter daemon (`127.0.0.1:8103`) combining OpenCV `YuNet` + `SFace` facial recognition, shoulder-surfing detection, `sysfs` USB BadUSB/HID tripwire protection, BlueZ BLE proximity radar, 802.11 RSSI variance RF tomography (`WifiXrayEngine`), simulated thermal/night-vision optics shaders, SHA-256 chain-of-custody incident dossiers, and a zero-dependency 4-tool JSON-RPC 2.0 stdio MCP server.
+## 30-Second Quickstart
 
-## Overview
+```bash
+git clone https://github.com/1nc0gn30/anderson-security-sentinel.git
+cd anderson-security-sentinel
+python3 -m pip install -e .
+
+# Start the FastAPI loopback workstation on 127.0.0.1:8103
+python3 server.py --host 127.0.0.1 --port 8103
+
+# Or start in camera-standby mode (no /dev/video0 capture)
+ANDERSON_CAMERA_INDEX=-1 python3 server.py --host 127.0.0.1 --port 8103
+```
+
+Open `http://127.0.0.1:8103` for the workstation HUD, or `http://127.0.0.1:8103/docs` for the offline OpenAPI explorer (zero CDN egress).
+
+```mermaid
+flowchart LR
+    Cam[V4L2 camera] --> Det[YuNet + SFace<br/>engine/detector.py]
+    Det --> Guard[Perimeter core<br/>engine/sentinel.py]
+    USB["/sys/bus/usb/devices<br/>engine/usb_guard.py"] --> Guard
+    BLE["BlueZ bluetoothctl<br/>engine/bluetooth_scanner.py"] --> Guard
+    RF["802.11 RSSI beacons<br/>engine/wifi_xray.py"] --> VRTI["25x25 VRTI grid<br/>KalmanHumanTracker"]
+    VRTI --> Guard
+    Guard --> API["FastAPI loopback 127.0.0.1:8103<br/>web/server.py + control/panel.py"]
+    Guard --> Dossier["SHA-256 dossier<br/>engine/forensic_dossier.py"]
+    API --> WS["WS /ws telemetry"]
+    API --> MCP["stdio MCP server<br/>engine/mcp_server.py"]
+```
+
+## What It Does
+
+Local loopback biometric workstation perimeter daemon (`127.0.0.1:8103`) combining OpenCV `YuNet` + `SFace` facial recognition, shoulder-surfing detection, `sysfs` USB BadUSB/HID tripwire protection, BlueZ BLE proximity radar, 802.11 RSSI variance RF tomography (`WifiXrayEngine`), thermal/night-vision optics shaders, SHA-256 chain-of-custody incident dossiers, and a zero-dependency 4-tool JSON-RPC 2.0 stdio MCP (Model Context Protocol) server.
 
 | Property | Specification |
 | :--- | :--- |
@@ -30,7 +64,9 @@ Local loopback biometric workstation perimeter daemon (`127.0.0.1:8103`) combini
 | **Stdio MCP Server** | `anderson-security-sentinel mcp` (`sentinel_status`, `sentinel_scan_rf`, `sentinel_perimeter`, `sentinel_dossier`) |
 | **Biometric Pipeline** | OpenCV ONNX `YuNet` (5-point landmarks) + `SFace` (128-D cosine similarity `>= 0.363`) |
 | **Shareable HUD Links** | `COPY HUD LINK` copies a `?optics=&radar=&tab=` URL replaying the exact HUD state (all values allowlist-validated, one-shot apply) |
-| **License** | MIT — 100% Free & Open-Access (Zero Paywalls) |
+| **License** | MIT — Free & Open-Access (Zero Paywalls) |
+
+> Styling note: the `/docs` page and HUD ship with zero CDN egress — no Google Material 3 CDN bundle is loaded; all styling is served locally.
 
 ## Architecture & Security Hardening
 
@@ -48,21 +84,7 @@ Local loopback biometric workstation perimeter daemon (`127.0.0.1:8103`) combini
 5. **Tamper-Evident Incident Dossier (`engine/forensic_dossier.py`)**
    - Seals SHA-256 digests of certified snapshots, USB/BLE/RF telemetry, and incident logs into JSON (`/api/export_dossier`) or XSS-escaped printable HTML (`/api/export_dossier_html`).
 
-## Quickstart
-
-```bash
-git clone https://github.com/1nc0gn30/anderson-security-sentinel.git
-cd anderson-security-sentinel
-python3 -m pip install -e .
-
-# Start the FastAPI loopback workstation on 127.0.0.1:8103
-python3 server.py --host 127.0.0.1 --port 8103
-
-# Or start in camera-standby mode (no /dev/video0 capture)
-ANDERSON_CAMERA_INDEX=-1 python3 server.py --host 127.0.0.1 --port 8103
-```
-
-## CLI, Live TUI & MCP Usage
+## CLI & API
 
 ### Unified ZothOS CLI (`anderson-security-sentinel`)
 
@@ -76,6 +98,21 @@ anderson-security-sentinel arm | disarm
 anderson-security-sentinel tui           # Live :8103 Braille telemetry TUI
 anderson-security-sentinel mcp           # Stdio JSON-RPC 2.0 MCP server
 ```
+
+| Command / Route | Description |
+| :--- | :--- |
+| `anderson-security-sentinel serve` | Start the loopback daemon (`127.0.0.1:8103`) |
+| `anderson-security-sentinel status` | Daemon health, armed state, enrolled count (`--json` for JSON) |
+| `anderson-security-sentinel xray` | Live Wi-Fi VRTI tomography summary JSON |
+| `anderson-security-sentinel dossier` | SHA-256 chain-of-custody summary JSON |
+| `anderson-security-sentinel arm` / `disarm` | Arm or disarm biometric and RF perimeter monitoring |
+| `anderson-security-sentinel lockdown` | Lock the active Linux desktop session (`loginctl lock-session`) |
+| `anderson-security-sentinel tui` | Live `:8103` Braille telemetry TUI |
+| `anderson-security-sentinel mcp` | Stdio JSON-RPC 2.0 MCP (Model Context Protocol) server |
+| `anderson-security-sentinel on` / `off` / `restart` | Start, stop, or restart the background service (`control/sentinel`) |
+| `anderson-security-sentinel-tui --status` | One-shot loopback telemetry readout |
+| `anderson-security-sentinel-tui --json` | One-shot telemetry as JSON |
+| `anderson-security-sentinel-tui --watch` | Streaming Braille telemetry view |
 
 ### Live Braille TUI (`anderson-security-sentinel-tui`)
 
@@ -103,6 +140,7 @@ Exposes four JSON-RPC 2.0 tools over stdio (`anderson-security-sentinel mcp`):
 | `GET /video_feed` | Async multipart MJPEG camera stream with biometric reticle & shader overlays |
 | `GET /api/status` | Armed state, camera FPS, active target count, and enrolled template count |
 | `GET\|POST /api/vision_mode` | Query or switch camera shader (`normal` / alias `optical`, `thermal`, `predator`; invalid modes return `422`) |
+| `POST /api/test_voice/{kind}` | Test vocal-response output for a given voice kind |
 | `GET /api/usb_status`, `POST /api/usb/baseline` | Inspect `/sys/bus/usb/devices/` inventory or re-approve attached USB peripherals |
 | `GET /api/bluetooth_status` | Operator BLE proximity and nearby beacon telemetry |
 | `GET /api/wifi_xray`, `POST /api/wifi_xray/scan` | 802.11 RF tomography grid, Kalman state, and on-demand scan trigger |
@@ -111,9 +149,44 @@ Exposes four JSON-RPC 2.0 tools over stdio (`anderson-security-sentinel mcp`):
 | `POST /api/enroll`, `POST /api/clear_faces` | Enroll current webcam face vector or purge stored templates |
 | `POST /api/lockdown` | Lock the active Linux desktop session (`loginctl lock-session`) |
 | `GET /api/settings`, `POST /api/settings` | Read or update bounded settings (strict SSRF & range validation) |
+| `GET /api/export_audit` | Export the audit log |
 | `GET /api/intruders`, `GET /api/intruders/{filename}` | List or serve certified `.jpg` intruder snapshots (symlink/traversal blocked) |
 | `GET /api/export_dossier`, `GET /api/export_dossier_html` | Export SHA-256 chain-of-custody dossier in JSON or escaped printable HTML |
 | `WS /ws` | Real-time loopback telemetry stream for breach events, RF updates, and USB/BLE alerts |
+
+<details>
+<summary>Repository tree</summary>
+
+```
+anderson-security-sentinel/
+├── assets/hero-banner.svg
+├── bin/
+│   ├── anderson-security-sentinel
+│   ├── anderson-security-sentinel-tui
+│   ├── anderson -> anderson-security-sentinel
+│   └── anderson-sentinel -> anderson-security-sentinel
+├── control/panel.py
+├── control/sentinel
+├── electron/main.cjs
+├── engine/
+│   ├── detector.py
+│   ├── camera_stream.py
+│   ├── wifi_xray.py
+│   ├── rf_tomography.py
+│   ├── usb_guard.py
+│   ├── bluetooth_scanner.py
+│   ├── surveillance_scanner.py
+│   ├── forensic_dossier.py
+│   └── mcp_server.py
+├── web/server.py
+├── server.py
+├── run.py
+├── tests/
+├── package.json
+└── README.md
+```
+
+</details>
 
 ## Testing & Verification
 
@@ -124,7 +197,7 @@ python3 -m pytest -v tests/
 
 ## Support
 
-Anderson Security Sentinel is 100% free and open-access with zero paywalls. Optional support:
+Anderson Security Sentinel is free and open-access with zero paywalls. Optional support:
 
 - ☕ **Buy Us a Coffee (Stripe)**: [https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X](https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X)
 - ◎ **Solana Tip Address**: `GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK` (`solana:GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK`)
