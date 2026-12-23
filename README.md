@@ -59,7 +59,7 @@ Local loopback biometric workstation perimeter daemon (`127.0.0.1:8103`) combini
 | **Execution Type** | `local-daemon` (`127.0.0.1:8103`) |
 | **Loopback Workstation** | `http://127.0.0.1:8103` (`python3 server.py --host 127.0.0.1 --port 8103`) |
 | **Offline OpenAPI Docs** | `http://127.0.0.1:8103/docs` (zero CDN egress) |
-| **Zoth Studio v2 Dossier** | [`https://zoth.nullai.tech/tools/anderson-security-sentinel`](https://zoth.nullai.tech/tools/anderson-security-sentinel) (`http://127.0.0.1:3000/tools/anderson-security-sentinel`) |
+| **Zoth Studio v2 Dossier** | [`https://zoth.tech/tools/anderson-security-sentinel`](https://zoth.tech/tools/anderson-security-sentinel) (`http://127.0.0.1:3000/tools/anderson-security-sentinel`) |
 | **ZothOS CLI & Live TUI** | `anderson-security-sentinel` (aliases `anderson-sentinel`, `anderson`) & `anderson-security-sentinel-tui` |
 | **Stdio MCP Server** | `anderson-security-sentinel mcp` (`sentinel_status`, `sentinel_scan_rf`, `sentinel_perimeter`, `sentinel_dossier`) |
 | **Biometric Pipeline** | OpenCV ONNX `YuNet` (5-point landmarks) + `SFace` (128-D cosine similarity `>= 0.363`) |
