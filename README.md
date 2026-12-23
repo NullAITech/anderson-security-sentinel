@@ -8,7 +8,7 @@
   <h1>Anderson Security Sentinel</h1>
   <p>Local loopback biometric workstation perimeter daemon (<code>127.0.0.1:8103</code>) with face recognition, RF tomography, USB/BLE tripwires, and SHA-256 dossiers.</p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-10B981?style=flat-square" alt="MIT License" /></a>
-  <a href="https://github.com/1nc0gn30/anderson-security-sentinel"><img src="https://img.shields.io/badge/Version-2.8.0-1F2937?style=flat-square" alt="Version 2.8.0" /></a>
+  <a href="https://github.com/NullAITech/anderson-security-sentinel"><img src="https://img.shields.io/badge/Version-2.8.0-1F2937?style=flat-square" alt="Version 2.8.0" /></a>
   <a href="http://127.0.0.1:8103"><img src="https://img.shields.io/badge/Daemon-127.0.0.1:8103-00B36B?style=flat-square" alt="Loopback Port 8103" /></a>
   <a href="https://anderson-security-sentinel.netlify.app"><img src="https://img.shields.io/badge/Docs-Offline_OpenAPI-374151?style=flat-square" alt="Offline OpenAPI docs" /></a>
 </div>
@@ -20,7 +20,7 @@
 ## 30-Second Quickstart
 
 ```bash
-git clone https://github.com/1nc0gn30/anderson-security-sentinel.git
+git clone https://github.com/NullAITech/anderson-security-sentinel.git
 cd anderson-security-sentinel
 python3 -m pip install -e .
 
